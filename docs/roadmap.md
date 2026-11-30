@@ -44,7 +44,7 @@ Changing Plays without a connection, teams, unfinished plays, game nights, impor
 - Before publishing the repository: ARM images.
 - Versioning the API, before Board Keeper is published. Until then the API changes along with the frontend, so a script that uses it may need changing after an update.
 - Moving to Maven 4 once it is released. Its new pom format no longer needs each module to repeat its parent's version.
-- An MCP server, so that AI agents can use Board Keeper through tools such as recording a Play. Until then they use the API with an API Key (ADR 0017).
+- OAuth for the MCP server, for assistants that accept nothing else, such as ChatGPT's connectors. Each Installation switches it on, and it is off by default; API Keys keep working at `/mcp` (ADR 0025). It will need `BOARDKEEPER_URL`, and its ADR will supersede ADR 0017. Its details are settled when it starts: how clients register, the consent page, how long a sign-in lasts, what it may do, and how an Account sees and cuts off its connected agents.
 - An Export of part of the record, narrowed as the play history is: to a Game, a Player, a period or "my plays".
 - A CSV view of an Export, to open in a spreadsheet. Only the JSON file can be imported.
 
@@ -176,6 +176,23 @@ Playwright tests that drive Board Keeper in a real browser, against the real bac
 - **No retries locally, one on CI.** A test that passes only when run again is a bug to fix.
 - **CI runs them on every push.** It builds the image without publishing it, runs the tests against it, and publishes the same image only if they pass. When tests fail, it keeps Playwright's report with its traces.
 - **The pull request also updates** `docs/development.md` (building the image, running the tests, reading a trace), `CLAUDE.md` (the command, and a test id on everything a test touches) and the README's Tests row. Tests stay out of the changelog.
+
+## Settled for the MCP server
+
+An MCP server lets AI agents use Board Keeper through tools, such as recording a Play or asking for a Player's statistics. It serves agents from any vendor, whether they run in an assistant's cloud or on someone's own computer ([ADR 0025](adr/0025-ai-agents-use-an-mcp-server-built-into-board-keeper.md)).
+
+- **It is part of Board Keeper**, at `/mcp`, built with Spring AI's MCP server starter, and always on. It is stateless: every request stands alone.
+- **Agents sign in with an API Key**, sent as a Bearer token, and act as its Account with the limits of ADR 0017. Only Accounts with the Permission Use API Keys can use it. A signed-in browser session gets "401 Unauthorized" there. A valid API Key keeps working at `/mcp` whatever else an Installation switches on. OAuth comes later, off by default (see Later).
+- **The tools cover everything an Account may do that isn't Admin work:** who the Account is and which Player it claims, the Games with their Score Pads, the Players, the play history, a single Play, and the statistics of a Game and of a Player; previewing, recording, changing, deleting and recalculating a Play; and adding, changing and removing Games and Players. The interface's language and how the Account signs in are left out. There is one tool for each action of the API, named in the glossary's terms, with the same checks and the same Problems. Deleting and removing are marked as destructive, so the agent's app can ask before it does them.
+- **Tools take ids, and give back ids and names**, because Players can be renamed and a Game has a name in each language. They answer in the Account's language, falling back to English, with the keys beside the names. Each answer is typed JSON, and the same JSON as text for apps that read only text. A refusal carries its Problem's code and text. The tools' descriptions are read by a model, not a person, so they are written in English in the code only.
+- **A tie is decided through the agent.** Where the form would ask who won it, the preview names the tied Players, the agent asks, and it records the Play with the answer.
+- **The agent gives a Play's date**: today in the person's own time zone unless they say otherwise. The server can't work it out, because it doesn't know where the person is.
+- **The agent gives no id for a Play**; the server assigns one. A retried call may record a Play twice, which the play history shows, but never loses one, as a reused id would.
+- A Play recorded through an agent is not marked as such. The Account answers for what its API Keys do, as it does for scripts.
+- **The API Keys page in Settings** has a section on using Board Keeper with an AI agent: the MCP server's address, and how to send the API Key. The self-hosting guide gets a section too, which says that assistants that connect from their cloud need the Installation to be reachable from the internet.
+- **Tests:** the backend's tests call every tool through the MCP Java SDK's client, with a real API Key. One end-to-end journey creates an API Key in Settings, records a Play through `/mcp`, and finds it in the play history.
+- `CLAUDE.md` gets a rule: every action of the API that is open to non-Admins also has a tool with the same checks, added in the same pull request.
+- It is delivered in three pull requests: the server with its security and the tools that only read; the tools that change something; then the section in Settings, the guide and the end-to-end journey. Each adds to the changelog's line.
 
 ## Details to settle when a milestone starts
 
