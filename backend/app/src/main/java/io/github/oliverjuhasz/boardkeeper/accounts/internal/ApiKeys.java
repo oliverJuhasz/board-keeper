@@ -162,6 +162,7 @@ class ApiKeys {
                 account.accountId(),
                 account.playerId(),
                 account.username(),
+                account.language(),
                 account.permissions().stream()
                         .filter(permission -> !permission.isAdminOnly())
                         .collect(Collectors.toUnmodifiableSet()));

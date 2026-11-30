@@ -4,7 +4,7 @@ status: accepted
 
 # AI agents use an MCP server built into Board Keeper
 
-Board Keeper serves an MCP server at `/mcp`, so that AI agents can use it through tools, whether they run in an assistant's cloud or on someone's own computer. It is part of the application, built with Spring AI's MCP server starter, and its tools call the same services as the API, with the same checks. It is stateless: every request stands alone, and where the form would ask the recorder who won a tie, the tool names the tied Players and the agent asks. An agent signs in with an API Key, sent as a Bearer token, and acts as its Account with the limits of ADR 0017. A signed-in browser session is not accepted there. A valid API Key keeps working at `/mcp` whatever else an Installation switches on, so a gateway or proxy in front of Board Keeper that sends one is never pulled into another sign-in.
+Board Keeper serves an MCP server at `/mcp`, so that AI agents can use it through tools, whether they run in an assistant's cloud or on someone's own computer. It is part of the application, built with Spring AI's MCP server starter. Each tool sits beside the controller of the action it offers and calls it, so it has the same checks and the same Problems as the API. It is stateless: every request stands alone, and where the form would ask the recorder who won a tie, the tool names the tied Players and the agent asks. An agent signs in with an API Key, sent as a Bearer token, and acts as its Account with the limits of ADR 0017. A signed-in browser session is not accepted there. A valid API Key keeps working at `/mcp` whatever else an Installation switches on, so a gateway or proxy in front of Board Keeper that sends one is never pulled into another sign-in.
 
 ## Considered options
 
@@ -17,5 +17,6 @@ Board Keeper serves an MCP server at `/mcp`, so that AI agents can use it throug
 ## Consequences
 
 - `/mcp` is outside `/api`, so it has security rules of its own, and the frontend can never have a page at that address.
-- Every action of the API that is open to non-Admins also has a tool.
+- Every action of the API on Games, Players, Plays and statistics that is open to non-Admins also has a tool.
 - Tools answer in the Account's language. Their descriptions are read by a model, not a person, so they are written in English in the code only.
+- Board Keeper finds and calls the tools itself rather than through Spring AI's scanner, which reports a refusal only as an exception's message and sends an answer either as JSON or as text. Board Keeper's tools refuse with the API's status and code, and answer in both forms.

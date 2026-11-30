@@ -4,6 +4,8 @@ import io.github.oliverjuhasz.boardkeeper.problems.ProblemResponses;
 import java.util.Map;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AccountStatusUserDetailsChecker;
@@ -12,6 +14,7 @@ import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -49,8 +52,8 @@ class SecurityConfiguration {
             PathPatternRequestMatcher.withDefaults().matcher("/api/account/api-keys/**"));
 
     /**
-     * The rules every request passes through before it reaches a controller. Spring Security
-     * builds a chain of filters from this.
+     * The rules every request passes through before it reaches a controller, except those to the
+     * MCP server (see {@link #mcpFilterChain}). Spring Security builds a chain of filters from this.
      */
     @Bean
     SecurityFilterChain securityFilterChain(
@@ -113,6 +116,32 @@ class SecurityConfiguration {
                 .addFilterBefore(new AccountRefreshFilter(currentAccounts, sessions), AuthorizationFilter.class)
                 // Before AccountRefreshFilter, which then leaves a request with an API Key alone.
                 .addFilterBefore(new ApiKeyFilter(apiKeys), AccountRefreshFilter.class);
+        return http.build();
+    }
+
+    /**
+     * The rules for the MCP server (ADR 0025), apart from the API's, and checked before them. It
+     * takes an API Key and nothing else: a signed-in browser's session isn't even read, so a
+     * request without an API Key gets "401 Unauthorized", with the header that tells an agent to
+     * send a Bearer token (RFC 6750). Nothing is kept between requests, and a request that carries
+     * no cookie that counts can't be forged by another website, so no CSRF token is needed either.
+     */
+    @Bean
+    @Order(1)
+    SecurityFilterChain mcpFilterChain(HttpSecurity http, ApiKeys apiKeys) throws Exception {
+        http.securityMatcher(ApiKeyFilter.MCP, ApiKeyFilter.MCP + "/**")
+                .authorizeHttpRequests(requests -> requests.anyRequest().authenticated())
+                .securityContext(context -> context.securityContextRepository(new RequestAttributeSecurityContextRepository()))
+                .sessionManagement(sessions -> sessions.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .csrf(AbstractHttpConfigurer::disable)
+                .formLogin(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable)
+                .logout(AbstractHttpConfigurer::disable)
+                .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint((request, response, exception) -> {
+                    response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
+                    ProblemResponses.write(response, HttpStatus.UNAUTHORIZED, "access.notSignedIn");
+                }))
+                .addFilterBefore(new ApiKeyFilter(apiKeys), AuthorizationFilter.class);
         return http.build();
     }
 

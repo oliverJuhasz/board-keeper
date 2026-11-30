@@ -141,6 +141,12 @@
             <groupId>org.springframework.modulith</groupId>
             <artifactId>spring-modulith-starter-jdbc</artifactId>
         </dependency>
+        <!-- The MCP server at /mcp, through which AI agents use Board Keeper's tools (ADR 0025). It
+             serves the methods marked @McpTool. Only its server part is used: no language model. -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-mcp-server-webmvc</artifactId>
+        </dependency>
         <!-- Publishes the OpenAPI description at /v3/api-docs and Swagger UI at /swagger-ui.html. -->
         <dependency>
             <groupId>org.springdoc</groupId>

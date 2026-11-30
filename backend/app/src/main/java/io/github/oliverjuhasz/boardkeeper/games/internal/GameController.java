@@ -87,7 +87,7 @@ class GameController {
         }
     }
 
-    private GameResponse toResponse(Game game) {
+    GameResponse toResponse(Game game) {
         return new GameResponse(
                 game.id(),
                 game.name(),

@@ -23,11 +23,20 @@ public class TestAccounts {
 
     private final Players players;
     private final AccountRegistration registration;
+    private final ApiKeyRepository apiKeys;
+    private final AccountRepository accounts;
     private final DSLContext dsl;
 
-    TestAccounts(Players players, AccountRegistration registration, DSLContext dsl) {
+    TestAccounts(
+            Players players,
+            AccountRegistration registration,
+            ApiKeyRepository apiKeys,
+            AccountRepository accounts,
+            DSLContext dsl) {
         this.players = players;
         this.registration = registration;
+        this.apiKeys = apiKeys;
+        this.accounts = accounts;
         this.dsl = dsl;
     }
 
@@ -77,12 +86,37 @@ public class TestAccounts {
         return signedIn(mvc, username, PASSWORD);
     }
 
+    /**
+     * A new API Key of the Account with this username, such as its owner would give an AI agent.
+     * It never expires. Using it still needs the Permission to use API Keys, which only an Admin
+     * has to begin with.
+     */
+    public String apiKey(String username) {
+        UUID accountId = idOf(username);
+        String secret = ApiKeys.PREFIX + LinkTokens.newToken();
+        apiKeys.insert(accountId, "Agent " + UUID.randomUUID().toString().substring(0, 8), LinkTokens.hash(secret), null);
+        return secret;
+    }
+
+    /** Switches the interface of the Account with this username to another language. */
+    public void speaks(String username, Language language) {
+        accounts.setLanguage(idOf(username), language);
+    }
+
     public UUID playerOf(UUID accountId) {
         return dsl.select(ACCOUNT.PLAYER_ID).from(ACCOUNT).where(ACCOUNT.ID.eq(accountId)).fetchSingle().value1();
     }
 
     public void disable(UUID accountId) {
         dsl.update(ACCOUNT).set(ACCOUNT.DISABLED, true).where(ACCOUNT.ID.eq(accountId)).execute();
+    }
+
+    private UUID idOf(String username) {
+        return dsl.select(ACCOUNT.ID)
+                .from(ACCOUNT)
+                .where(ACCOUNT.USERNAME.eq(username))
+                .fetchSingle()
+                .value1();
     }
 
     private UUID create(String username, BuiltInRole role) {
