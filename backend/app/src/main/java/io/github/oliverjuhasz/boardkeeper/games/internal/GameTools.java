@@ -2,9 +2,11 @@ package io.github.oliverjuhasz.boardkeeper.games.internal;
 
 import io.github.oliverjuhasz.boardkeeper.access.CurrentAccount;
 import io.github.oliverjuhasz.boardkeeper.gameapi.GameModule;
+import io.github.oliverjuhasz.boardkeeper.gameapi.RecordingMode;
 import io.github.oliverjuhasz.boardkeeper.games.Game;
 import io.github.oliverjuhasz.boardkeeper.games.GameModules;
 import io.github.oliverjuhasz.boardkeeper.games.Games;
+import io.github.oliverjuhasz.boardkeeper.games.internal.GameController.GameRequest;
 import io.github.oliverjuhasz.boardkeeper.games.internal.GameController.GameResponse;
 import io.github.oliverjuhasz.boardkeeper.games.internal.GameModuleController.GameModuleResponse;
 import io.github.oliverjuhasz.boardkeeper.language.Language;
@@ -25,6 +27,14 @@ import org.springframework.stereotype.Component;
  */
 @Component
 class GameTools {
+
+    private static final String NAME =
+            "The Game's name, at most " + Games.MAX_NAME_LENGTH + " characters. No other Game may have it.";
+    private static final String COOPERATIVE =
+            "Whether its Players usually win or lose together, against the game";
+    private static final String RECORDING_MODE =
+            "How its Plays are usually recorded: POINTS for scores, WINNER_ONLY for only who won";
+    private static final String LOWEST_SCORE_WINS = "Whether the lowest score usually wins, as in golf";
 
     private final GameController controller;
     private final Games games;
@@ -68,6 +78,51 @@ class GameTools {
                 games.names(List.of(gameId), List.of(module.id()), language()));
     }
 
+    @McpTool(
+            name = "add_game",
+            title = "Add a Game",
+            description = "Adds a Game to the catalogue, for a board game that isn't there yet: check list_games"
+                    + " first. A Game added this way is scored by the Generic Module, which records only totals or"
+                    + " only the winner. Its defaults say how its Plays are usually recorded.",
+            annotations = @McpAnnotations(destructiveHint = false, openWorldHint = false))
+    GameAnswer addGame(
+            @McpToolParam(description = NAME) String name,
+            @McpToolParam(description = COOPERATIVE) boolean cooperative,
+            @McpToolParam(description = RECORDING_MODE) RecordingMode recordingMode,
+            @McpToolParam(description = LOWEST_SCORE_WINS) boolean lowestScoreWins) {
+        return answer(controller.create(new GameRequest(name, cooperative, recordingMode, lowestScoreWins)));
+    }
+
+    @McpTool(
+            name = "change_game",
+            title = "Change a Game",
+            description = "Renames a Game, and changes how its Plays are usually recorded. Give every value, also"
+                    + " those that stay the same. Not for a Game with a Game Module of its own.",
+            annotations = @McpAnnotations(idempotentHint = true, openWorldHint = false))
+    GameAnswer changeGame(
+            @McpToolParam(description = "The Game's id") UUID gameId,
+            @McpToolParam(description = NAME) String name,
+            @McpToolParam(description = COOPERATIVE) boolean cooperative,
+            @McpToolParam(description = RECORDING_MODE) RecordingMode recordingMode,
+            @McpToolParam(description = LOWEST_SCORE_WINS) boolean lowestScoreWins) {
+        return answer(controller.update(gameId, new GameRequest(name, cooperative, recordingMode, lowestScoreWins)));
+    }
+
+    @McpTool(
+            name = "remove_game",
+            title = "Remove a Game",
+            description = "Removes a Game from the catalogue for good. Only a Game without Plays and without a Game"
+                    + " Module of its own can be removed. Ask the person before you do it.",
+            annotations = @McpAnnotations(idempotentHint = true, openWorldHint = false))
+    Removed removeGame(@McpToolParam(description = "The Game's id") UUID gameId) {
+        controller.remove(gameId);
+        return new Removed(gameId);
+    }
+
+    private GameAnswer answer(GameResponse game) {
+        return new GameAnswer(game, games.names(List.of(game.id()), Set.of(), language()));
+    }
+
     private static Language language() {
         return CurrentAccount.ofThisRequest().orElseThrow().language();
     }
@@ -75,4 +130,9 @@ class GameTools {
     record GameList(List<GameResponse> games, Map<String, String> names) {}
 
     record ScorePadAnswer(GameResponse game, GameModuleResponse gameModule, Map<String, String> names) {}
+
+    record GameAnswer(GameResponse game, Map<String, String> names) {}
+
+    /** The API answers a removal with nothing; an agent is told which Game went. */
+    record Removed(UUID removedGameId) {}
 }

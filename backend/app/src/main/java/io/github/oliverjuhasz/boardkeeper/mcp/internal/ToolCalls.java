@@ -6,11 +6,15 @@ import io.github.oliverjuhasz.boardkeeper.language.Language;
 import io.github.oliverjuhasz.boardkeeper.problems.Problem;
 import io.modelcontextprotocol.spec.McpSchema.CallToolRequest;
 import io.modelcontextprotocol.spec.McpSchema.CallToolResult;
+import jakarta.validation.ConstraintViolationException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
 import java.lang.reflect.UndeclaredThrowableException;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -71,6 +75,8 @@ class ToolCalls {
                 games.text(problem.reason(), language()).ifPresent(text -> more.put("reasonText", text));
             }
             return refused(problem.status(), problem.code(), more);
+        } catch (ConstraintViolationException e) {
+            return refused(HttpStatus.BAD_REQUEST, INVALID_REQUEST, Map.of("errors", fieldProblems(e)));
         } catch (AccessDeniedException e) {
             // The MCP server takes only API Keys, and the API answers an API Key that may not do
             // something with this code.
@@ -79,6 +85,40 @@ class ToolCalls {
             log.error("The tool {} failed", method.getName(), e);
             return refused(HttpStatus.INTERNAL_SERVER_ERROR, "unknown", Map.of());
         }
+    }
+
+    /**
+     * Which fields broke which rule, as the API reports a request body that breaks one (see
+     * {@code ProblemHandler}): {@code [{"field": "players[0].playerId", "code": "notnull"}]}. A
+     * controller's {@code @Validated} raised them for the tool's call. Each path starts with the
+     * method and its parameter, which the agent never named, so those are left off.
+     */
+    private static List<Map<String, String>> fieldProblems(ConstraintViolationException e) {
+        return e.getConstraintViolations().stream()
+                .map(violation -> {
+                    String path = violation.getPropertyPath().toString();
+                    String field = path.substring(Math.min(path.length(), nthDot(path, 2) + 1));
+                    String code = violation.getConstraintDescriptor()
+                            .getAnnotation()
+                            .annotationType()
+                            .getSimpleName()
+                            .toLowerCase(Locale.ROOT);
+                    return Map.of("field", field, "code", code);
+                })
+                .sorted(Comparator.comparing(problem -> problem.get("field")))
+                .toList();
+    }
+
+    /** Where the nth dot in the path is, or the end of the path if it has fewer. */
+    private static int nthDot(String path, int n) {
+        int at = -1;
+        for (int i = 0; i < n; i++) {
+            at = path.indexOf('.', at + 1);
+            if (at < 0) {
+                return path.length();
+            }
+        }
+        return at;
     }
 
     /** The tool's arguments, converted to its parameters' types the way a request body is. */
