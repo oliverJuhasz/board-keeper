@@ -9,6 +9,18 @@
     <meta name="theme-color" content="#262626" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Board Keeper</title>
+    <!-- Makes the page dark before anything is drawn, where that was chosen on this device or
+         the device itself is dark, so it never flashes white first. A plain script in the <head>
+         runs at once, while the app's own code may run only after the page has been drawn.
+         src/lib/lightOrDark.ts does the same once the app runs: keep the two in step. -->
+    <script>
+      const lightOrDark = localStorage.getItem("boardkeeper.lightOrDark")
+      document.documentElement.classList.toggle(
+        "dark",
+        lightOrDark === "dark" ||
+          (lightOrDark !== "light" && matchMedia("(prefers-color-scheme: dark)").matches),
+      )
+    </script>
   </head>
   <body>
     <div id="root"></div>

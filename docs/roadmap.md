@@ -166,7 +166,8 @@ Playwright tests that drive Board Keeper in a real browser, against the real bac
   12. switching to Hungarian, which survives a reload;
   13. the first Admin created through the Setup Link;
   14. the play history with 120 Plays: the newest 50, and "Show more" for the rest, each once and in order;
-  15. an API Key created in Settings, with which an AI agent records a Play through the MCP server at the address the settings page shows, and the Play in the play history.
+  15. an API Key created in Settings, with which an AI agent records a Play through the MCP server at the address the settings page shows, and the Play in the play history;
+  16. switching to dark, which survives a reload, with the main pages checked by axe in dark, and Same as this device following the device as it switches.
 - **They run against the container image** that CI is about to publish, with PostgreSQL, through `deploy/compose.yaml` (ADR 0024): under a project name of their own, on port 8180, with `BOARD_KEEPER_IMAGE` naming the image (`board-keeper:local` unless set). Playwright's global setup starts it, and its global teardown removes it with its data.
 - **A setup project starts every run.** It creates the first Admin through the Setup Link in the log (journey 13), then, through the screens, a Member who registered through an Invite, the Players Anna, Bence and Csilla, and a Generic Game, and saves how both Accounts are signed in. PostgreSQL then copies the database, and before every test the copy is put back, while the application keeps running: its connection pool replaces the connections that were cut. A trial showed it copes, so the fallbacks that were considered, emptying the tables and copying their rows back, or restarting the application after each reset, aren't needed.
 - **Tests make their data through the screens**, like a person, except a lot of it at once, such as the 120 Plays of journey 14. Those are made through the API as the Admin, with request bodies typed from `api/openapi.json`.
@@ -194,6 +195,20 @@ An MCP server lets AI agents use Board Keeper through tools, such as recording a
 - **Tests:** the backend's tests call every tool through the MCP Java SDK's client, with a real API Key. One end-to-end journey creates an API Key in Settings, records a Play through `/mcp`, and finds it in the play history.
 - `CLAUDE.md` gets a rule: every action of the API on Games, Players, Plays and statistics that is open to non-Admins also has a tool with the same checks, added in the same pull request.
 - It is delivered in three pull requests: the server with its security and the tools that only read; the tools that change something; then the section in Settings, the guide and the end-to-end journey. Each adds to the changelog's line.
+
+## Settled for light and dark
+
+Board Keeper can be shown light or dark. Only the web app changes: Swagger UI and `third-party-licenses.txt` stay as they are.
+
+- **The setting is called "Light or dark"** (Dutch "Licht of donker", Hungarian "Világos vagy sötét"), and the code, texts and test ids use the same words. It is not called a mode: the glossary keeps that word away from Variants, and has the Recording Mode.
+- **Three choices: Light, Dark, or Same as this device**, which is where it starts. Nobody has to choose anything, and someone whose phone is light during the day can still make Board Keeper dark at the table. Same as this device follows the device at once, for example when a phone turns dark at sunset while Board Keeper is open.
+- **The choice is kept on the device, not on the Account**, unlike the language. Whether light or dark suits depends on where the device is and how it is set, not on who is reading. Kept on the device, it needs nothing from the backend, works before anyone signs in, and stays after signing out and after an update. Keeping it on the Account later stays possible.
+- **It is chosen in Settings**, in a card under the language, with three radio buttons, and applies at once. The public pages, such as the sign-in page, have no control of their own: they follow what was chosen on the device, or the device itself. Other open tabs follow at their next load.
+- **Nothing flashes white.** A few lines in `index.html` apply the choice before the page is first drawn, and the browser's own parts, such as scrollbars, date pickers and open drop-down lists, follow it too. The browser bar stays the dark grey of the icon, `#262626`, and so does, from now on, the screen Android shows while the installed app starts, because that screen can't depend on the choice.
+- **The dark colours are shadcn/ui's own**, already in `index.css`, changed only where they are too faint to read. That was the red of a destructive button, which axe found too faint in dark as it had in light: it is one shade lighter in dark, as it is one shade darker in light. A colour of Board Keeper's own is a separate idea, for light and dark alike.
+- **Colours come only from the theme's tokens**, such as `bg-background` or `text-destructive`, never fixed ones such as `bg-white`, so that every page works light and dark. `CLAUDE.md` gets this as a rule, and `docs/development.md` a sentence.
+- **Tests:** Vitest tests check that a choice applies and survives a reload, and that Same as this device follows the device. Journey 16 of the end-to-end tests switches to dark and reloads, and axe checks the start page, the Score Pad of a Play, a Play's page with its "are you sure?", a Game's statistics and Settings in dark.
+- It is about the interface only, so the MCP server has no tool for it, as it has none for the language.
 
 ## Details to settle when a milestone starts
 

@@ -484,6 +484,14 @@ npx shadcn@latest add dialog
 
 This writes `frontend/src/components/ui/dialog.tsx`. Run `npm run format` afterwards.
 
+### Light and dark
+
+Board Keeper is shown light, dark, or the same as the device, as chosen in Settings and kept on the device (`frontend/src/lib/lightOrDark.ts`). The page is dark while its `<html>` element has the class `dark`.
+
+Every colour comes from the variables in `frontend/src/index.css`, light under `:root` and dark under `.dark`, which Tailwind knows by names such as `bg-background`, `text-muted-foreground`, `border-border` and `text-destructive`. A page that uses only those names needs no work of its own to be dark. A fixed colour, such as `bg-white` or `text-red-600`, stays the same in dark, where it is then usually hard to read. Where something must look different in dark, Tailwind's `dark:` variant applies a class only then, as shadcn/ui's components do (`dark:bg-destructive/20`).
+
+The choice is applied twice: by a short script in `index.html`, before the page is first drawn, so that it never flashes white on its way to dark; and by `followLightOrDark()` once the app runs, which also follows the device when it switches. Keep the two in step: a test in `lightOrDark.test.ts` runs the script from `index.html` and checks that both agree. Journey 16 of the end-to-end tests checks the main pages with axe in dark.
+
 ### Adding a Game Module
 
 `backend/games/calico` is the example to copy; `backend/games/harmonies` shows a Variant that is a choice, and rows that a Variant swaps; `backend/games/wyrmspan` shows a Game played alone against an automated opponent; `backend/games/hadara` shows a choice with many options, which the form offers as a drop-down instead of radio buttons once there are more than five; `backend/games/seven-wonders-duel` shows Expansions and a Game that can be won in more than one way; `backend/games/seven-wonders` shows a Player Setup and rows that can be negative; `backend/games/spirit-island` shows a cooperative Game whose module works out the group's score, and Variants that are numbers or depend on another choice; `backend/games/last-bastion` shows a cooperative Game that scores only a victory, and a choice whose default isn't its first option; `backend/games/lords-of-waterdeep` shows Expansions that let more Players take part and bring options to the Player Setup, and a Tie-breaker that decides part of a tie before the recorder is asked. A module has three parts: an identity, a description of its Game's score pad, and its texts.

@@ -14,6 +14,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
  */
 export function RadioField<Value extends string>({
   legend,
+  legendHidden = false,
   hint,
   value,
   onChange,
@@ -21,6 +22,11 @@ export function RadioField<Value extends string>({
   testId,
 }: {
   legend: string
+  /**
+   * Whether the question is only read out by screen readers, not shown, as where a heading right
+   * above it already asks it.
+   */
+  legendHidden?: boolean
   hint?: ReactNode
   value: Value
   onChange: (value: Value) => void
@@ -36,7 +42,9 @@ export function RadioField<Value extends string>({
 
   return (
     <FieldSet data-testid={testId}>
-      <FieldLegend variant="label">{legend}</FieldLegend>
+      <FieldLegend variant="label" className={legendHidden ? "sr-only" : undefined}>
+        {legend}
+      </FieldLegend>
       {hint && <FieldDescription data-testid={testId && `${testId}-hint`}>{hint}</FieldDescription>}
       <RadioGroup value={value} onValueChange={(chosen) => onChange(chosen as Value)}>
         {options.map((option) => (
