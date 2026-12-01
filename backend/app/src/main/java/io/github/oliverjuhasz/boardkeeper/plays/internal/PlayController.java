@@ -35,6 +35,7 @@ import java.util.UUID;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -46,7 +47,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * {@code @Validated} has Spring check a {@code @Valid} request body on every call to this
+ * controller, not only on the way in from HTTP, so that an MCP tool calling it is held to the same
+ * rules (ADR 0025).
+ */
 @RestController
+@Validated
 @RequestMapping("/api/plays")
 @Tag(name = "Plays")
 class PlayController {

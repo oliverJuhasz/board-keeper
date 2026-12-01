@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- An MCP server at `/mcp`, through which AI agents use Board Keeper with an API Key, whether they run in an assistant's cloud or on someone's own computer. For now they can find out who they act as, and read the Games with their Score Pads, the Players, the play history and the statistics, named in the language of the API Key's Account.
+- An MCP server at `/mcp`, through which AI agents use Board Keeper with an API Key, whether they run in an assistant's cloud or on someone's own computer. They can find out who they act as, and read the Games with their Score Pads, the Players, the play history and the statistics. As far as the Account may, they can also record Plays, after a preview that asks the person about a tie the scores can't decide, change, delete and recalculate them, and add, change and remove Games and Players. Names come in the language of the API Key's Account. The settings page shows the MCP server's address under API keys, and the self-hosting guide says what an installation needs for agents.
 - Showing Board Keeper light or dark, or the same as the device, which is where it starts. It is chosen in Settings, for each device on its own.
 
 ## [1.0.0] - 2026-11-27

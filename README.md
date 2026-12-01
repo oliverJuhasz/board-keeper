@@ -48,7 +48,7 @@ A self-hosted web app for recording board game Plays and scores. It runs as a co
 - recording Plays without a connection: they wait on the device and are sent once Board Keeper can be reached
 - Roles made of fine-grained Permissions, with pages for managing Roles and Accounts
 - API Keys, with which scripts and AI agents use Board Keeper as an Account, and the API described in Swagger UI
-- an MCP server, through which AI agents read the Games, Players, Plays and statistics with an API Key
+- an MCP server, through which AI agents with an API Key record Plays, look up the play history and statistics, and keep the Games and Players
 - Exports of the Games, Players and Plays as one file, and Imports of an Export into another Installation, for Admins
 - password changes and Reset Links
 - an About page with the version that is running, where its source code is, and the licence

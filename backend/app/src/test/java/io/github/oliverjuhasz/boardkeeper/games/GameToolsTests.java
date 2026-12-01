@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.github.oliverjuhasz.boardkeeper.AgentTest;
 import io.github.oliverjuhasz.boardkeeper.TestAgent;
 import io.github.oliverjuhasz.boardkeeper.TestDatabase;
+import io.github.oliverjuhasz.boardkeeper.access.Permission;
 import io.github.oliverjuhasz.boardkeeper.accounts.internal.TestAccounts;
 import io.github.oliverjuhasz.boardkeeper.gameapi.RecordingMode;
 import io.github.oliverjuhasz.boardkeeper.games.Game.RecordingDefaults;
@@ -86,6 +87,62 @@ class GameToolsTests {
 
         assertThat(refusal.get("status").asInt()).isEqualTo(404);
         assertThat(refusal.get("code").asString()).isEqualTo("games.notFound");
+    }
+
+    @Test
+    void aGameIsAddedChangedAndRemoved() {
+        JsonNode added = agent.answer(
+                "add_game",
+                Map.of("name", "Azul", "cooperative", false, "recordingMode", "POINTS", "lowestScoreWins", false));
+        String id = added.get("game").get("id").asString();
+        assertThat(added.get("game").get("moduleKey").asString()).isEqualTo("generic");
+        assertThat(added.get("names").get(id).asString()).isEqualTo("Azul");
+
+        JsonNode changed = agent.answer(
+                "change_game",
+                Map.of(
+                        "gameId", id,
+                        "name", "Azul: Summer Pavilion",
+                        "cooperative", false,
+                        "recordingMode", "WINNER_ONLY",
+                        "lowestScoreWins", false));
+        assertThat(changed.get("game").get("name").asString()).isEqualTo("Azul: Summer Pavilion");
+        assertThat(changed.get("game").get("recordingMode").asString()).isEqualTo("WINNER_ONLY");
+
+        JsonNode removed = agent.answer("remove_game", Map.of("gameId", id));
+        assertThat(removed.get("removedGameId").asString()).isEqualTo(id);
+        assertThat(games.find(UUID.fromString(id))).isEmpty();
+    }
+
+    @Test
+    void aGameWithAModuleOfItsOwnCannotBeChanged() {
+        UUID calico = games.findByName("Calico").orElseThrow().id();
+
+        JsonNode refusal = agent.refusal(
+                "change_game",
+                Map.of(
+                        "gameId", calico.toString(),
+                        "name", "Calico",
+                        "cooperative", true,
+                        "recordingMode", "POINTS",
+                        "lowestScoreWins", false));
+
+        assertThat(refusal.get("status").asInt()).isEqualTo(409);
+        assertThat(refusal.get("code").asString()).isEqualTo("games.hasOwnModule");
+    }
+
+    @Test
+    void aMemberCannotRemoveAGame() {
+        accounts.memberWith("bence", Permission.USE_API_KEYS);
+        UUID azul = games.create("Azul", new RecordingDefaults(false, RecordingMode.POINTS, false))
+                .id();
+
+        try (TestAgent bencesAgent = TestAgent.connect(port, accounts.apiKey("bence"))) {
+            JsonNode refusal = bencesAgent.refusal("remove_game", Map.of("gameId", azul.toString()));
+
+            assertThat(refusal.get("status").asInt()).isEqualTo(403);
+            assertThat(refusal.get("code").asString()).isEqualTo("access.deniedToApiKey");
+        }
     }
 
     private static List<String> ids(JsonNode array) {

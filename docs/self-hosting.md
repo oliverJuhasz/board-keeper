@@ -36,7 +36,7 @@ How your installation is reached from outside (your network, a reverse proxy, a 
 
 Board Keeper expects a reverse proxy in front of it to handle https: the proxy holds the certificate and passes the requests on to Board Keeper's port. Any proxy will do (Caddy, nginx, Traefik, or the one built into a NAS). Board Keeper needs this from it:
 
-- Pass every path through, unchanged. The web app, the API (`/api/…`) and the health check (`/actuator/health`) all live at the same address.
+- Pass every path through, unchanged. The web app, the API (`/api/…`), the MCP server for AI agents (`/mcp`) and the health check (`/actuator/health`) all live at the same address.
 - Send the `X-Forwarded-Proto` header (and preferably `X-Forwarded-Host` and `X-Forwarded-For`), so Board Keeper knows the visitor came in over https. Most proxies do this by default.
 - Pass the `Authorization` header through, for programs that use an API Key. Most proxies do this by default.
 - Allow requests as large as an Export, to import one. A few thousand Plays make a file of a few megabytes; nginx, for one, allows 1 MB unless `client_max_body_size` says otherwise.
@@ -127,6 +127,16 @@ It prints a one-time link such as `/reset-password/…`. Add it to your address 
 ## Letting programs use Board Keeper
 
 A script or an AI agent can use Board Keeper with an API Key, which someone creates on their settings page. It acts as their Account, but never does Admin work. Admins may use API Keys from the start; to let others, give the permission "Use API keys" to one of their Roles. Taking it away stops their API Keys at once, and disabling an Account deletes them. The API is described at `/swagger-ui.html` on your installation.
+
+### AI agents
+
+AI agents, such as Claude, use Board Keeper through its MCP server at `/mcp` on your installation, with an API Key like any other program: they can record Plays, look up the play history and statistics, and keep the Games and Players, as far as the Account may. Each person finds the address, and how to send their API Key, under "Use with an AI agent" on their settings page.
+
+- **An agent on someone's own computer**, such as Claude Code or Claude Desktop with a server of its own, reaches Board Keeper the way their browser does.
+- **An assistant that connects from its own cloud**, such as a custom connector on claude.ai, needs your installation to be reachable from the internet, over https on port 443. It also has to send the API Key in the `Authorization` header: claude.ai's custom connectors can, under "Request headers", which not every account has yet.
+- **Assistants that accept nothing but OAuth**, such as ChatGPT's connectors, can't use Board Keeper yet.
+
+The MCP server asks nothing more of your proxy than the rest of Board Keeper does: it answers each request with plain JSON, and keeps no stream open.
 
 ## Checking that it runs
 

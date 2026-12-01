@@ -588,6 +588,13 @@
       "notAllowed": "Je API-sleutels werken op dit moment niet, omdat je account geen API-sleutels meer mag gebruiken. Een beheerder kan dat weer toestaan.",
       "delete": "{{name}} verwijderen",
       "create": "API-sleutel maken",
+      "agent": {
+        "title": "Gebruiken met een AI-agent",
+        "description": "Een AI-agent kan partijen voor je vastleggen en de geschiedenis en statistieken opzoeken, via de MCP-server van Board Keeper. Voeg hem in de app van de agent toe als MCP-server, met dit adres.",
+        "address": "Adres van de MCP-server",
+        "copy": "Adres kopiëren",
+        "howToConnect": "Laat de app bij elk verzoek een van je API-sleutels meesturen, in een header: Authorization: Bearer, gevolgd door de sleutel. Een assistent die vanuit zijn eigen cloud verbinding maakt, kan Board Keeper alleen bereiken als het vanaf het internet bereikbaar is."
+      },
       "createDialog": {
         "title": "API-sleutel maken",
         "description": "Een programma stuurt hem mee met elk verzoek. Hij werkt tot hij verloopt of tot je hem verwijdert.",

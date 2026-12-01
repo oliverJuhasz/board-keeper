@@ -3,7 +3,7 @@ import { ADMIN, GENERIC_GAME } from "../support/cast.ts"
 import { expect, test } from "../support/fixtures.ts"
 import { playerRow, startRecording } from "../support/playForm.ts"
 
-// Journey 15. The test starts as the Admin, on a device that is set to light.
+// Journey 16. The test starts as the Admin, on a device that is set to light.
 test("switching to dark lasts after a reload, and the main pages are easy to read in dark", async ({
   page,
   api,
