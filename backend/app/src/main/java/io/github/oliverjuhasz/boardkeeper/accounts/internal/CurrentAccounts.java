@@ -24,6 +24,10 @@ class CurrentAccounts {
         return accounts.find(accountId)
                 .filter(account -> !account.disabled())
                 .map(account -> new CurrentAccount(
-                        account.id(), account.playerId(), account.username(), roles.permissionsOf(account.id())));
+                        account.id(),
+                        account.playerId(),
+                        account.username(),
+                        account.language(),
+                        roles.permissionsOf(account.id())));
     }
 }

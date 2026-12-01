@@ -16,7 +16,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * Lets a request use the API with an API Key, sent as {@code Authorization: Bearer bk_…},
- * instead of a session (ADR 0017).
+ * instead of a session (ADR 0017). The MCP server takes API Keys only (ADR 0025).
  *
  * <p>A request with an API Key acts as the API Key's Account, even if it also carries a session
  * cookie, and nothing about it is stored: it creates no session. An API Key that isn't accepted is
@@ -30,12 +30,17 @@ class ApiKeyFilter extends OncePerRequestFilter {
 
     private static final String BEARER = "Bearer ";
 
+    /** The address of the MCP server, through which AI agents use Board Keeper (ADR 0025). */
+    static final String MCP = "/mcp";
+
     /**
-     * Requests to the API that carry an API Key. Other {@code Authorization} headers, such as
-     * one that a reverse proxy adds, are left alone.
+     * Requests to the API or the MCP server that carry an API Key. Other {@code Authorization}
+     * headers, such as one that a reverse proxy adds, are left alone.
      */
-    static final RequestMatcher REQUESTS = request ->
-            request.getRequestURI().startsWith(request.getContextPath() + "/api/") && secretOf(request) != null;
+    static final RequestMatcher REQUESTS = request -> {
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        return (path.startsWith("/api/") || path.equals(MCP) || path.startsWith(MCP + "/")) && secretOf(request) != null;
+    };
 
     private final ApiKeys apiKeys;
 

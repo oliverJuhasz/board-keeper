@@ -58,7 +58,8 @@ class FrontendResourceConfiguration implements WebMvcConfigurer {
      */
     static class FrontendResourceResolver extends PathResourceResolver {
 
-        private static final List<String> NOT_FRONTEND = List.of("api", "actuator", "v3", "swagger-ui");
+        /** Where the API, the MCP server, the health check and the API's description live. */
+        private static final List<String> NOT_FRONTEND = List.of("api", "mcp", "actuator", "v3", "swagger-ui");
 
         @Override
         protected Resource getResource(String resourcePath, Resource location) throws IOException {

@@ -10,7 +10,7 @@ A self-hosted web app for recording board game Plays and scores. It runs as a co
 
 ## Stack
 
-**Backend:** Java 25, Spring Boot 4, Spring Modulith, Spring Security (password and passkeys), jOOQ, Flyway, PostgreSQL, built with Maven. The API is described with OpenAPI (springdoc).
+**Backend:** Java 25, Spring Boot 4, Spring Modulith, Spring Security (password and passkeys), jOOQ, Flyway, PostgreSQL, built with Maven. The API is described with OpenAPI (springdoc). AI agents use Board Keeper through an MCP server, made with Spring AI's MCP server starter.
 
 **Frontend:** a React single-page app with TypeScript and Vite, installable as a PWA.
 
@@ -47,6 +47,7 @@ A self-hosted web app for recording board game Plays and scores. It runs as a co
 - recording Plays without a connection: they wait on the device and are sent once Board Keeper can be reached
 - Roles made of fine-grained Permissions, with pages for managing Roles and Accounts
 - API Keys, with which scripts and AI agents use Board Keeper as an Account, and the API described in Swagger UI
+- an MCP server, through which AI agents read the Games, Players, Plays and statistics with an API Key
 - Exports of the Games, Players and Plays as one file, and Imports of an Export into another Installation, for Admins
 - password changes and Reset Links
 - an About page with the version that is running, where its source code is, and the licence

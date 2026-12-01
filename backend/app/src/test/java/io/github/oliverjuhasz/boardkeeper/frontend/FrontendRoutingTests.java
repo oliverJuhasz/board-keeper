@@ -15,7 +15,7 @@ class FrontendRoutingTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"api", "api/games", "actuator/health", "v3/api-docs", "swagger-ui/index.html"})
+    @ValueSource(strings = {"api", "api/games", "mcp", "mcp/anything", "actuator/health", "v3/api-docs", "swagger-ui/index.html"})
     void addressesOutsideTheFrontendDoNot(String path) {
         assertThat(FrontendResourceResolver.isFrontendRoute(path)).isFalse();
     }

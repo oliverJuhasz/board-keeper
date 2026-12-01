@@ -5,11 +5,14 @@ import io.github.oliverjuhasz.boardkeeper.gameapi.RecordingMode;
 import io.github.oliverjuhasz.boardkeeper.games.Game.RecordingDefaults;
 import io.github.oliverjuhasz.boardkeeper.games.internal.GameModuleTexts;
 import io.github.oliverjuhasz.boardkeeper.games.internal.GameRepository;
+import io.github.oliverjuhasz.boardkeeper.language.Language;
 import io.github.oliverjuhasz.boardkeeper.problems.Problem;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -85,6 +88,52 @@ public class Games {
      */
     public Optional<String> moduleKeyOf(Game game) {
         return gameModules.byId(game.gameModuleId()).map(GameModule::key);
+    }
+
+    /**
+     * The texts of a Game Module in a language, by name, such as {@code calico.category.cats}:
+     * what its Game, Score Categories, Variants and the rest of its score pad are called. A text
+     * missing in that language is in English. Empty when the module isn't installed.
+     */
+    public Map<String, String> textsOf(UUID gameModuleId, Language language) {
+        return gameModules.byId(gameModuleId)
+                .map(module -> texts.in(language).entrySet().stream()
+                        .filter(text -> text.getKey().startsWith(module.key() + "."))
+                        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> a, TreeMap::new)))
+                .<Map<String, String>>map(Collections::unmodifiableMap)
+                .orElse(Map.of());
+    }
+
+    /**
+     * One Game Module's text in a language, such as the reason {@code generic.invalid.winnerMissing}
+     * for refusing a Play. Empty when no module has a text of that name.
+     */
+    public Optional<String> text(String name, Language language) {
+        return Optional.ofNullable(texts.in(language).get(name));
+    }
+
+    /**
+     * The name a Game is shown under in a language: a Game with a Game Module of its own goes by
+     * the name in the module's texts, any other by its name as stored.
+     */
+    public String nameOf(Game game, Language language) {
+        return moduleKeyOf(game)
+                .filter(key -> hasOwnModule(game))
+                .flatMap(key -> text(key + ".name", language))
+                .orElse(game.name());
+    }
+
+    /**
+     * What an answer to an AI agent calls the Games and Game Module keys in it, in the language of
+     * the agent's Account (ADR 0025). Each Game's id gives the name the Game is shown under, and
+     * every text of the given Game Modules gives itself, by its name, such as
+     * {@code calico.category.cats}.
+     */
+    public Map<String, String> names(Collection<UUID> gameIds, Collection<UUID> gameModuleIds, Language language) {
+        Map<String, String> names = new TreeMap<>();
+        gameModuleIds.stream().distinct().forEach(id -> names.putAll(textsOf(id, language)));
+        find(gameIds).values().forEach(game -> names.put(game.id().toString(), nameOf(game, language)));
+        return names;
     }
 
     /**

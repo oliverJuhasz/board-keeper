@@ -337,6 +337,53 @@ curl -X POST -H "Authorization: Bearer bk_..." -H "Content-Type: application/jso
 
 **Tests.** `ApiKeyTests` sends requests as a script would: only the header, without cookies or a CSRF token.
 
+### The MCP server
+
+AI agents use Board Keeper through the MCP server at `/mcp` ([ADR 0025](adr/0025-ai-agents-use-an-mcp-server-built-into-board-keeper.md)). MCP, the Model Context Protocol, is how an AI app such as Claude or ChatGPT finds out what a server offers and uses it: the app connects, asks for the list of tools, puts their names and descriptions in front of the model, and calls the one the model picks. Each message is one JSON-RPC 2.0 request in an HTTP `POST`, and each answer is JSON.
+
+**Spring AI** provides the server, through its starter `spring-ai-starter-mcp-server-webmvc`, which builds on the MCP Java SDK. Board Keeper uses only that part of Spring AI: it never calls a language model, and needs no model's API key. The settings are in `application.properties`:
+
+- **Stateless.** Every request stands alone, and the server keeps no session for an agent, just as a request with an API Key creates none. So the server can't ask the person anything in the middle of a tool call (MCP's "elicitation"): where the form would ask who won a tie, the preview names the tied Players, and the agent asks.
+- **On the request's own thread.** In a servlet application, Spring AI runs a tool on the thread that handles the request. Spring Security keeps the signed-in Account for that thread, so a tool finds it with `CurrentAccount.ofThisRequest()`, and `@RequiresPermission` works as it does on a controller.
+- **Tools only.** MCP also has resources and prompts, which every client supports less well.
+
+**Security.** `/mcp` is outside `/api`, so `SecurityConfiguration` has a filter chain of its own for it, checked before the API's. It takes an API Key and nothing else: it doesn't even read a signed-in browser's session, so a request without an API Key gets "401 Unauthorized" with `WWW-Authenticate: Bearer`, which tells an agent to send one. With no cookie that counts, it needs no CSRF token. `ApiKeyFilter` reads the API Key at `/mcp` as it does under `/api`, and the frontend's fallback leaves `/mcp` alone, so a `GET` there is "405 Method Not Allowed" rather than the app's page.
+
+**The tools** are methods marked `@McpTool`, in a `*Tools` class beside the controller whose actions they offer, such as `PlayTools` beside `PlayController`. A tool calls the controller's method, so it has the same checks and the same Problems, and the same answer:
+
+```java
+@McpTool(
+        name = "show_play",
+        title = "Show a Play",
+        description = "One Play with everything entered for it and its Results ...",
+        annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false))
+PlayAnswer showPlay(@McpToolParam(description = "The Play's id") UUID playId) {
+    CurrentAccount account = CurrentAccount.ofThisRequest().orElseThrow();
+    PlayResponse play = controller.get(account, playId);
+    return new PlayAnswer(play, names(List.of(play), account));
+}
+```
+
+- **The name and the description** are what the model reads to choose a tool, so they say plainly what it does, in the glossary's terms. They are in English in the code only: a model reads them, not a person. The server's instructions, which an agent's app hands to the model on connecting, are in `McpServerDescription`.
+- **The parameters** become the tool's input schema, a JSON Schema that Spring AI's generator writes from their types; `@McpToolParam` describes each one and says whether it is required. Their names are the Java names, which the compiler keeps (`-parameters`, set by Spring Boot's parent).
+- **The hints** tell the agent's app what a tool does, so that it can ask the person before calling one: `readOnlyHint` for a tool that only reads, `destructiveHint` for one that deletes or removes. Spring AI's defaults are the cautious ones, so a reading tool says that it isn't destructive.
+- **The answer** is a record: the API's answer, and `names` beside it, which `Games.names` fills in the Account's language. In it, each Game's id gives the name the Game is shown under, and every text of the Game Modules in the answer gives itself, by its name, such as `calico.category.cats`. The agent then knows what to call everything without asking again.
+
+**How a tool is called.** Spring AI can find `@McpTool` methods and call them by itself, but its scanner is switched off: called its way, a refused tool answers with the exception's message, and an answer goes out either as JSON or as text. So `McpTools`, in the `mcp` module, finds the methods itself, describes each with Spring AI's parts, and leaves calling them to `ToolCalls`:
+
+- An answer goes out twice: as JSON (`structuredContent`) for the agent's program, and as the same JSON in text, for agents that read only text. It comes without an output schema: the API's answers leave out what has no value, and the SDK would hold such an answer against a schema generated from its type.
+- A refusal is an answer marked as an error, so the model reads it and can put things right: `{"status": 404, "code": "plays.notFound"}`, the same status and code as the API's. For a Game Module's refusal it adds the module's text for the reason, in the Account's language (`reasonText`). The frontend's texts for the codes aren't in the backend, and an agent understands the codes.
+
+**Trying it.** Create an API Key on the settings page, then ask for the list of tools:
+
+```bash
+curl -X POST -H "Authorization: Bearer bk_..." -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}' http://localhost:8080/mcp
+```
+
+Or connect an MCP client to `http://localhost:8080/mcp`, with the API Key in an `Authorization: Bearer` header, as Claude Code does with `claude mcp add --transport http board-keeper http://localhost:8080/mcp --header "Authorization: Bearer bk_..."`.
+
+**Tests.** A test marked `@AgentTest` runs the application on a port of its own, where `TestAgent`, the MCP Java SDK's own client, connects with an API Key as an agent's app does. `TestAccounts.apiKey` gives an Account an API Key, and `TestAgent.answer` and `refusal` call a tool and read what it answered. `McpServerTests` tests the server itself; each module's tools are tested beside its API, as in `PlayToolsTests`.
+
 ### Forms in the frontend
 
 A form is described once with Zod, which gives both the checks and the TypeScript type, and run by React Hook Form. `frontend/src/features/session/SignInPage.tsx` is the example to copy. `TextField` draws a labelled input with its hint and error; `FormProblem` shows why the server refused a submission.
