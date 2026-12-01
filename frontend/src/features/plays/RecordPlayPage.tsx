@@ -12,7 +12,7 @@ import { uuidv7 } from "@/lib/uuid"
 import { PlayEntryForm } from "./PlayEntryForm"
 import { anotherPlay, blankPlay, fromNewPlay, playAgain } from "./playForm"
 import { playKey, playsKey } from "./playQueries"
-import { forgetWaiting, keepWaiting, useWaitingPlay, type WaitingPlay } from "./waitingPlays"
+import { forgetWaiting, keepWaiting, useWaitingPlay, type WaitingPlay } from "./waitingPlaysStore"
 
 /**
  * Records a Play of the Game named in the address: /plays/new?game=<id>. With &again=<id> of

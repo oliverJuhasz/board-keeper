@@ -10,7 +10,7 @@ import { useGameName } from "@/features/games/useGameModules"
 import { useGameModuleTexts } from "@/features/games/useGameModuleTexts"
 import { useCurrentAccount } from "@/features/session/useSession"
 import { formatDay } from "@/lib/dates"
-import { forgetWaiting, useWaitingPlays, type WaitingPlay } from "./waitingPlays"
+import { forgetWaiting, useWaitingPlays, type WaitingPlay } from "./waitingPlaysStore"
 
 /**
  * The Plays recorded on this device that haven't reached Board Keeper yet, for the start page.

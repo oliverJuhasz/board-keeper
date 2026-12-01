@@ -596,7 +596,7 @@ export function fromPlay(module: GameModule, play: Play): PlayFormValues {
 }
 
 /**
- * The form filled in with a Play that waits on this device to be sent (waitingPlays.ts): what
+ * The form filled in with a Play that waits on this device to be sent (waitingPlaysStore.ts): what
  * toNewPlay made of it, turned back. Nobody was asked about a tie yet, so that is left open.
  */
 export function fromNewPlay(module: GameModule, play: NewPlay): PlayFormValues {

@@ -3,7 +3,12 @@ import { useEffect, useRef, useState } from "react"
 import { fetchClient, type Problem } from "@/api/client"
 import { useCurrentAccount } from "@/features/session/useSession"
 import { useOnline } from "@/lib/online"
-import { forgetWaiting, needsAttention, useWaitingPlays, type WaitingPlay } from "./waitingPlays"
+import {
+  forgetWaiting,
+  needsAttention,
+  useWaitingPlays,
+  type WaitingPlay,
+} from "./waitingPlaysStore"
 
 /** How often to try again while Plays wait, for when the device is online but the server isn't. */
 const TRY_AGAIN_EVERY = 60 * 1000
@@ -12,10 +17,10 @@ const TRY_AGAIN_EVERY = 60 * 1000
 type Outcome = "sent" | "needsAttention" | "unreachable"
 
 /**
- * Sends the Plays that wait on this device for the signed-in Account (see waitingPlays.ts): when
- * the app starts, when the device comes back online, when a Play is added, and every minute while
- * any wait. One at a time, oldest first; when the server can't be reached, the rest wait for the
- * next try.
+ * Sends the Plays that wait on this device for the signed-in Account (see waitingPlaysStore.ts):
+ * when the app starts, when the device comes back online, when a Play is added, and every minute
+ * while any wait. One at a time, oldest first; when the server can't be reached, the rest wait for
+ * the next try.
  */
 export function useSendWaitingPlays() {
   const account = useCurrentAccount()

@@ -419,7 +419,7 @@ New Plays can be recorded without a connection; existing Plays can't be changed 
 
 - **The Play's id comes from the device.** The form gives each new Play a UUID of version 7 (`frontend/src/lib/uuid.ts`), which starts with the time like the database's own, and sends it with the Play. The server records a Play once per id: the same id from the same Account gives back the Play already recorded (`Plays.record`), so sending again after a lost answer does no harm.
 - **What the form needs is kept on the device.** TanStack Query's persistence (`frontend/src/api/persistence.ts`) saves part of its cache in localStorage and reads it back when the app starts: who is signed in, the Games, the Players, the Game Modules with their texts, and the recent Plays. Who is signed in is only kept while someone is: the cache is saved at most once a second, and a kept "signed out" would send a page loaded right after signing in back to the sign-in page. What one version of the app kept is thrown away by any other: the cache's `buster` is the commit the frontend was built from (`__APP_VERSION__`, which `vite.config.ts` writes into the code). A new version's answers can have another shape, and it can bring other Game Modules, which the app otherwise loads only once; so the first start after an update loads everything again. Without a connection, a query with nothing kept doesn't fail: it pauses, and `QueryState` says so. TanStack Query learns about the connection from the browser's online and offline events; `queryClient.ts` also asks the browser when the app starts.
-- **A Play that can't be sent waits on the device** (`waitingPlays.ts`), when the device is offline or the server doesn't answer. The form then neither shows totals nor asks about a tie (`onUnreachable` in `PlayEntryForm`). The start page lists what waits.
+- **A Play that can't be sent waits on the device** (`waitingPlaysStore.ts`), when the device is offline or the server doesn't answer. The form then neither shows totals nor asks about a tie (`onUnreachable` in `PlayEntryForm`). The start page lists what waits.
 - **Sending** (`useSendWaitingPlays`, used in `AppLayout`) happens when the app starts, when the device comes back online, and every minute while something waits, for the Account that recorded it only. Before sending, it asks the server how the Play ends: a tie only the recorder can decide, or a refusal, leaves the Play waiting for them, and opening it from the start page fills in the form again (`/plays/new?waiting=<id>`).
 
 To try it, use the production build on Spring Boot's own port, as for the installable app, and the developer tools' "Offline" switch (Network or Application tab).
@@ -483,6 +483,12 @@ npx shadcn@latest add dialog
 ```
 
 This writes `frontend/src/components/ui/dialog.tsx`. Run `npm run format` afterwards.
+
+### Naming files in the frontend
+
+A file named in PascalCase holds the component it is named after, such as `WaitingPlays.tsx`. A store, which keeps data outside React, on the device or in memory, and tells components when it changes, ends in `Store`: `waitingPlaysStore.ts` keeps the Plays that `WaitingPlays.tsx` shows.
+
+No two files may have the same name apart from case and the extension an import leaves out. Windows and macOS treat such names as one, and there an import can find the wrong file, while Linux, where CI runs, never notices. `frontend/src/fileNames.test.ts` fails when two files clash.
 
 ### Light and dark
 

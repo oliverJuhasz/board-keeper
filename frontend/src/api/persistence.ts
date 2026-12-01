@@ -33,7 +33,7 @@ export const persistOptions: Omit<PersistQueryClientOptions, "queryClient"> = {
   maxAge: KEPT_FOR,
   // What one version of the app kept is thrown away by any other, which loads it again: a new
   // version's answers can have another shape, and it can bring other Game Modules. Waiting Plays
-  // are kept apart (waitingPlays.ts) and stay.
+  // are kept apart (waitingPlaysStore.ts) and stay.
   buster: __APP_VERSION__,
   dehydrateOptions: { shouldDehydrateQuery: shouldKeep },
 }
