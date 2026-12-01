@@ -1,7 +1,8 @@
 import userEvent from "@testing-library/user-event"
 import { http, HttpResponse } from "msw"
-import { beforeEach, expect, test } from "vitest"
+import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import { anna, gamesAre, problem, signedInAs } from "@/test/api"
+import { deviceIs } from "@/test/device"
 import { page } from "@/test/queries"
 import { renderApp } from "@/test/renderApp"
 import { server } from "@/test/server"
@@ -10,6 +11,37 @@ const PASSWORD = "correct horse battery staple"
 const NEW_PASSWORD = "a brand new long password"
 
 beforeEach(() => signedInAs(anna))
+afterEach(() => vi.unstubAllGlobals())
+
+test("shows Board Keeper light or dark at once, as chosen, and keeps the choice on this device", async () => {
+  deviceIs("dark")
+  // Nothing is sent to the server: a request no test answers would fail the test.
+  renderApp("/settings")
+  const html = document.documentElement
+
+  expect(await page.findByTestId("light-or-dark-device")).toBeChecked()
+
+  await userEvent.click(page.getByTestId("light-or-dark-light"))
+  expect(page.getByTestId("light-or-dark-light")).toBeChecked()
+  expect(html).not.toHaveClass("dark")
+  expect(localStorage.getItem("boardkeeper.lightOrDark")).toBe("light")
+
+  await userEvent.click(page.getByTestId("light-or-dark-dark"))
+  expect(html).toHaveClass("dark")
+  expect(localStorage.getItem("boardkeeper.lightOrDark")).toBe("dark")
+
+  await userEvent.click(page.getByTestId("light-or-dark-device"))
+  expect(html).toHaveClass("dark")
+  expect(localStorage.getItem("boardkeeper.lightOrDark")).toBe("device")
+})
+
+test("shows the choice made on this device before", async () => {
+  localStorage.setItem("boardkeeper.lightOrDark", "dark")
+  renderApp("/settings")
+
+  expect(await page.findByTestId("light-or-dark-dark")).toBeChecked()
+  expect(page.getByTestId("light-or-dark-device")).not.toBeChecked()
+})
 
 test("switches everything to the chosen language, and saves the choice on the account", async () => {
   gamesAre([])

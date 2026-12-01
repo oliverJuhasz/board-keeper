@@ -534,6 +534,13 @@
     "title": "Settings",
     "language": "Language",
     "languageHint": "Saved on your account, so it follows you to other devices.",
+    "lightOrDark": {
+      "title": "Light or dark",
+      "hint": "Only for this device. Your other devices keep their own choice.",
+      "light": "Light",
+      "dark": "Dark",
+      "device": "Same as this device"
+    },
     "password": {
       "title": "Change password",
       "current": "Current password",

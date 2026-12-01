@@ -534,6 +534,13 @@
     "title": "Beállítások",
     "language": "Nyelv",
     "languageHint": "A fiókodhoz mentjük, így a többi eszközödön is érvényes.",
+    "lightOrDark": {
+      "title": "Világos vagy sötét",
+      "hint": "Csak erre az eszközre vonatkozik. A többi eszközöd megtartja a saját beállítását.",
+      "light": "Világos",
+      "dark": "Sötét",
+      "device": "Mint ezen az eszközön"
+    },
     "password": {
       "title": "Jelszó módosítása",
       "current": "Jelenlegi jelszó",

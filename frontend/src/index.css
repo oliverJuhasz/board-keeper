@@ -48,7 +48,13 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* The colours of the page, light here and dark under .dark below, which src/lib/lightOrDark.ts
+   puts on <html>. Pages use them through Tailwind's names for them, such as bg-background or
+   text-muted-foreground, and never fixed colours such as bg-white, so they work light and dark. */
 :root {
+  /* Tells the browser to draw its own parts light too: scrollbars, date pickers, the open list
+     of a drop-down. */
+  color-scheme: light;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -87,6 +93,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);

@@ -34,6 +34,7 @@ A self-hosted web app for recording board game Plays and scores. It runs as a co
 ## Features
 
 - the interface in English, Dutch and Hungarian
+- the interface light or dark, or the same as the device
 - Accounts with sign-in by password or passkey, created through a first-time Setup Link and through Invites
 - Players, who exist with or without an Account
 - a catalogue of Games, each with how its Plays are recorded by default

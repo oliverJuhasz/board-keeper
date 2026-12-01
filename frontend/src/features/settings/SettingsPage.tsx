@@ -13,13 +13,14 @@ import { newPassword, required } from "@/features/session/accountRules"
 import { useSession } from "@/features/session/useSession"
 import { LanguageSelect } from "@/i18n/LanguageSelect"
 import { ApiKeysCard } from "./ApiKeysCard"
+import { LightOrDarkCard } from "./LightOrDarkCard"
 import { PasskeysCard } from "./PasskeysCard"
 
 const passwordForm = z.object({ currentPassword: required, newPassword })
 
 /**
  * What someone can change about their own Account: the language, the password, passkeys and
- * API Keys.
+ * API Keys; and whether Board Keeper is shown light or dark on this device.
  */
 export function SettingsPage() {
   const { t } = useTranslation()
@@ -48,6 +49,8 @@ export function SettingsPage() {
           <LanguageSelect />
         </CardContent>
       </Card>
+
+      <LightOrDarkCard />
 
       <Card>
         <CardHeader>

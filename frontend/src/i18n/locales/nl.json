@@ -534,6 +534,13 @@
     "title": "Instellingen",
     "language": "Taal",
     "languageHint": "Wordt bij je account opgeslagen en geldt dus ook op je andere apparaten.",
+    "lightOrDark": {
+      "title": "Licht of donker",
+      "hint": "Alleen voor dit apparaat. Je andere apparaten houden hun eigen keuze.",
+      "light": "Licht",
+      "dark": "Donker",
+      "device": "Zoals dit apparaat"
+    },
     "password": {
       "title": "Wachtwoord wijzigen",
       "current": "Huidig wachtwoord",

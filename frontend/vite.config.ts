@@ -52,7 +52,9 @@ export default defineConfig({
         start_url: "/",
         scope: "/",
         display: "standalone",
-        background_color: "#ffffff",
+        // The screen Android shows while the installed app starts. It can't follow the choice
+        // of light or dark, so it is the icon's dark grey, which never glares in a dim room.
+        background_color: "#262626",
         theme_color: "#262626",
         icons: [
           { src: "icon-192.png", sizes: "192x192", type: "image/png" },

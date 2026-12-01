@@ -14,9 +14,10 @@ server.listen({ onUnhandledFrame: "error" })
 // In tests a failed request should show its error at once, not after three more attempts.
 queryClient.setDefaultOptions({ queries: { retry: false } })
 
-// Every test starts in English, with nothing remembered from the test before.
+// Every test starts in English and light, with nothing remembered from the test before.
 beforeEach(async () => {
   localStorage.clear()
+  document.documentElement.classList.remove("dark")
   document.cookie = "XSRF-TOKEN=; max-age=0"
   await i18n.changeLanguage("en")
 })
