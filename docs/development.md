@@ -376,6 +376,8 @@ PlayAnswer showPlay(@McpToolParam(description = "The Play's id") UUID playId) {
 - An answer goes out twice: as JSON (`structuredContent`) for the agent's program, and as the same JSON in text, for agents that read only text. It comes without an output schema: the API's answers leave out what has no value, and the SDK would hold such an answer against a schema generated from its type.
 - A refusal is an answer marked as an error, so the model reads it and can put things right: `{"status": 404, "code": "plays.notFound"}`, the same status and code as the API's, and for a broken rule the fields, as the API lists them. For a Game Module's refusal it adds the module's text for the reason, in the Account's language (`reasonText`). The frontend's texts for the codes aren't in the backend, and an agent understands the codes.
 
+**On the settings page**, under the API Keys, `McpServerAddress` shows the MCP server's address to copy, made from the page's own address, and says how to send an API Key with it. Only an Account that may use API Keys sees it.
+
 **Trying it.** Create an API Key on the settings page, then ask for the list of tools:
 
 ```bash
@@ -386,7 +388,7 @@ Or connect an MCP client to `http://localhost:8080/mcp`, with the API Key in an 
 
 **Recording a Play** takes an agent three tools, as it takes the form three steps. `describe_score_pad` tells it the keys of the Game's Score Categories, Variants, Expansions, Player Setup and Victory Types. `preview_play` works out the totals and Placings, which the agent shows the person, and names in `tieForRecorder` the Players of a tie the scores can't decide, which the agent asks the person about. `record_play` then records the Play, with the winner of such a tie marked. The date comes from the agent, which knows the person's day better than the server does.
 
-**Tests.** A test marked `@AgentTest` runs the application on a port of its own, where `TestAgent`, the MCP Java SDK's own client, connects with an API Key as an agent's app does. `TestAccounts.apiKey` gives an Account an API Key, and `TestAgent.answer` and `refusal` call a tool and read what it answered. `McpServerTests` tests the server itself; each module's tools are tested beside its API, as in `PlayToolsTests`.
+**Tests.** A test marked `@AgentTest` runs the application on a port of its own, where `TestAgent`, the MCP Java SDK's own client, connects with an API Key as an agent's app does. `TestAccounts.apiKey` gives an Account an API Key, and `TestAgent.answer` and `refusal` call a tool and read what it answered. `McpServerTests` tests the server itself; each module's tools are tested beside its API, as in `PlayToolsTests`. Journey 15 of the end-to-end tests (`e2e/tests/ai-agent.spec.ts`) goes the whole way: an API Key created in Settings, a Play recorded at the address shown there, and the Play in the play history.
 
 ### Forms in the frontend
 

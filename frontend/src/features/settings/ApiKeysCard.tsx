@@ -29,6 +29,7 @@ import { apiKeyName, required } from "@/features/session/accountRules"
 import { browserHasPasskeys, confirmWithPasskey, wasCancelled } from "@/features/session/passkeys"
 import { useCan, useSession } from "@/features/session/useSession"
 import { formatDate } from "@/lib/dates"
+import { McpServerAddress } from "./McpServerAddress"
 
 const apiKeysKey = ["get", "/api/account/api-keys"]
 
@@ -36,7 +37,8 @@ const expiries: ApiKeyExpiry[] = ["THIRTY_DAYS", "NINETY_DAYS", "ONE_YEAR", "NEV
 
 /**
  * The signed-in Account's API Keys (ADR 0017): each one lets a program, such as a script or an
- * AI agent, use Board Keeper as this Account. Creating them needs the Permission to use them.
+ * AI agent, use Board Keeper as this Account, and the address of the MCP server that AI agents
+ * use (ADR 0025). Creating them needs the Permission to use them.
  * Without it the Account's API Keys stop working, but it can still see and delete them, so the
  * card stays for as long as there are any.
  */
@@ -123,6 +125,7 @@ export function ApiKeysCard() {
             {t("settings.apiKeys.create")}
           </Button>
         )}
+        {allowed && <McpServerAddress />}
       </CardContent>
 
       {creating && (

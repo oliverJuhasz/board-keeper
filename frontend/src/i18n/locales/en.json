@@ -581,6 +581,13 @@
       "notAllowed": "Your API keys don't work at the moment, because your account may no longer use API keys. An admin can allow it again.",
       "delete": "Delete {{name}}",
       "create": "Create an API key",
+      "agent": {
+        "title": "Use with an AI agent",
+        "description": "An AI agent can record plays for you and look up the history and statistics, through Board Keeper's MCP server. Add it in the agent's app as an MCP server, at this address.",
+        "address": "MCP server address",
+        "copy": "Copy address",
+        "howToConnect": "Have the app send one of your API keys with every request, in a header: Authorization: Bearer, then the key. An assistant that connects from its own cloud can only reach Board Keeper if it is reachable from the internet."
+      },
       "createDialog": {
         "title": "Create an API key",
         "description": "A program sends it with every request. It works until it expires or you delete it.",
