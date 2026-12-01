@@ -194,13 +194,18 @@ An MCP server lets AI agents use Board Keeper through tools, such as recording a
 - `CLAUDE.md` gets a rule: every action of the API on Games, Players, Plays and statistics that is open to non-Admins also has a tool with the same checks, added in the same pull request.
 - It is delivered in three pull requests: the server with its security and the tools that only read; the tools that change something; then the section in Settings, the guide and the end-to-end journey. Each adds to the changelog's line.
 
-## Settled for dark mode
+## Settled for light and dark
 
 Board Keeper can be shown light or dark. Only the web app changes: Swagger UI and `third-party-licenses.txt` stay as they are.
 
-- **Three choices: light, dark, or the same as the device**, which is where it starts. Nobody has to choose anything, and someone whose phone is light during the day can still make Board Keeper dark at the table.
-- **The choice is kept on the device, not on the Account**, unlike the language. Whether light or dark suits depends on where the device is and how it is set, not on who is reading. Kept on the device, it needs nothing from the backend and works before anyone signs in. Keeping it on the Account later stays possible.
+- **The setting is called "Light or dark"** (Dutch "Licht of donker", Hungarian "Világos vagy sötét"), and the code, texts and test ids use the same words. It is not called a mode: the glossary keeps that word away from Variants, and has the Recording Mode.
+- **Three choices: Light, Dark, or Same as this device**, which is where it starts. Nobody has to choose anything, and someone whose phone is light during the day can still make Board Keeper dark at the table. Same as this device follows the device at once, for example when a phone turns dark at sunset while Board Keeper is open.
+- **The choice is kept on the device, not on the Account**, unlike the language. Whether light or dark suits depends on where the device is and how it is set, not on who is reading. Kept on the device, it needs nothing from the backend, works before anyone signs in, and stays after signing out and after an update. Keeping it on the Account later stays possible.
+- **It is chosen in Settings**, in a card under the language, with three radio buttons, and applies at once. The public pages, such as the sign-in page, have no control of their own: they follow what was chosen on the device, or the device itself. Other open tabs follow at their next load.
+- **Nothing flashes white.** A few lines in `index.html` apply the choice before the page is first drawn, and the browser's own parts, such as scrollbars, date pickers and open drop-down lists, follow it too. The browser bar stays the dark grey of the icon, `#262626`, and so does, from now on, the screen Android shows while the installed app starts, because that screen can't depend on the choice.
 - **The dark colours are shadcn/ui's own**, already in `index.css`, changed only where they are too faint to read, as the light red was. A colour of Board Keeper's own is a separate idea, for light and dark alike.
+- **Colours come only from the theme's tokens**, such as `bg-background` or `text-destructive`, never fixed ones such as `bg-white`, so that every page works light and dark. `CLAUDE.md` gets this as a rule, and `docs/development.md` a sentence.
+- **Tests:** Vitest tests check that a choice applies and survives a reload, and that Same as this device follows the device. A new end-to-end journey switches to dark and reloads, and axe checks the start page, the Score Pad of a Play, the play history, a Game's statistics and Settings in dark.
 - It is about the interface only, so the MCP server has no tool for it, as it has none for the language.
 
 ## Details to settle when a milestone starts
