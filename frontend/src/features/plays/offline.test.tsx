@@ -24,7 +24,7 @@ import { findScoreField, scoreField } from "@/test/playForm"
 import { inside, page } from "@/test/queries"
 import { renderApp } from "@/test/renderApp"
 import { server } from "@/test/server"
-import { keepWaiting, type WaitingPlay } from "./waitingPlays"
+import { keepWaiting, type WaitingPlay } from "./waitingPlaysStore"
 
 // Recording Plays without a connection: they wait on the device, and are sent once Board
 // Keeper can be reached. TanStack Query's onlineManager says whether the device is online.
