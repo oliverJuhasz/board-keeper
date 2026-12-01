@@ -484,6 +484,12 @@ npx shadcn@latest add dialog
 
 This writes `frontend/src/components/ui/dialog.tsx`. Run `npm run format` afterwards.
 
+### Naming files in the frontend
+
+A file named in PascalCase holds the component it is named after, such as `WaitingPlays.tsx`. A store, which keeps data outside React, on the device or in memory, and tells components when it changes, ends in `Store`: `waitingPlaysStore.ts` keeps the Plays that `WaitingPlays.tsx` shows.
+
+No two files may have the same name apart from case and the extension an import leaves out. Windows and macOS treat such names as one, and there an import can find the wrong file, while Linux, where CI runs, never notices. `frontend/src/fileNames.test.ts` fails when two files clash.
+
 ### Light and dark
 
 Board Keeper is shown light, dark, or the same as the device, as chosen in Settings and kept on the device (`frontend/src/lib/lightOrDark.ts`). The page is dark while its `<html>` element has the class `dark`.
