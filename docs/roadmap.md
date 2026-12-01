@@ -165,7 +165,8 @@ Playwright tests that drive Board Keeper in a real browser, against the real bac
   11. an Export downloaded, and an Import of a sample Export: the review, matching its Players, confirming;
   12. switching to Hungarian, which survives a reload;
   13. the first Admin created through the Setup Link;
-  14. the play history with 120 Plays: the newest 50, and "Show more" for the rest, each once and in order.
+  14. the play history with 120 Plays: the newest 50, and "Show more" for the rest, each once and in order;
+  15. an API Key created in Settings, with which an AI agent records a Play through the MCP server at the address the settings page shows, and the Play in the play history.
 - **They run against the container image** that CI is about to publish, with PostgreSQL, through `deploy/compose.yaml` (ADR 0024): under a project name of their own, on port 8180, with `BOARD_KEEPER_IMAGE` naming the image (`board-keeper:local` unless set). Playwright's global setup starts it, and its global teardown removes it with its data.
 - **A setup project starts every run.** It creates the first Admin through the Setup Link in the log (journey 13), then, through the screens, a Member who registered through an Invite, the Players Anna, Bence and Csilla, and a Generic Game, and saves how both Accounts are signed in. PostgreSQL then copies the database, and before every test the copy is put back, while the application keeps running: its connection pool replaces the connections that were cut. A trial showed it copes, so the fallbacks that were considered, emptying the tables and copying their rows back, or restarting the application after each reset, aren't needed.
 - **Tests make their data through the screens**, like a person, except a lot of it at once, such as the 120 Plays of journey 14. Those are made through the API as the Admin, with request bodies typed from `api/openapi.json`.

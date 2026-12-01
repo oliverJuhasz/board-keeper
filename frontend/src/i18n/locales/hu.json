@@ -581,6 +581,13 @@
       "notAllowed": "Az API-kulcsaid most nem működnek, mert a fiókod már nem használhat API-kulcsokat. Egy adminisztrátor újra engedélyezheti.",
       "delete": "{{name}} törlése",
       "create": "API-kulcs létrehozása",
+      "agent": {
+        "title": "Használat MI-ügynökkel",
+        "description": "Egy MI-ügynök partikat rögzíthet helyetted, és megnézheti az előzményeket és a statisztikákat, a Board Keeper MCP-szerverén keresztül. Add hozzá az ügynök alkalmazásában MCP-szerverként, ezzel a címmel.",
+        "address": "Az MCP-szerver címe",
+        "copy": "Cím másolása",
+        "howToConnect": "Az alkalmazás minden kérésnél küldje el az egyik API-kulcsodat egy fejlécben: Authorization: Bearer, utána a kulcs. Egy asszisztens, amely a saját felhőjéből kapcsolódik, csak akkor éri el a Board Keepert, ha az elérhető az internetről."
+      },
       "createDialog": {
         "title": "API-kulcs létrehozása",
         "description": "A program minden kéréssel elküldi. Addig működik, amíg le nem jár, vagy amíg nem törlöd.",

@@ -228,3 +228,27 @@ test("without the permission, shows why the API keys don't work, and lets them b
   expect(card.getByTestId("delete-api-key")).toBeInTheDocument()
   expect(page.queryByTestId("create-api-key")).not.toBeInTheDocument()
 })
+
+test("shows the address of the MCP server for AI agents, to copy", async () => {
+  const user = userEvent.setup()
+  apiKeysAre([backupScript])
+  renderApp("/settings")
+
+  const server = inside(await (await apiKeysCard()).findByTestId("mcp-server"))
+  const address = `${window.location.origin}/mcp`
+  expect(server.getByTestId("mcp-address")).toHaveValue(address)
+
+  await user.click(server.getByTestId("copy-mcp-address"))
+  expect(await navigator.clipboard.readText()).toBe(address)
+  expect(server.getByTestId("copy-mcp-address")).toHaveTextContent("Copied")
+})
+
+test("doesn't offer the MCP server to an account that may not use API keys", async () => {
+  signedInAs(bence)
+  apiKeysAre([backupScript])
+  renderApp("/settings")
+
+  const card = await apiKeysCard()
+  expect(card.getByTestId("api-keys-not-allowed")).toBeInTheDocument()
+  expect(card.queryByTestId("mcp-server")).not.toBeInTheDocument()
+})
