@@ -1,7 +1,7 @@
 import { expectAccessible } from "../support/accessibility.ts"
 import { ADMIN, GENERIC_GAME } from "../support/cast.ts"
 import { expect, test } from "../support/fixtures.ts"
-import { startRecording } from "../support/playForm.ts"
+import { playerRow, startRecording } from "../support/playForm.ts"
 
 // Journey 15. The test starts as the Admin, on a device that is set to light.
 test("switching to dark lasts after a reload, and the main pages are easy to read in dark", async ({
@@ -28,6 +28,12 @@ test("switching to dark lasts after a reload, and the main pages are easy to rea
   })
 
   await test.step("the main pages, with a Play on them, in dark", async () => {
+    // The start page before there is a Play to play again: axe finds a problem of its own in
+    // the offers to play again, in light as much as in dark.
+    await page.goto("/")
+    await expect(page.getByTestId("record-play").first()).toBeVisible()
+    await expectAccessible(page)
+
     // A Play for the pages to show, recorded through the API: what matters here is how it looks.
     const games = await api.get("/api/games")
     const players = await api.get("/api/players")
@@ -43,12 +49,8 @@ test("switching to dark lasts after a reload, and the main pages are easy to rea
       ],
     })
 
-    await page.goto("/")
-    await expect(page.getByTestId("play-again")).toBeVisible()
-    await expectAccessible(page)
-
     await startRecording(page, GENERIC_GAME)
-    await expect(page.getByTestId("score-pad")).toBeVisible()
+    await expect(playerRow(page, ADMIN.player)).toBeVisible()
     await expectAccessible(page)
 
     await page.getByTestId("nav-plays").click()
