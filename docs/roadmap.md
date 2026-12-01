@@ -194,6 +194,15 @@ An MCP server lets AI agents use Board Keeper through tools, such as recording a
 - `CLAUDE.md` gets a rule: every action of the API on Games, Players, Plays and statistics that is open to non-Admins also has a tool with the same checks, added in the same pull request.
 - It is delivered in three pull requests: the server with its security and the tools that only read; the tools that change something; then the section in Settings, the guide and the end-to-end journey. Each adds to the changelog's line.
 
+## Settled for dark mode
+
+Board Keeper can be shown light or dark. Only the web app changes: Swagger UI and `third-party-licenses.txt` stay as they are.
+
+- **Three choices: light, dark, or the same as the device**, which is where it starts. Nobody has to choose anything, and someone whose phone is light during the day can still make Board Keeper dark at the table.
+- **The choice is kept on the device, not on the Account**, unlike the language. Whether light or dark suits depends on where the device is and how it is set, not on who is reading. Kept on the device, it needs nothing from the backend and works before anyone signs in. Keeping it on the Account later stays possible.
+- **The dark colours are shadcn/ui's own**, already in `index.css`, changed only where they are too faint to read, as the light red was. A colour of Board Keeper's own is a separate idea, for light and dark alike.
+- It is about the interface only, so the MCP server has no tool for it, as it has none for the language.
+
 ## Details to settle when a milestone starts
 
 - **M3 and M6:** each game's exact scoring and tie-break rules, taken from its official rulebook. Online summaries disagree, for example on the order of Calico's tie-breakers and on Spirit Island's score formula.
