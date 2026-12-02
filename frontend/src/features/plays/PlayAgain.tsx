@@ -56,20 +56,24 @@ export function PlayAgain({ games }: { games: Game[] }) {
             .join(", ")
           return (
             <li key={play.id}>
+              {/* The link is named by its text, so what is read out starts with what is seen
+                  (WCAG 2.5.3, "Label in Name"): someone using voice control says what they see.
+                  The spaces keep the Game, the Players and the day apart as words, and the
+                  hidden words at the end say what the link does. */}
               <Link
                 to={`/plays/new?game=${play.game.id}&again=${play.id}`}
-                aria-label={t("games.playAgainWith", { game: gameName(play.game), players: names })}
                 className="flex items-center gap-3 px-3 py-2.5 hover:bg-muted/50"
                 data-testid="play-again-offer"
               >
                 <RotateCcwIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1">
-                  <span className="block font-medium">{gameName(play.game)}</span>
+                  <span className="block font-medium">{gameName(play.game)}</span>{" "}
                   <span className="block truncate text-sm text-muted-foreground">{names}</span>
-                </span>
+                </span>{" "}
                 <span className="shrink-0 text-sm text-muted-foreground">
                   {formatRecentDay(play.playedOn)}
                 </span>
+                <span className="sr-only">{t("games.playAgainOffer")}</span>
               </Link>
             </li>
           )
