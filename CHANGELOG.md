@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-02
+
 ### Added
 
 - An MCP server at `/mcp`, through which AI agents use Board Keeper with an API Key, whether they run in an assistant's cloud or on someone's own computer. They can find out who they act as, and read the Games with their Score Pads, the Players, the play history and the statistics. As far as the Account may, they can also record Plays, after a preview that asks the person about a tie the scores can't decide, change, delete and recalculate them, and add, change and remove Games and Players. Names come in the language of the API Key's Account. The settings page shows the MCP server's address under API keys, and the self-hosting guide says what an installation needs for agents.
@@ -43,5 +45,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An About page, opened from the account menu: the running version, where its source code is, and the licence.
 - A container image, an example Docker Compose file and a self-hosting guide. Images are tagged with their version, `latest` for the newest release, `snapshot` for the newest change, and `sha-…` for each change.
 
-[unreleased]: https://github.com/oliverJuhasz/board-keeper/compare/1.0.0...HEAD
+[unreleased]: https://github.com/oliverJuhasz/board-keeper/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/oliverJuhasz/board-keeper/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/oliverJuhasz/board-keeper/releases/tag/1.0.0
