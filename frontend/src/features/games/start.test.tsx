@@ -121,13 +121,15 @@ test("a tap on a game opens the form for a play of it", async () => {
   expect(page.getByTestId("page-title")).toHaveTextContent("Record a play")
 })
 
-test("offers my recent plays to play again, each game and group of players once", async () => {
+test("offers my recent plays to play again, each game once, as last played", async () => {
   signedInAs(bence)
   gamesAre([azul, calico, pandemic])
-  const earlierCalico = {
+  // An earlier Play of Calico with other Players, which isn't offered as well.
+  const earlierCalico: Play = {
     ...calicoPlay,
     id: "0193a000-0000-7000-8000-0000000000fa",
     playedOn: daysAgo(5),
+    results: [{ ...calicoPlay.results[0], player: annaPlayer }, calicoPlay.results[1]],
   }
   const asked = recentPlaysAre([calicoPlay, earlierCalico, azulPlay, pandemicPlay])
   renderApp("/")

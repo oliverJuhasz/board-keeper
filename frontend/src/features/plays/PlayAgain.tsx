@@ -11,8 +11,8 @@ const OFFERED = 3
 
 /**
  * The quickest way to record a Play: the last few Plays the signed-in Player took part in, each
- * a link to the form with the same Game, Players and choices already filled in. A Play with the
- * same Game and Players as a more recent one is offered only once.
+ * a link to the form with the same Game, Players and choices already filled in. Each Game is
+ * offered once, with its most recent Play.
  *
  * @param games the Games in the catalogue; a Play of a Game that is no longer there is left out
  */
@@ -24,20 +24,14 @@ export function PlayAgain({ games }: { games: Game[] }) {
     params: { query: { playerId: [account.playerId], limit: 10 } },
   })
 
-  const seen = new Set<string>()
+  // The Plays come newest first, so the first Play of a Game is its most recent.
+  const offered = new Set<string>()
   const offers = (recent.data?.plays ?? [])
     .filter((play) => {
-      if (!games.some((game) => game.id === play.game.id)) {
+      if (!games.some((game) => game.id === play.game.id) || offered.has(play.game.id)) {
         return false
       }
-      const together = `${play.game.id}:${playersOf(play)
-        .map((player) => player.id)
-        .toSorted()
-        .join(",")}`
-      if (seen.has(together)) {
-        return false
-      }
-      seen.add(together)
+      offered.add(play.game.id)
       return true
     })
     .slice(0, OFFERED)
