@@ -141,8 +141,9 @@ test("offers my recent plays to play again, each game once, as last played", asy
   expect(offers[0]).toHaveAccessibleName("Calico Dora, Bence yesterday, play again")
   expect(offers[1]).toHaveAccessibleName("Azul Dora, Anna 14 March 2026, play again")
   expect(offers[2]).toHaveAccessibleName("Pandemic Anna, Bence 15 March 2026, play again")
-  // Only plays the signed-in player took part in.
+  // Only plays the signed-in player took part in, the last 50 of them.
   expect(asked[0].getAll("playerId")).toEqual([bencePlayer.id])
+  expect(asked[0].get("limit")).toBe("50")
 })
 
 test("playing again fills in the same players and choices", async () => {

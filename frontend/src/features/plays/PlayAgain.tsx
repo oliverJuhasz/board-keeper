@@ -10,6 +10,13 @@ import { formatRecentDay } from "@/lib/dates"
 const OFFERED = 3
 
 /**
+ * How many of the signed-in Player's recent Plays are looked through for them: enough that a
+ * Game played many times in a row still leaves room for others. A page of the play history is
+ * as long.
+ */
+const LOOKED_THROUGH = 50
+
+/**
  * The quickest way to record a Play: the last few Plays the signed-in Player took part in, each
  * a link to the form with the same Game, Players and choices already filled in. Each Game is
  * offered once, with its most recent Play.
@@ -21,7 +28,7 @@ export function PlayAgain({ games }: { games: Game[] }) {
   const gameName = useGameName()
   const account = useCurrentAccount()
   const recent = api.useQuery("get", "/api/plays", {
-    params: { query: { playerId: [account.playerId], limit: 10 } },
+    params: { query: { playerId: [account.playerId], limit: LOOKED_THROUGH } },
   })
 
   // The Plays come newest first, so the first Play of a Game is its most recent.

@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- The start page offers each Game only once to play again, with its most recent Play, instead of once for every group of Players it was played with.
+- The start page offers each Game only once to play again, with its most recent Play, instead of once for every group of Players it was played with. It finds them among the last 50 Plays instead of the last 10, so a Game played many times in a row still leaves room for others.
 
 ### Fixed
 
