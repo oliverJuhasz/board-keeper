@@ -48,7 +48,7 @@
     "startTitle": "Parti rögzítése",
     "startDescription": "Válassz játékot, vagy játsszatok újra ugyanazokkal a játékosokkal.",
     "playAgain": "Újra",
-    "playAgainWith": "{{game}} újra: {{players}}",
+    "playAgainOffer": ", játszd újra",
     "lastPlayed": "Utoljára játszva: {{when}}",
     "neverPlayed": "Még nem játszottátok",
     "statistics": "Statisztika"

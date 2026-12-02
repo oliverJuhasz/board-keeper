@@ -28,12 +28,6 @@ test("switching to dark lasts after a reload, and the main pages are easy to rea
   })
 
   await test.step("the main pages, with a Play on them, in dark", async () => {
-    // The start page before there is a Play to play again: axe finds a problem of its own in
-    // the offers to play again, in light as much as in dark.
-    await page.goto("/")
-    await expect(page.getByTestId("record-play").first()).toBeVisible()
-    await expectAccessible(page)
-
     // A Play for the pages to show, recorded through the API: what matters here is how it looks.
     const games = await api.get("/api/games")
     const players = await api.get("/api/players")
@@ -48,6 +42,10 @@ test("switching to dark lasts after a reload, and the main pages are easy to rea
         { playerId: idOf(ADMIN.player), scores: { total: 41 }, winner: false },
       ],
     })
+
+    await page.goto("/")
+    await expect(page.getByTestId("play-again")).toBeVisible()
+    await expectAccessible(page)
 
     await startRecording(page, GENERIC_GAME)
     await expect(playerRow(page, ADMIN.player)).toBeVisible()

@@ -10,9 +10,16 @@ import { formatRecentDay } from "@/lib/dates"
 const OFFERED = 3
 
 /**
+ * How many of the signed-in Player's recent Plays are looked through for them: enough that a
+ * Game played many times in a row still leaves room for others. A page of the play history is
+ * as long.
+ */
+const LOOKED_THROUGH = 50
+
+/**
  * The quickest way to record a Play: the last few Plays the signed-in Player took part in, each
- * a link to the form with the same Game, Players and choices already filled in. A Play with the
- * same Game and Players as a more recent one is offered only once.
+ * a link to the form with the same Game, Players and choices already filled in. Each Game is
+ * offered once, with its most recent Play.
  *
  * @param games the Games in the catalogue; a Play of a Game that is no longer there is left out
  */
@@ -21,23 +28,17 @@ export function PlayAgain({ games }: { games: Game[] }) {
   const gameName = useGameName()
   const account = useCurrentAccount()
   const recent = api.useQuery("get", "/api/plays", {
-    params: { query: { playerId: [account.playerId], limit: 10 } },
+    params: { query: { playerId: [account.playerId], limit: LOOKED_THROUGH } },
   })
 
-  const seen = new Set<string>()
+  // The Plays come newest first, so the first Play of a Game is its most recent.
+  const offered = new Set<string>()
   const offers = (recent.data?.plays ?? [])
     .filter((play) => {
-      if (!games.some((game) => game.id === play.game.id)) {
+      if (!games.some((game) => game.id === play.game.id) || offered.has(play.game.id)) {
         return false
       }
-      const together = `${play.game.id}:${playersOf(play)
-        .map((player) => player.id)
-        .toSorted()
-        .join(",")}`
-      if (seen.has(together)) {
-        return false
-      }
-      seen.add(together)
+      offered.add(play.game.id)
       return true
     })
     .slice(0, OFFERED)
@@ -56,20 +57,24 @@ export function PlayAgain({ games }: { games: Game[] }) {
             .join(", ")
           return (
             <li key={play.id}>
+              {/* The link is named by its text, so what is read out starts with what is seen
+                  (WCAG 2.5.3, "Label in Name"): someone using voice control says what they see.
+                  The spaces keep the Game, the Players and the day apart as words, and the
+                  hidden words at the end say what the link does. */}
               <Link
                 to={`/plays/new?game=${play.game.id}&again=${play.id}`}
-                aria-label={t("games.playAgainWith", { game: gameName(play.game), players: names })}
                 className="flex items-center gap-3 px-3 py-2.5 hover:bg-muted/50"
                 data-testid="play-again-offer"
               >
                 <RotateCcwIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1">
-                  <span className="block font-medium">{gameName(play.game)}</span>
+                  <span className="block font-medium">{gameName(play.game)}</span>{" "}
                   <span className="block truncate text-sm text-muted-foreground">{names}</span>
-                </span>
+                </span>{" "}
                 <span className="shrink-0 text-sm text-muted-foreground">
                   {formatRecentDay(play.playedOn)}
                 </span>
+                <span className="sr-only">{t("games.playAgainOffer")}</span>
               </Link>
             </li>
           )

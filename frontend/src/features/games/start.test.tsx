@@ -121,27 +121,29 @@ test("a tap on a game opens the form for a play of it", async () => {
   expect(page.getByTestId("page-title")).toHaveTextContent("Record a play")
 })
 
-test("offers my recent plays to play again, each game and group of players once", async () => {
+test("offers my recent plays to play again, each game once, as last played", async () => {
   signedInAs(bence)
   gamesAre([azul, calico, pandemic])
-  const earlierCalico = {
+  // An earlier Play of Calico with other Players, which isn't offered as well.
+  const earlierCalico: Play = {
     ...calicoPlay,
     id: "0193a000-0000-7000-8000-0000000000fa",
     playedOn: daysAgo(5),
+    results: [{ ...calicoPlay.results[0], player: annaPlayer }, calicoPlay.results[1]],
   }
   const asked = recentPlaysAre([calicoPlay, earlierCalico, azulPlay, pandemicPlay])
   renderApp("/")
 
   await page.findByTestId("play-again")
+  // Each is named by what it shows, in the same order, and then what it does.
   const offers = page.getAllByTestId("play-again-offer")
-  expect(offers.map((link) => link.getAttribute("aria-label"))).toEqual([
-    "Play Calico again with Dora, Bence",
-    "Play Azul again with Dora, Anna",
-    "Play Pandemic again with Anna, Bence",
-  ])
-  expect(offers[0]).toHaveTextContent("yesterday")
-  // Only plays the signed-in player took part in.
+  expect(offers).toHaveLength(3)
+  expect(offers[0]).toHaveAccessibleName("Calico Dora, Bence yesterday, play again")
+  expect(offers[1]).toHaveAccessibleName("Azul Dora, Anna 14 March 2026, play again")
+  expect(offers[2]).toHaveAccessibleName("Pandemic Anna, Bence 15 March 2026, play again")
+  // Only plays the signed-in player took part in, the last 50 of them.
   expect(asked[0].getAll("playerId")).toEqual([bencePlayer.id])
+  expect(asked[0].get("limit")).toBe("50")
 })
 
 test("playing again fills in the same players and choices", async () => {
@@ -154,7 +156,7 @@ test("playing again fills in the same players and choices", async () => {
   renderApp("/")
 
   const offer = await page.findByTestIdWith("play-again-offer", "Calico")
-  expect(offer).toHaveAccessibleName("Play Calico again with Dora, Bence")
+  expect(offer).toHaveAccessibleName("Calico Dora, Bence yesterday, play again")
   await userEvent.click(offer)
 
   // The same players in the same order, in the family variant, and only the scores to enter.

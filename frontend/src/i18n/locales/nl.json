@@ -48,7 +48,7 @@
     "startTitle": "Een partij vastleggen",
     "startDescription": "Kies een spel, of speel nog een keer met dezelfde spelers.",
     "playAgain": "Nog een keer",
-    "playAgainWith": "{{game}} nog een keer spelen met {{players}}",
+    "playAgainOffer": ", speel nog een keer",
     "lastPlayed": "Laatst gespeeld: {{when}}",
     "neverPlayed": "Nog niet gespeeld",
     "statistics": "Statistieken"
