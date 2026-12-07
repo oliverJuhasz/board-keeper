@@ -207,6 +207,88 @@ class StandardGameModuleTests {
     }
 
     @Nested
+    class AGameWithoutPoints {
+
+        /** A made-up Game for two or three Players that is won by a move, with a Player Setup. */
+        private final ScorePad pad = ScorePad.winnerOnly(
+                2,
+                3,
+                List.of(new Expansion("hawks")),
+                List.of(),
+                List.of(PlayerSetupChoice.of("bird", List.of("owl", "wren", "hawk"))
+                        .eachOptionOncePerPlay()
+                        .onlyWith("hawks", List.of("hawk"))));
+
+        private final GameModule module = module(pad);
+
+        @Test
+        void recordsOnlyTheWinner() {
+            assertThat(pad.hasPoints()).isFalse();
+            assertThat(pad.usualRecordingMode()).isEqualTo(RecordingMode.WINNER_ONLY);
+            assertThat(module.score(winnerOnly(Map.of(), loser(), winner(), loser())))
+                    .isEqualTo(new Outcome.Competitive(
+                            List.of(
+                                    new PlayerResult(null, null, false),
+                                    new PlayerResult(null, null, true),
+                                    new PlayerResult(null, null, false)),
+                            List.of()));
+        }
+
+        @Test
+        void refusesPoints() {
+            assertRefused(
+                    Standard.NO_POINTS,
+                    module,
+                    new PlayEntry(RecordingMode.POINTS, Map.of(), List.of(loser(), loser()), null));
+            assertRefused(Standard.NOT_RECORDED, module, winnerOnly(Map.of(), marked(row(1, 0, 0)), loser()));
+            assertRefused(Standard.WINNER_MISSING, module, winnerOnly(Map.of(), loser(), loser()));
+        }
+
+        @Test
+        void keepsTheRulesOfItsPlayerSetupAndExpansions() {
+            PlayerEntry hawk = new PlayerEntry(Map.of(), true, Map.of("bird", "hawk"));
+            PlayerEntry wren = new PlayerEntry(Map.of(), false, Map.of("bird", "wren"));
+
+            assertThat(module.score(winnerOnly(WITH_HAWKS, hawk, wren))).isInstanceOf(Outcome.Competitive.class);
+            assertRefused(Standard.NEEDS_EXPANSION, module, winnerOnly(Map.of(), hawk, wren));
+            assertRefused(Standard.CHOSEN_TWICE, module, winnerOnly(WITH_HAWKS, hawk, hawk));
+            assertRefused(Standard.TOO_MANY_PLAYERS, module, winnerOnly(Map.of(), winner(), loser(), loser(), loser()));
+        }
+
+        @Test
+        void hasNothingThatNeedsPoints() {
+            List<Variant> noVariants = List.of();
+            List<ScoreCategory> noRows = List.of();
+
+            // A Play starts with only the winner.
+            assertThatIllegalArgumentException()
+                    .isThrownBy(() -> new ScorePad(2, 4, noVariants, noRows, List.of(), false));
+            // No totals: nothing to tie, to play alone for, or to win on.
+            assertThatIllegalArgumentException().isThrownBy(() -> new ScorePad(
+                    2, 4, noVariants, noRows, List.of(), true, null, List.of(), List.of(), List.of(), false,
+                    RecordingMode.WINNER_ONLY));
+            assertThatIllegalArgumentException().isThrownBy(() -> new ScorePad(
+                    1, 4, noVariants, noRows, List.of(), false, Solo.forScoreOnly(), List.of(), List.of(), List.of(),
+                    false, RecordingMode.WINNER_ONLY));
+            assertThatIllegalArgumentException().isThrownBy(() -> new ScorePad(
+                    2, 4, noVariants, noRows, List.of(), false, null, List.of(),
+                    List.of(VictoryType.onPoints("points"), VictoryType.outright("flock")), List.of(), false,
+                    RecordingMode.WINNER_ONLY));
+            // Won in more than one way, each of them outright, is possible.
+            assertThat(new ScorePad(
+                            2, 4, noVariants, noRows, List.of(), false, null, List.of(),
+                            List.of(VictoryType.outright("flock"), VictoryType.outright("strike")), List.of(), false,
+                            RecordingMode.WINNER_ONLY)
+                    .hasPoints())
+                    .isFalse();
+        }
+
+        private static PlayEntry winnerOnly(Map<String, String> setup, PlayerEntry... players) {
+            return new PlayEntry(RecordingMode.WINNER_ONLY, setup, Arrays.asList(players), null);
+        }
+    }
+
+    @Nested
     class Refuses {
 
         private final GameModule module = module(birdwatch(List.of(), false));

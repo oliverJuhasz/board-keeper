@@ -79,6 +79,11 @@
             <artifactId>game-lords-of-waterdeep</artifactId>
             <scope>runtime</scope>
         </dependency>
+        <dependency>
+            <groupId>io.github.oliverjuhasz.boardkeeper</groupId>
+            <artifactId>game-santorini</artifactId>
+            <scope>runtime</scope>
+        </dependency>
 
         <dependency>
             <groupId>org.springframework.boot</groupId>

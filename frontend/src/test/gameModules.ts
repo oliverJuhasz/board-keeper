@@ -21,6 +21,7 @@ export const genericModule: GameModule = {
     recorderDecidesTies: true,
     cooperative: false,
     usualRecordingMode: "POINTS",
+    hasPoints: true,
   },
 }
 
@@ -64,6 +65,7 @@ export const calicoModule: GameModule = {
     recorderDecidesTies: true,
     cooperative: false,
     usualRecordingMode: "POINTS",
+    hasPoints: true,
     solo: { kind: "FOR_SCORE_ONLY" },
   },
 }
@@ -125,6 +127,7 @@ export const wyrmspanModule: GameModule = {
     recorderDecidesTies: true,
     cooperative: false,
     usualRecordingMode: "POINTS",
+    hasPoints: true,
     solo: { kind: "AGAINST_OPPONENT", opponentCategory: "automa", tieWins: true },
   },
 }
@@ -171,6 +174,7 @@ export const duelModule: GameModule = {
     recorderDecidesTies: false,
     cooperative: false,
     usualRecordingMode: "POINTS",
+    hasPoints: true,
     playerSetup: [],
     victoryTypes: [
       { key: "civilian", onPoints: true },
@@ -213,6 +217,7 @@ export const sevenWondersModule: GameModule = {
     recorderDecidesTies: true,
     cooperative: false,
     usualRecordingMode: "POINTS",
+    hasPoints: true,
     victoryTypes: [],
     playerSetup: [
       {
@@ -294,6 +299,7 @@ export const spiritIslandModule: GameModule = {
     recorderDecidesTies: false,
     cooperative: true,
     usualRecordingMode: "WINNER_ONLY",
+    hasPoints: true,
     victoryTypes: [],
     playerSetup: [
       {
@@ -365,6 +371,7 @@ export const lastBastionModule: GameModule = {
     recorderDecidesTies: false,
     cooperative: true,
     usualRecordingMode: "POINTS",
+    hasPoints: true,
     victoryTypes: [],
     playerSetup: [
       {
@@ -421,6 +428,7 @@ export const lordsOfWaterdeepModule: GameModule = {
     recorderDecidesTies: true,
     cooperative: false,
     usualRecordingMode: "POINTS",
+    hasPoints: true,
     victoryTypes: [],
     playerSetup: [
       {
@@ -428,6 +436,35 @@ export const lordsOfWaterdeepModule: GameModule = {
         options: ["mirtTheMoneylender", "larissaNeathal", "trobriand", "theXanathar"],
         oncePerPlay: true,
         optionsOnlyWith: { trobriand: "undermountain", theXanathar: "skullport" },
+      },
+    ],
+  },
+}
+
+/**
+ * Won by a move rather than on points, so only the winner is recorded, with a God Power for each
+ * Player and more of them with Golden Fleece: part of Santorini.
+ */
+export const santoriniModule: GameModule = {
+  id: "d8e0c6e3-1dbb-49fd-864c-6f41e12ac59a",
+  key: "santorini",
+  scorePad: {
+    minPlayers: 2,
+    maxPlayers: 3,
+    expansions: [{ key: "goldenFleece" }],
+    variants: [],
+    categories: [],
+    recorderDecidesTies: false,
+    cooperative: false,
+    usualRecordingMode: "WINNER_ONLY",
+    hasPoints: false,
+    victoryTypes: [],
+    playerSetup: [
+      {
+        key: "godPower",
+        options: ["apollo", "athena", "pan", "aeolus", "achilles"],
+        oncePerPlay: true,
+        optionsOnlyWith: { aeolus: "goldenFleece", achilles: "goldenFleece" },
       },
     ],
   },
@@ -441,6 +478,7 @@ export const gameModules = [
   spiritIslandModule,
   lastBastionModule,
   lordsOfWaterdeepModule,
+  santoriniModule,
   wyrmspanModule,
 ]
 
@@ -525,6 +563,14 @@ export const gameModuleTexts: Record<string, string> = {
   "lords-of-waterdeep.playerSetup.lord.larissaNeathal": "Larissa Neathal",
   "lords-of-waterdeep.playerSetup.lord.trobriand": "Trobriand",
   "lords-of-waterdeep.playerSetup.lord.theXanathar": "The Xanathar",
+  "santorini.name": "Santorini",
+  "santorini.expansion.goldenFleece": "Golden Fleece",
+  "santorini.playerSetup.godPower": "God Power",
+  "santorini.playerSetup.godPower.apollo": "Apollo",
+  "santorini.playerSetup.godPower.athena": "Athena",
+  "santorini.playerSetup.godPower.pan": "Pan",
+  "santorini.playerSetup.godPower.aeolus": "Aeolus",
+  "santorini.playerSetup.godPower.achilles": "Achilles (Hero)",
   "wyrmspan.name": "Wyrmspan",
   "wyrmspan.variant.automaLevel": "Automa level",
   "wyrmspan.variant.automaLevel.1": "Level 1",

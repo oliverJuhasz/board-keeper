@@ -51,6 +51,7 @@ import {
   variantsFor,
   victoryTypeOf,
   victoryTypesFor,
+  recordingCanChange,
   wonOutright,
   type PlayFormValues,
 } from "./playForm"
@@ -139,6 +140,8 @@ export function PlayEntryForm({
   const victoryTypes = victoryTypesFor(module, play)
   const victoryType = victoryTypeOf(module, play)
   const outright = wonOutright(module, play)
+  // A Game without points, and a Play won outright, are recorded with only the winner.
+  const recordingFixed = !recordingCanChange(module, play)
   const points = recordingModeOf(module, play) === "POINTS"
   // A Play of one, of a Game that can be played alone: for score only, or against an opponent.
   const solo = soloOf(module, play)
@@ -560,8 +563,8 @@ export function PlayEntryForm({
                       : t("recording.winnerOnly")}
               </span>
             </p>
-            {/* A Play won outright has nothing to choose: only its winner is recorded. */}
-            {!changingRecording && !outright && (
+            {/* Only the winner is recorded, with nothing to choose. */}
+            {!changingRecording && !recordingFixed && (
               <Button
                 type="button"
                 variant="outline"
@@ -573,7 +576,7 @@ export function PlayEntryForm({
               </Button>
             )}
           </div>
-          {changingRecording && !outright && (
+          {changingRecording && !recordingFixed && (
             <>
               <p className="text-sm text-muted-foreground">{t("plays.record.changeHint")}</p>
               {generic ? (

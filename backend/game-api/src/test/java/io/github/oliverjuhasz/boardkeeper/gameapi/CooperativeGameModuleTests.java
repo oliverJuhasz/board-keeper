@@ -107,6 +107,22 @@ class CooperativeGameModuleTests {
     }
 
     @Test
+    void recordsOnlyWhetherTheGroupWonForAGameWithoutPoints() {
+        GameModule withoutPoints = module(
+                ScorePad.cooperative(1, 4, List.of(), List.of(), List.of(), List.of(), RecordingMode.WINNER_ONLY));
+
+        assertThat(withoutPoints.scorePad().hasPoints()).isFalse();
+        assertThat(withoutPoints.score(entry(RecordingMode.WINNER_ONLY, Map.of(), new GroupEntry(false, Map.of()), nobody())))
+                .isEqualTo(new Outcome.Cooperative(false, null));
+        assertRefused(
+                Standard.NO_POINTS,
+                withoutPoints,
+                entry(RecordingMode.POINTS, Map.of(), new GroupEntry(true, Map.of()), nobody()));
+        assertThatIllegalArgumentException().isThrownBy(() ->
+                ScorePad.cooperative(1, 4, List.of(), List.of(), List.of(), List.of(), RecordingMode.POINTS));
+    }
+
+    @Test
     void needsEveryRowWithPointsAndNoneWithout() {
         assertRefused(
                 Standard.SCORE_MISSING,

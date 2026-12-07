@@ -71,7 +71,7 @@ class GameModuleTextsTests {
         @Override
         public ScorePad scorePad() {
             // An empty pad: nothing on it needs a text.
-            return new ScorePad(1, null, List.of(), List.of(), List.of(), false);
+            return ScorePad.winnerOnly(1, null, List.of(), List.of(), List.of());
         }
 
         @Override

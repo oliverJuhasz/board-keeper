@@ -219,9 +219,20 @@ export function wonOutright(
   return victoryTypeOf(module, play)?.onPoints === false
 }
 
-/** How the Play is recorded: a Play won outright has only its winner. */
+/**
+ * Whether the recorder can choose how the Play is recorded. A Game without points, such as
+ * Santorini, and a Play won outright have only their winner.
+ */
+export function recordingCanChange(
+  module: GameModule,
+  play: Pick<PlayFormValues, "setup" | "players" | "victoryType">,
+) {
+  return module.scorePad.hasPoints && !wonOutright(module, play)
+}
+
+/** How the Play is recorded: with only its winner, where the recorder has no choice. */
 export function recordingModeOf(module: GameModule, play: PlayFormValues) {
-  return wonOutright(module, play) ? "WINNER_ONLY" : play.recordingMode
+  return recordingCanChange(module, play) ? play.recordingMode : "WINNER_ONLY"
 }
 
 /** Whether the Players' scores are entered: in a competitive Play recorded in points. */

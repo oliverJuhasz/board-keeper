@@ -63,7 +63,8 @@ class GameTools {
             title = "Describe a Game's Score Pad",
             description = "How a Play of a Game is recorded: how many Players can take part, its Expansions,"
                     + " Variants and Player Setup, the rows of its Score Pad (its Score Categories), its Victory"
-                    + " Types, and whether it is Cooperative or played alone. Read it before recording a Play."
+                    + " Types, whether it is Cooperative or played alone, and whether it has points at all"
+                    + " (\"hasPoints\"). Read it before recording a Play."
                     + " \"names\" gives what every key is called, as \"<module key>.category.<key>\","
                     + " \"<module key>.variant.<key>\" and so on, and the Game's name by its id.",
             annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false))

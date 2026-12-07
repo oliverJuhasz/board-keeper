@@ -26,6 +26,7 @@ public abstract class CooperativeGameModule implements GameModule {
         }
         List<PlayerEntry> players = entry.players();
         Checks.playerCount(pad, entry.setup(), players.size());
+        Checks.recordingMode(pad, entry.recordingMode());
         Checks.setup(pad, entry.setup(), false);
         Checks.playerSetup(pad, entry.setup(), players);
         if (entry.victoryType() != null

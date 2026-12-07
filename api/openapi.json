@@ -1863,6 +1863,10 @@
             },
             "type" : "array"
           },
+          "hasPoints" : {
+            "description" : "Whether a Play can be recorded in points. False for a Game without points, which is won by a move rather than by counting anything: its pad has no categories, and its Plays are recorded with only the winner.",
+            "type" : "boolean"
+          },
           "maxPlayers" : {
             "description" : "Absent when there is no limit. An Expansion can raise it for the Plays played with it.",
             "format" : "int32",
@@ -1906,7 +1910,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "categories", "cooperative", "expansions", "minPlayers", "playerSetup", "recorderDecidesTies", "usualRecordingMode", "variants", "victoryTypes" ],
+        "required" : [ "categories", "cooperative", "expansions", "hasPoints", "minPlayers", "playerSetup", "recorderDecidesTies", "usualRecordingMode", "variants", "victoryTypes" ],
         "type" : "object"
       },
       "Session" : {

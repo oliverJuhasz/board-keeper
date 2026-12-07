@@ -28,7 +28,8 @@ import java.util.Set;
  * @param maxPlayers the most Players a Play can have; null when there is no limit. An Expansion
  *     can raise it for the Plays that are played with it.
  * @param variants the Variants a recorder chooses from, in the order to offer them
- * @param categories the Score Categories, in the order of the score pad
+ * @param categories the Score Categories, in the order of the score pad. Empty for a Game without
+ *     points, whose Plays are recorded with only the winner: see {@link #winnerOnly}.
  * @param tieBreakers how Players with equal totals are put in order, first one first. Empty when
  *     nothing that is entered can decide a tie.
  * @param recorderDecidesTies whether a tie for first place that is left after the
@@ -45,7 +46,8 @@ import java.util.Set;
  *     Categories are then the group's, entered once for the whole Play, and a module that
  *     extends {@link CooperativeGameModule} works out the group's score from them. Make such a
  *     pad with {@link #cooperative}.
- * @param usualRecordingMode the Recording Mode a new Play starts with; the recorder can switch it
+ * @param usualRecordingMode the Recording Mode a new Play starts with; the recorder can switch it,
+ *     unless the pad has no Score Categories
  */
 public record ScorePad(
         int minPlayers,
@@ -164,6 +166,55 @@ public record ScorePad(
             throw new IllegalArgumentException(
                     "A cooperative score pad has no Solo Plays, Tie-breakers or Victory Types: the group wins or loses");
         }
+        if (categories.isEmpty()) {
+            // Nothing is counted, so there are no totals to tie, to play alone for, or to win on.
+            if (usualRecordingMode != RecordingMode.WINNER_ONLY) {
+                throw new IllegalArgumentException("A score pad without Score Categories records only the winner");
+            }
+            if (solo != null || recorderDecidesTies || victoryTypes.stream().anyMatch(VictoryType::onPoints)) {
+                throw new IllegalArgumentException(
+                        "A score pad without Score Categories has no Solo Plays, ties or Victory Types on points");
+            }
+        }
+    }
+
+    /**
+     * The score pad of a Game without points, such as Santorini, which is won by a move on the
+     * board rather than by counting anything. It has no Score Categories, so its Plays are recorded
+     * with only the winner, and the recorder can't switch them to points.
+     *
+     * @param expansions the Expansions a Play can be played with, in the order to offer them
+     * @param variants the Variants a recorder chooses from, in the order to offer them
+     * @param playerSetup the choices made for each Player, such as their God Power, in the order to
+     *     offer them
+     */
+    public static ScorePad winnerOnly(
+            int minPlayers,
+            Integer maxPlayers,
+            List<Expansion> expansions,
+            List<Variant> variants,
+            List<PlayerSetupChoice> playerSetup) {
+        return new ScorePad(
+                minPlayers,
+                maxPlayers,
+                variants,
+                List.of(),
+                List.of(),
+                false,
+                null,
+                expansions,
+                List.of(),
+                playerSetup,
+                false,
+                RecordingMode.WINNER_ONLY);
+    }
+
+    /**
+     * Whether a Play can be recorded in points: whether the pad has Score Categories. A Play of a
+     * Game without them is recorded with only the winner, or only whether the group won.
+     */
+    public boolean hasPoints() {
+        return !categories.isEmpty();
     }
 
     /**
