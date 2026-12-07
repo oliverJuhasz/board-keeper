@@ -74,7 +74,8 @@ class GameModuleController {
                 "victoryTypes",
                 "playerSetup",
                 "cooperative",
-                "usualRecordingMode"
+                "usualRecordingMode",
+                "hasPoints"
             })
     record ScorePadResponse(
             int minPlayers,
@@ -99,7 +100,11 @@ class GameModuleController {
             @Schema(description = "Whether the Players win or lose together. The categories are then the group's,"
                             + " entered once for the Play, and the module works out the group's score from them.")
                     boolean cooperative,
-            @Schema(description = "The Recording Mode a new Play starts with") RecordingMode usualRecordingMode) {
+            @Schema(description = "The Recording Mode a new Play starts with") RecordingMode usualRecordingMode,
+            @Schema(description = "Whether a Play can be recorded in points. False for a Game without points, which"
+                            + " is won by a move rather than by counting anything: its pad has no categories, and its"
+                            + " Plays are recorded with only the winner.")
+                    boolean hasPoints) {
 
         static ScorePadResponse from(ScorePad pad) {
             return new ScorePadResponse(
@@ -118,7 +123,8 @@ class GameModuleController {
                                     choice.key(), choice.options(), choice.oncePerPlay(), choice.optionsOnlyWith()))
                             .toList(),
                     pad.cooperative(),
-                    pad.usualRecordingMode());
+                    pad.usualRecordingMode(),
+                    pad.hasPoints());
         }
     }
 

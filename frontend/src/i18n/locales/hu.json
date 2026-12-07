@@ -209,7 +209,8 @@
       "oneWinnerOnly": "Az így megnyert partinak egy győztese van.",
       "chosenTwice": "Két játékos ugyanazt kapta, pedig mindegyikből csak egy van, például egy csodából.",
       "needsExpansion": "Egy játékos olyan választást kapott, amely egy kiegészítőhöz tartozik, de azzal nem játszottatok.",
-      "groupResultMissing": "Add meg, hogy a csapat nyert vagy vesztett."
+      "groupResultMissing": "Add meg, hogy a csapat nyert vagy vesztett.",
+      "noPoints": "Ebben a játékban nincsenek pontok: csak azt jelöld, ki nyert."
     },
     "waiting": {
       "title": "Még nincs elküldve",

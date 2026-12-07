@@ -17,6 +17,7 @@ import {
   genericModule,
   lastBastionModule,
   lordsOfWaterdeepModule,
+  santoriniModule,
   sevenWondersModule,
   spiritIslandModule,
   wyrmspanModule,
@@ -174,6 +175,18 @@ export const lordsOfWaterdeep: Game = {
   hasOwnModule: true,
   cooperative: false,
   recordingMode: "POINTS",
+  lowestScoreWins: false,
+}
+
+/** A Game without points, whose Plays are recorded with only the winner. */
+export const santorini: Game = {
+  id: "0193a000-0000-7000-8000-0000000000ec",
+  name: "Santorini",
+  gameModuleId: santoriniModule.id,
+  moduleKey: "santorini",
+  hasOwnModule: true,
+  cooperative: false,
+  recordingMode: "WINNER_ONLY",
   lowestScoreWins: false,
 }
 

@@ -20,7 +20,8 @@ import java.util.stream.IntStream;
  * winner come first.
  *
  * <p>When only the winner is recorded, nothing is entered on the pad: the Players the recorder
- * marked have won, and nobody gets a Placing.
+ * marked have won, and nobody gets a Placing. A Game without points, whose pad has no rows, is
+ * always recorded this way ({@link ScorePad#winnerOnly}).
  *
  * <p>A Play with one Player is a Solo Play, which the pad's {@link Solo} describes. Played for
  * score only, it has a total but no winner. Played against an automated opponent, the Player
@@ -41,6 +42,7 @@ public abstract class StandardGameModule implements GameModule {
             throw new InvalidPlayException(Standard.TOO_FEW_PLAYERS);
         }
         Checks.playerCount(pad, entry.setup(), players.size());
+        Checks.recordingMode(pad, entry.recordingMode());
         Checks.setup(pad, entry.setup(), soloPlay);
         Checks.playerSetup(pad, entry.setup(), players);
         if (entry.group() != null) {

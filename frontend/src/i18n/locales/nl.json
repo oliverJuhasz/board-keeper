@@ -209,7 +209,8 @@
       "oneWinnerOnly": "Een partij die zo gewonnen is, heeft één winnaar.",
       "chosenTwice": "Twee spelers kregen dezelfde keuze, terwijl die er maar één keer is, zoals een wereldwonder.",
       "needsExpansion": "Een speler kreeg een keuze die hoort bij een uitbreiding waarmee niet gespeeld is.",
-      "groupResultMissing": "Geef aan of de groep gewonnen of verloren heeft."
+      "groupResultMissing": "Geef aan of de groep gewonnen of verloren heeft.",
+      "noPoints": "Dit spel heeft geen punten: geef alleen aan wie er gewonnen heeft."
     },
     "waiting": {
       "title": "Nog niet verstuurd",

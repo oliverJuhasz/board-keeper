@@ -569,6 +569,26 @@ class ModuleGamePlaysApiTests {
                         """);
     }
 
+    @Test
+    void aPlayOfAGameWithoutPointsRecordsOnlyTheWinner() {
+        UUID santorini = gameOfModule("santorini");
+
+        assertThat(member.post("/api/plays", wonBy(santorini, "{}", List.of(anna, dora))))
+                .hasStatusOk()
+                .bodyJson()
+                .isLenientlyEqualTo("""
+                        {"recordingMode": "WINNER_ONLY", "results": [{"won": true}, {"won": false}]}
+                        """);
+        // Santorini is won by a move, not on points.
+        assertThat(member.post("/api/plays", """
+                        {"gameId": "%s", "playedOn": "2026-03-14", "recordingMode": "POINTS", "setup": {},
+                         "players": [{"playerId": "%s", "winner": true}, {"playerId": "%s", "winner": false}]}
+                        """.formatted(santorini, anna, dora)))
+                .hasStatus(422)
+                .bodyJson()
+                .isLenientlyEqualTo("{\"code\": \"plays.invalidEntry\", \"reason\": \"plays.invalid.noPoints\"}");
+    }
+
     /** A Play recorded with only its winner: the first of these Players. */
     private static String wonBy(UUID game, String setup, List<UUID> players) {
         String rows = players.stream()

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- A Game Module for Santorini, with Golden Fleece: a Game without points, whose Plays are recorded with only the winner, for two or three Players, each with a God Power or a Hero as their Player Setup. The 4-player team game is not supported.
+
 ## [1.1.0] - 2026-12-02
 
 ### Added

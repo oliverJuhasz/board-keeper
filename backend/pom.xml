@@ -54,6 +54,7 @@
         <module>games/spirit-island</module>
         <module>games/last-bastion</module>
         <module>games/lords-of-waterdeep</module>
+        <module>games/santorini</module>
         <module>app</module>
     </modules>
 
@@ -172,6 +173,11 @@
             <dependency>
                 <groupId>io.github.oliverjuhasz.boardkeeper</groupId>
                 <artifactId>game-lords-of-waterdeep</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.oliverjuhasz.boardkeeper</groupId>
+                <artifactId>game-santorini</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>

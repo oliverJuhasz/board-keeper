@@ -65,7 +65,7 @@ class GamesApiTests {
                                "onlyWhen": {"key": "family", "value": "false"}},
                               {"key": "cats", "countsTowardTotal": true, "min": 0, "step": 1},
                               {"key": "buttons", "countsTowardTotal": true, "min": 0, "step": 3}],
-                            "recorderDecidesTies": true}},
+                            "recorderDecidesTies": true, "hasPoints": true}},
                          {"id": "%s", "key": "generic",
                           "scorePad": {
                             "minPlayers": 1,
@@ -121,6 +121,12 @@ class GamesApiTests {
                                  "daniloThann": "undermountain", "halasterBlackcloak": "undermountain",
                                  "trobriand": "undermountain", "irusylEraneth": "skullport", "sangalor": "skullport",
                                  "theXanathar": "skullport"}}]}},
+                         {"key": "santorini",
+                          "scorePad": {
+                            "minPlayers": 2, "maxPlayers": 3, "hasPoints": false, "usualRecordingMode": "WINNER_ONLY",
+                            "expansions": [{"key": "goldenFleece"}],
+                            "variants": [], "categories": [], "recorderDecidesTies": false, "victoryTypes": [],
+                            "playerSetup": [{"key": "godPower", "oncePerPlay": true}]}},
                          {"key": "seven-wonders",
                           "scorePad": {
                             "minPlayers": 3, "maxPlayers": 7,
@@ -203,13 +209,14 @@ class GamesApiTests {
                          {"name": "Harmonies", "moduleKey": "harmonies", "hasOwnModule": true},
                          {"name": "Last Bastion", "moduleKey": "last-bastion", "hasOwnModule": true},
                          {"name": "Lords of Waterdeep", "moduleKey": "lords-of-waterdeep", "hasOwnModule": true},
+                         {"name": "Santorini", "moduleKey": "santorini", "hasOwnModule": true},
                          {"name": "Spirit Island", "moduleKey": "spirit-island", "hasOwnModule": true},
                          {"name": "Wyrmspan", "moduleKey": "wyrmspan", "hasOwnModule": true}]
                         """.formatted(CALICO_MODULE_ID));
 
         // Bringing the catalogue in step again changes nothing.
         games.addGamesOfModules();
-        assertThat(games.all()).hasSize(9);
+        assertThat(games.all()).hasSize(10);
     }
 
     @Test
@@ -253,6 +260,7 @@ class GamesApiTests {
                          {"name": "Harmonies", "moduleKey": "harmonies", "hasOwnModule": true},
                          {"name": "Last Bastion", "moduleKey": "last-bastion", "hasOwnModule": true},
                          {"name": "Lords of Waterdeep", "moduleKey": "lords-of-waterdeep", "hasOwnModule": true},
+                         {"name": "Santorini", "moduleKey": "santorini", "hasOwnModule": true},
                          {"name": "Spirit Island", "moduleKey": "spirit-island", "hasOwnModule": true},
                          {"name": "Wyrmspan", "moduleKey": "wyrmspan", "hasOwnModule": true}]
                         """.formatted(byHand));

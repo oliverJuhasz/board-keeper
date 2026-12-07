@@ -208,7 +208,9 @@ class PlayTools {
                             description = "Anything the person wants to remember about it, at most "
                                     + Plays.MAX_NOTES_LENGTH + " characters")
                     String notes,
-            @McpToolParam(description = "POINTS to record scores, WINNER_ONLY to record only who won")
+            @McpToolParam(
+                            description = "POINTS to record scores, WINNER_ONLY to record only who won. A Game whose"
+                                    + " Score Pad has \"hasPoints\": false is always recorded with WINNER_ONLY.")
                     RecordingMode recordingMode,
             @McpToolParam(
                             required = false,

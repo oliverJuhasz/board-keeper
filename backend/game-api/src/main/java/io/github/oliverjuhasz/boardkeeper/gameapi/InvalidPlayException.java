@@ -40,7 +40,9 @@ public class InvalidPlayException extends RuntimeException {
         /** A Player has a Player Setup option that comes with an Expansion the Play was not played with. */
         NEEDS_EXPANSION("needsExpansion"),
         /** A Cooperative Play does not say whether the group won. */
-        GROUP_RESULT_MISSING("groupResultMissing");
+        GROUP_RESULT_MISSING("groupResultMissing"),
+        /** A Play of a Game without points was recorded in points, rather than with only the winner. */
+        NO_POINTS("noPoints");
 
         private final String reason;
 

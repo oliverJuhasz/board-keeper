@@ -209,7 +209,8 @@
       "oneWinnerOnly": "A play won this way has one winner.",
       "chosenTwice": "Two players were given the same choice where each one exists only once, such as a Wonder.",
       "needsExpansion": "A player was given a choice that comes with an Expansion the play wasn't played with.",
-      "groupResultMissing": "Say whether the group won or lost."
+      "groupResultMissing": "Say whether the group won or lost.",
+      "noPoints": "This game has no points: mark only who won."
     },
     "waiting": {
       "title": "Not sent yet",

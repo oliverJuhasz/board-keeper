@@ -23,6 +23,13 @@ final class Checks {
         }
     }
 
+    /** A Play of a Game without points is recorded with only the winner, or only whether the group won. */
+    static void recordingMode(ScorePad pad, RecordingMode recordingMode) {
+        if (recordingMode == RecordingMode.POINTS && !pad.hasPoints()) {
+            throw new InvalidPlayException(Standard.NO_POINTS);
+        }
+    }
+
     /**
      * Every Variant and Expansion in the Setup has to be on the pad, with a value it allows. A
      * Variant for Solo Plays only belongs in the Setup of a Solo Play only, and a Variant that
