@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-08
+
 ### Changed
 
 - The Player Setup choices that are lists of names are offered in alphabetical order, in the language Board Keeper is shown in, so they are easier to find: Santorini's God Powers and Heroes, the Wonder boards of 7 Wonders, the Lords of Waterdeep, the Spirits of Spirit Island and the heroes of Last Bastion.
@@ -60,7 +62,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An About page, opened from the account menu: the running version, where its source code is, and the licence.
 - A container image, an example Docker Compose file and a self-hosting guide. Images are tagged with their version, `latest` for the newest release, `snapshot` for the newest change, and `sha-…` for each change.
 
-[unreleased]: https://github.com/oliverJuhasz/board-keeper/compare/1.2.0...HEAD
+[unreleased]: https://github.com/oliverJuhasz/board-keeper/compare/1.2.1...HEAD
+[1.2.1]: https://github.com/oliverJuhasz/board-keeper/compare/1.2.0...1.2.1
 [1.2.0]: https://github.com/oliverJuhasz/board-keeper/compare/1.1.0...1.2.0
 [1.1.0]: https://github.com/oliverJuhasz/board-keeper/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/oliverJuhasz/board-keeper/releases/tag/1.0.0
