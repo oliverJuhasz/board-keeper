@@ -93,7 +93,8 @@ public final class SpiritIslandGameModule extends CooperativeGameModule {
                                     "thunderspeaker",
                                     "bringerOfDreamsAndNightmares",
                                     "oceansHungryGrasp"))
-                    .eachOptionOncePerPlay()),
+                    .eachOptionOncePerPlay()
+                    .inAlphabeticalOrder()),
             // Scoring is optional: a Play starts with only whether the Spirits won.
             RecordingMode.WINNER_ONLY);
 

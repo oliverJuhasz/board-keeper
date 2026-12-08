@@ -123,6 +123,8 @@ class LordsOfWaterdeepGameModuleTests {
         assertThat(lord.optionsFor(module.scorePad(), SKULLPORT))
                 .hasSize(14)
                 .contains("irusylEraneth", "sangalor", "theXanathar");
+        // Seventeen names, offered by name.
+        assertThat(lord.alphabetical()).isTrue();
         assertThat(results(BASE_GAME, as(pad(98, 6, 3, 24), "mirtTheMoneylender"), as(pad(110, 2, 1, 16), "larissaNeathal")))
                 .hasSize(2);
         assertRefused(

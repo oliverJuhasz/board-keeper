@@ -181,7 +181,8 @@ public record ScorePad(
     /**
      * The score pad of a Game without points, such as Santorini, which is won by a move on the
      * board rather than by counting anything. It has no Score Categories, so its Plays are recorded
-     * with only the winner, and the recorder can't switch them to points.
+     * with only the winner, and the recorder can't switch them to points. Without points nobody can
+     * tie, so a Play has one winner.
      *
      * @param expansions the Expansions a Play can be played with, in the order to offer them
      * @param variants the Variants a recorder chooses from, in the order to offer them
@@ -211,7 +212,7 @@ public record ScorePad(
 
     /**
      * Whether a Play can be recorded in points: whether the pad has Score Categories. A Play of a
-     * Game without them is recorded with only the winner, or only whether the group won.
+     * Game without them is recorded with only its one winner, or only whether the group won.
      */
     public boolean hasPoints() {
         return !categories.isEmpty();

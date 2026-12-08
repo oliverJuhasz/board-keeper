@@ -20,7 +20,7 @@ import java.util.stream.Stream;
  *   <li>Santorini has no points. "If one of your Workers moves up on top of level 3 during your
  *       turn, you instantly win!", and "If you are unable to" move and then build, "you lose".
  *       Some God Powers have a "Win Condition" of their own. So a Play is recorded with only its
- *       winner, and can't be switched to points.
+ *       winner, and can't be switched to points. There is no tie, and so one winner.
  *   <li>The box is for two to four players, but here a Play has two or three. "Santorini is best
  *       as a 2-player game", and with three, "If only one player remains, they are the winner."
  *       The 4-player game is a "Team Game", in which "If any player wins, their team wins":
@@ -30,7 +30,8 @@ import java.util.stream.Stream;
  *       Simple Gods (1 to 10) and the Advanced Gods (11 to 30). Golden Fleece brings fifteen more
  *       Gods (31 to 45), and ten Heroes (46 to 55), whose powers are used "only once per game" and
  *       which a player takes instead of a God Power. They can only be chosen in a Play with Golden
- *       Fleece. The options follow the numbers on the cards.
+ *       Fleece. Fifty-five names are easier to look through in alphabetical order, so they are
+ *       offered that way, in each language. The list here follows the numbers on the cards.
  *   <li>A God Power is left open in a Play with only the rules on the front page, and in the
  *       Golden Fleece variant, where "Players do not have individual God Powers" and the Ram
  *       figure carries one for whoever touches it. Neither is recorded otherwise.
@@ -130,6 +131,7 @@ public final class SantoriniGameModule extends StandardGameModule {
                             GOD_POWER,
                             Stream.concat(GODS.stream(), FROM_GOLDEN_FLEECE.stream()).toList())
                     .eachOptionOncePerPlay()
+                    .inAlphabeticalOrder()
                     .onlyWith(GOLDEN_FLEECE, FROM_GOLDEN_FLEECE)));
 
     @Override

@@ -59,6 +59,13 @@ class SantoriniGameModuleTests {
                         .containsExactly(true, false, false));
     }
 
+    /** Pages 1 and 6: whoever wins does so "instantly", so a win is never shared. */
+    @Test
+    void hasOneWinner() {
+        assertRefused("oneWinnerOnly", play(BASE_GAME, won(), won()));
+        assertRefused("oneWinnerOnly", play(WITH_GOLDEN_FLEECE, won(), lost(), won()));
+    }
+
     /** Page 6: the 4-player game is played in teams, which Board Keeper doesn't have. */
     @Test
     void isForTwoOrThreePlayers() {
@@ -81,6 +88,8 @@ class SantoriniGameModuleTests {
         PlayerSetupChoice godPower = module.scorePad().playerSetup().getFirst();
 
         assertThat(godPower.key()).isEqualTo("godPower");
+        // Offered by name, in each language, but listed here in the order of the cards' numbers.
+        assertThat(godPower.alphabetical()).isTrue();
         assertThat(godPower.optionsFor(module.scorePad(), BASE_GAME))
                 .hasSize(30)
                 .startsWith("apollo", "artemis", "athena")

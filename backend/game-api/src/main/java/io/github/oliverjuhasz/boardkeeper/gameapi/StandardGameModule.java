@@ -21,7 +21,8 @@ import java.util.stream.IntStream;
  *
  * <p>When only the winner is recorded, nothing is entered on the pad: the Players the recorder
  * marked have won, and nobody gets a Placing. A Game without points, whose pad has no rows, is
- * always recorded this way ({@link ScorePad#winnerOnly}).
+ * always recorded this way ({@link ScorePad#winnerOnly}). A win is shared only by a tie, and
+ * nobody can tie without points, so such a Game has one winner.
  *
  * <p>A Play with one Player is a Solo Play, which the pad's {@link Solo} describes. Played for
  * score only, it has a total but no winner. Played against an automated opponent, the Player
@@ -56,7 +57,11 @@ public abstract class StandardGameModule implements GameModule {
         if (victoryType != null && !victoryType.onPoints()) {
             return outright(points, players);
         }
-        return points ? byPoints(pad, entry.setup(), players) : byMarkedWinners(players);
+        if (points) {
+            return byPoints(pad, entry.setup(), players);
+        }
+        // Without points nobody can tie, so a Game without them has one winner.
+        return pad.hasPoints() ? byMarkedWinners(players) : byOneMarkedWinner(players);
     }
 
     /**
@@ -140,6 +145,11 @@ public abstract class StandardGameModule implements GameModule {
         if (points) {
             throw new InvalidPlayException(Standard.NOT_RECORDED);
         }
+        return byOneMarkedWinner(players);
+    }
+
+    /** A Play without points, which nobody can tie: the recorder marks its one winner. */
+    private static Outcome byOneMarkedWinner(List<PlayerEntry> players) {
         Outcome outcome = byMarkedWinners(players);
         if (players.stream().filter(PlayerEntry::winner).count() > 1) {
             throw new InvalidPlayException(Standard.ONE_WINNER_ONLY);

@@ -3,7 +3,9 @@ import type { Game, Play } from "@/api/client"
 import type { GameModule } from "@/api/client"
 import {
   calicoModule,
+  duelModule,
   genericModule,
+  santoriniModule,
   sevenWondersModule,
   spiritIslandModule,
 } from "@/test/gameModules"
@@ -12,6 +14,7 @@ import {
   categoriesOnPad,
   fromPlay,
   groupRowsOf,
+  inOfferOrder,
   mostPlayers,
   optionsFor,
   playFormFor,
@@ -427,5 +430,39 @@ test("saving an unchanged play sends what was recorded", () => {
     setup: { cooperative: "true", lowestScoreWins: "false" },
     players: [{ playerId: anna, winner: false }],
     group: { won: false, scores: { total: 17 } },
+  })
+})
+
+test("a choice offered alphabetically follows the alphabet of the language", () => {
+  const godPower = santoriniModule.scorePad.playerSetup[0]
+  const names: Record<string, string> = { apollo: "Csiga", athena: "Cukor", pan: "Alma" }
+  const nameOf = (option: string) => names[option]
+
+  expect(inOfferOrder(godPower, ["apollo", "athena", "pan"], nameOf, "en")).toEqual([
+    "pan",
+    "apollo",
+    "athena",
+  ])
+  // In Hungarian, "cs" is a letter of its own, after "c".
+  expect(inOfferOrder(godPower, ["apollo", "athena", "pan"], nameOf, "hu")).toEqual([
+    "pan",
+    "athena",
+    "apollo",
+  ])
+  // Any other choice keeps the order its module gives.
+  const side = sevenWondersModule.scorePad.playerSetup[1]
+  expect(inOfferOrder(side, ["night", "day"], (option) => option, "en")).toEqual(["night", "day"])
+})
+
+test("a play that nobody counted points for has one winner", () => {
+  // The form unticks the winner before, so only a play stored with two winners has them.
+  const won = (playerId: string) => ({ playerId, scores: {}, won: true, setup: { godPower: "" } })
+  const players = [won(anna), won(bence)]
+
+  expect(problemsOf(santoriniModule, form({ recordingMode: "WINNER_ONLY", players }))).toEqual({
+    players: "validation.oneWinnerInThisGame",
+  })
+  expect(problemsOf(duelModule, form({ victoryType: "militarySupremacy", players }))).toEqual({
+    players: "validation.oneWinnerOnly",
   })
 })

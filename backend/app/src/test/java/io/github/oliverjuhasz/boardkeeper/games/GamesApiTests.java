@@ -106,7 +106,7 @@ class GamesApiTests {
                               {"key": "callToArmsTokens", "afterVictoryOnly": true},
                               {"key": "deadHeroes", "max": 3, "afterVictoryOnly": true},
                               {"key": "graspOfEvilTiles", "max": 2, "afterVictoryOnly": true}],
-                            "playerSetup": [{"key": "hero", "oncePerPlay": true}]}},
+                            "playerSetup": [{"key": "hero", "oncePerPlay": true, "alphabetical": true}]}},
                          {"key": "lords-of-waterdeep",
                           "scorePad": {
                             "minPlayers": 2, "maxPlayers": 5,
@@ -116,7 +116,7 @@ class GamesApiTests {
                               {"key": "corruption", "max": 0, "onlyWhen": {"key": "skullport", "value": "true"}}],
                             "recorderDecidesTies": true,
                             "playerSetup": [
-                              {"key": "lord", "oncePerPlay": true,
+                              {"key": "lord", "oncePerPlay": true, "alphabetical": true,
                                "optionsOnlyWith": {
                                  "daniloThann": "undermountain", "halasterBlackcloak": "undermountain",
                                  "trobriand": "undermountain", "irusylEraneth": "skullport", "sangalor": "skullport",
@@ -126,7 +126,7 @@ class GamesApiTests {
                             "minPlayers": 2, "maxPlayers": 3, "hasPoints": false, "usualRecordingMode": "WINNER_ONLY",
                             "expansions": [{"key": "goldenFleece"}],
                             "variants": [], "categories": [], "recorderDecidesTies": false, "victoryTypes": [],
-                            "playerSetup": [{"key": "godPower", "oncePerPlay": true}]}},
+                            "playerSetup": [{"key": "godPower", "oncePerPlay": true, "alphabetical": true}]}},
                          {"key": "seven-wonders",
                           "scorePad": {
                             "minPlayers": 3, "maxPlayers": 7,
@@ -139,10 +139,10 @@ class GamesApiTests {
                             "recorderDecidesTies": true,
                             "victoryTypes": [],
                             "playerSetup": [
-                              {"key": "wonder", "oncePerPlay": true,
+                              {"key": "wonder", "oncePerPlay": true, "alphabetical": true,
                                "options": ["alexandria", "babylon", "ephesus", "giza", "halicarnassus", "olympia", "rhodes",
                                            "roma", "abuSimbel", "byzantium", "petra", "mannekenPis"]},
-                              {"key": "side", "oncePerPlay": false, "options": ["day", "night"]}]}},
+                              {"key": "side", "oncePerPlay": false, "options": ["day", "night"], "alphabetical": false}]}},
                          {"key": "seven-wonders-duel",
                           "scorePad": {
                             "minPlayers": 2, "maxPlayers": 2,
@@ -178,7 +178,7 @@ class GamesApiTests {
                               {"key": "thematicMap", "kind": "ON_OFF", "defaultValue": "false"}],
                             "categories": [{"key": "invaderCards"}, {"key": "dahan"}, {"key": "blight"}],
                             "victoryTypes": [],
-                            "playerSetup": [{"key": "spirit", "oncePerPlay": true}]}},
+                            "playerSetup": [{"key": "spirit", "oncePerPlay": true, "alphabetical": true}]}},
                          {"key": "wyrmspan",
                           "scorePad": {
                             "minPlayers": 1, "maxPlayers": 5,

@@ -206,7 +206,7 @@
       "notRecorded": "Olyasmit adtál meg, amit ez a játék nem rögzít.",
       "scoresNeeded": "Ennek a játéknak az egyszemélyes partiját a pontszámokkal rögzítjük.",
       "victoryTypeMissing": "Add meg, hogyan nyert a parti.",
-      "oneWinnerOnly": "Az így megnyert partinak egy győztese van.",
+      "oneWinnerOnly": "Ennek a partinak csak egy győztese lehet.",
       "chosenTwice": "Két játékos ugyanazt kapta, pedig mindegyikből csak egy van, például egy csodából.",
       "needsExpansion": "Egy játékos olyan választást kapott, amely egy kiegészítőhöz tartozik, de azzal nem játszottatok.",
       "groupResultMissing": "Add meg, hogy a csapat nyert vagy vesztett.",
@@ -342,6 +342,7 @@
     "tieUnanswered": "Add meg, ki nyerte a holtversenyt, vagy hogy a győzelem megosztott.",
     "soloScoresOnly": "Ennek a játéknak az egyszemélyes partiját a pontszámokkal rögzítjük. Válaszd a Pontokat.",
     "oneWinnerOnly": "Így csak egy játékos nyerhet.",
+    "oneWinnerInThisGame": "Ebben a játékban csak egy játékos nyerhet.",
     "chosenTwice": "Egy másik játékosnak már ez a választása ({{choice}}).",
     "playerNameTaken": "Már van ilyen nevű játékos.",
     "needsExpansion": "Ez a választás ({{choice}}) a(z) {{expansion}} kiegészítővel jár. Pipáld be a kiegészítők között, vagy válassz mást."

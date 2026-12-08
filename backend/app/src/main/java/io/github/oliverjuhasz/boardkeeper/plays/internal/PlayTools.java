@@ -259,9 +259,11 @@ class PlayTools {
                     Map<String, Integer> scores,
             @McpToolParam(
                             required = false,
-                            description = "Whether this Player won. With WINNER_ONLY, mark every winner. With POINTS,"
-                                    + " only to settle a tie for first place that preview_play names in"
-                                    + " \"tieForRecorder\", once the person has said who won it.")
+                            description = "Whether this Player won. With WINNER_ONLY, mark every winner: only one"
+                                    + " for a Game whose Score Pad has \"hasPoints\": false, and for a Victory Type"
+                                    + " not on points. With POINTS, only to settle a tie for first place that"
+                                    + " preview_play names in \"tieForRecorder\", once the person has said who won"
+                                    + " it.")
                     Boolean winner,
             @McpToolParam(
                             required = false,

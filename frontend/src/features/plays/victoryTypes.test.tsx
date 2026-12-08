@@ -105,14 +105,12 @@ test("a supremacy has no score pad: the recorder ticks its one winner", async ()
   )
   // Only the winner is recorded, so there is no choosing how.
   expect(page.queryByTestId("change-recording")).not.toBeInTheDocument()
+  // There is one winner: ticking another unticks the one before.
+  await userEvent.click(playerRow("Dora").getByTestId("won"))
   await userEvent.click(playerRow("Bence").getByTestId("won"))
-  await userEvent.click(playerRow("Dora").getByTestId("won"))
-  await userEvent.click(page.getByTestId("save-play"))
-  expect(
-    await page.findByTestIdWith("field-error", "Only one player can win this way."),
-  ).toBeInTheDocument()
+  expect(playerRow("Bence").getByTestId("won")).toBeChecked()
+  expect(playerRow("Dora").getByTestId("won")).not.toBeChecked()
 
-  await userEvent.click(playerRow("Dora").getByTestId("won"))
   await userEvent.click(page.getByTestId("save-play"))
   await page.findByTestIdWith("page-title", "7 Wonders Duel")
   expect(sent[0]).toMatchObject({

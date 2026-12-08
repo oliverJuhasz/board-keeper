@@ -20,7 +20,8 @@ import { renderApp } from "@/test/renderApp"
 import { server } from "@/test/server"
 
 // A Game without points: Santorini is won by a move, so only its winner is recorded, and the
-// recorder can't switch to points. Each Player can have a God Power.
+// recorder can't switch to points. Nobody can tie, so it has one winner. Each Player can have a God
+// Power, offered by name.
 
 /** A Play of Santorini as the server would answer it. */
 const santoriniPlay: Play = {
@@ -101,4 +102,33 @@ test("the gods and heroes of Golden Fleece are offered once it is ticked", async
   await userEvent.click(page.getByTestId("expansion-goldenFleece"))
   expect(optionOf(godPower(), "aeolus")).toHaveTextContent("Aeolus")
   expect(optionOf(godPower(), "achilles")).toHaveTextContent("Achilles (Hero)")
+})
+
+test("a play has one winner: ticking another unticks the one before", async () => {
+  playsCanBeRecorded()
+  await startRecording()
+  const won = (name: string) => playerRow(name).getByTestId("won")
+
+  await userEvent.click(won("Bence"))
+  await userEvent.click(won("Dora"))
+
+  expect(won("Dora")).toBeChecked()
+  expect(won("Bence")).not.toBeChecked()
+})
+
+test("the God Powers are offered by name", async () => {
+  playsCanBeRecorded()
+  await startRecording()
+  await userEvent.click(page.getByTestId("expansion-goldenFleece"))
+  const godPower = playerRow("Bence").getByTestId("player-setup-godPower") as HTMLSelectElement
+
+  // The module lists them by the numbers on the cards: Apollo, Athena, Pan, Aeolus, Achilles.
+  expect(Array.from(godPower.options).map((option) => option.textContent)).toEqual([
+    "God Power",
+    "Achilles (Hero)",
+    "Aeolus",
+    "Apollo",
+    "Athena",
+    "Pan",
+  ])
 })

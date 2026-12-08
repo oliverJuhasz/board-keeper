@@ -18,14 +18,22 @@ import java.util.Map;
  * }</pre>
  *
  * @param key the choice's name within its module: lower camel case, such as {@code wonder}
- * @param options the keys of the options, in the order to offer them
+ * @param options the keys of the options, in the order to offer them, unless they are offered
+ *     alphabetically
  * @param oncePerPlay whether each option can be chosen for one Player of a Play at most, as each
  *     Wonder board exists only once
  * @param optionsOnlyWith the options that come with an Expansion, each with that Expansion's key.
  *     Such an option can only be chosen in a Play with that Expansion. Every other option always
  *     can.
+ * @param alphabetical whether the options are offered in the alphabetical order of their names,
+ *     in the language they are read in, rather than in the order of {@code options}
  */
-public record PlayerSetupChoice(String key, List<String> options, boolean oncePerPlay, Map<String, String> optionsOnlyWith) {
+public record PlayerSetupChoice(
+        String key,
+        List<String> options,
+        boolean oncePerPlay,
+        Map<String, String> optionsOnlyWith,
+        boolean alphabetical) {
 
     public PlayerSetupChoice {
         options = List.copyOf(options);
@@ -40,12 +48,22 @@ public record PlayerSetupChoice(String key, List<String> options, boolean oncePe
     }
 
     public static PlayerSetupChoice of(String key, List<String> options) {
-        return new PlayerSetupChoice(key, options, false, Map.of());
+        return new PlayerSetupChoice(key, options, false, Map.of(), false);
     }
 
     /** The same choice, where no two Players of a Play can have the same option. */
     public PlayerSetupChoice eachOptionOncePerPlay() {
-        return new PlayerSetupChoice(key, options, true, optionsOnlyWith);
+        return new PlayerSetupChoice(key, options, true, optionsOnlyWith, alphabetical);
+    }
+
+    /**
+     * The same choice, whose options are offered in the alphabetical order of their names in the
+     * language they are read in, as Santorini's God Powers are: a long list of names is easier to
+     * look through that way. Each language then has an order of its own, and nobody sees the order
+     * of {@code options}.
+     */
+    public PlayerSetupChoice inAlphabeticalOrder() {
+        return new PlayerSetupChoice(key, options, oncePerPlay, optionsOnlyWith, true);
     }
 
     /**
@@ -57,10 +75,10 @@ public record PlayerSetupChoice(String key, List<String> options, boolean oncePe
     public PlayerSetupChoice onlyWith(String expansion, List<String> options) {
         Map<String, String> onlyWith = new HashMap<>(optionsOnlyWith);
         options.forEach(option -> onlyWith.put(option, expansion));
-        return new PlayerSetupChoice(key, this.options, oncePerPlay, onlyWith);
+        return new PlayerSetupChoice(key, this.options, oncePerPlay, onlyWith, alphabetical);
     }
 
-    /** The options that can be chosen in a Play with this Setup, in the order to offer them. */
+    /** The options that can be chosen in a Play with this Setup, in the order of {@code options}. */
     public List<String> optionsFor(ScorePad pad, Map<String, String> setup) {
         return options.stream()
                 .filter(option -> !optionsOnlyWith.containsKey(option)
