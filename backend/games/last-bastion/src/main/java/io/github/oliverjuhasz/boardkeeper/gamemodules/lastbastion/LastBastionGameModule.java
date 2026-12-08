@@ -72,7 +72,8 @@ public final class LastBastionGameModule extends CooperativeGameModule {
                                     "fengLi",
                                     "kazgin",
                                     "twindalli"))
-                    .eachOptionOncePerPlay()),
+                    .eachOptionOncePerPlay()
+                    .inAlphabeticalOrder()),
             RecordingMode.POINTS);
 
     @Override

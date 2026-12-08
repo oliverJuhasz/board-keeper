@@ -120,6 +120,7 @@ class LastBastionGameModuleTests {
         assertThat(module.scorePad().playerSetup().getFirst().options())
                 .containsExactly(
                         "elmerAndChestnut", "mylfaar", "arneAndSoko", "sindara", "teagaan", "fengLi", "kazgin", "twindalli");
+        assertThat(module.scorePad().playerSetup().getFirst().alphabetical()).isTrue();
     }
 
     /** Everything the pad names has a text in English, and Dutch and Hungarian have the same texts. */

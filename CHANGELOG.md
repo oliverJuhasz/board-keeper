@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Santorini's God Powers and Heroes are offered in alphabetical order, in the language Board Keeper is shown in, so they are easier to find.
+- The Player Setup choices that are lists of names are offered in alphabetical order, in the language Board Keeper is shown in, so they are easier to find: Santorini's God Powers and Heroes, the Wonder boards of 7 Wonders, the Lords of Waterdeep, the Spirits of Spirit Island and the heroes of Last Bastion.
 - In a Play won outright, such as by a supremacy in 7 Wonders Duel, ticking a Player as winner unticks the one ticked before.
 
 ### Fixed

@@ -112,6 +112,7 @@ class SpiritIslandGameModuleTests {
         assertRefused("chosenTwice", onlyWhether(true, Map.of(), spirit("thunderspeaker"), spirit("thunderspeaker")));
         assertRefused("notRecorded", onlyWhether(true, Map.of(), spirit("finder")));
         assertThat(module.scorePad().playerSetup().getFirst().options()).hasSize(8);
+        assertThat(module.scorePad().playerSetup().getFirst().alphabetical()).isTrue();
     }
 
     @Test

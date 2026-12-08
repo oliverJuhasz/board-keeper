@@ -90,6 +90,8 @@ public final class SevenWondersGameModule extends StandardGameModule {
                                             "petra",
                                             "mannekenPis"))
                             .eachOptionOncePerPlay()
+                            // Offered by name; the Day and Night sides keep their order.
+                            .inAlphabeticalOrder()
                             .onlyWith(LEADERS, List.of("roma", "abuSimbel"))
                             .onlyWith(CITIES, List.of("byzantium", "petra")),
                     PlayerSetupChoice.of("side", List.of("day", "night"))));

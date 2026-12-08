@@ -101,6 +101,7 @@ public final class LordsOfWaterdeepGameModule extends StandardGameModule {
                                     "sangalor",
                                     "theXanathar"))
                     .eachOptionOncePerPlay()
+                    .inAlphabeticalOrder()
                     .onlyWith(UNDERMOUNTAIN, List.of("daniloThann", "halasterBlackcloak", "trobriand"))
                     .onlyWith(SKULLPORT, List.of("irusylEraneth", "sangalor", "theXanathar"))));
 

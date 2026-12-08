@@ -109,6 +109,10 @@ class SevenWondersGameModuleTests {
                         "byzantium",
                         "petra",
                         "mannekenPis");
+        // The Wonder boards are offered by name; the Day and Night sides keep their order.
+        assertThat(module.scorePad().playerSetup())
+                .extracting(PlayerSetupChoice::alphabetical)
+                .containsExactly(true, false);
     }
 
     /** The Wonders of an Expansion are only played with it; the promotional Manneken Pis always can be. */
