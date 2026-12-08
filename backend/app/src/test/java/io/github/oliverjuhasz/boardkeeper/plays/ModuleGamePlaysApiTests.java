@@ -570,7 +570,7 @@ class ModuleGamePlaysApiTests {
     }
 
     @Test
-    void aPlayOfAGameWithoutPointsRecordsOnlyTheWinner() {
+    void aPlayOfAGameWithoutPointsRecordsOnlyItsOneWinner() {
         UUID santorini = gameOfModule("santorini");
 
         assertThat(member.post("/api/plays", wonBy(santorini, "{}", List.of(anna, dora))))
@@ -587,6 +587,14 @@ class ModuleGamePlaysApiTests {
                 .hasStatus(422)
                 .bodyJson()
                 .isLenientlyEqualTo("{\"code\": \"plays.invalidEntry\", \"reason\": \"plays.invalid.noPoints\"}");
+        // Nobody can tie without points, so a win is never shared.
+        assertThat(member.post("/api/plays", """
+                        {"gameId": "%s", "playedOn": "2026-03-14", "recordingMode": "WINNER_ONLY", "setup": {},
+                         "players": [{"playerId": "%s", "winner": true}, {"playerId": "%s", "winner": true}]}
+                        """.formatted(santorini, anna, dora)))
+                .hasStatus(422)
+                .bodyJson()
+                .isLenientlyEqualTo("{\"code\": \"plays.invalidEntry\", \"reason\": \"plays.invalid.oneWinnerOnly\"}");
     }
 
     /** A Play recorded with only its winner: the first of these Players. */

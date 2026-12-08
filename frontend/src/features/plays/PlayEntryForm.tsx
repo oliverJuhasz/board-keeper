@@ -31,11 +31,14 @@ import { GENERIC } from "@/features/games/useGameModules"
 import { useGameModuleTexts } from "@/features/games/useGameModuleTexts"
 import { PlayerNameDialog } from "@/features/players/PlayerNameDialog"
 import { useCan } from "@/features/session/useSession"
+import { currentLanguage } from "@/i18n"
 import { todayIso } from "@/lib/dates"
 import {
   categoriesOnPad,
   entersScores,
   fewestPlayers,
+  hasOneWinner,
+  inOfferOrder,
   isCooperative,
   moreWithAnotherExpansion,
   mostPlayers,
@@ -392,6 +395,15 @@ export function PlayEntryForm({
                                     checked={field.value}
                                     onCheckedChange={(checked) => {
                                       field.onChange(checked)
+                                      // Where a Play has one winner, ticking a Player as winner
+                                      // unticks whoever was ticked before.
+                                      if (checked === true && hasOneWinner(module, play)) {
+                                        play.players.forEach((other, otherIndex) => {
+                                          if (otherIndex !== index && other.won) {
+                                            form.setValue(`players.${otherIndex}.won`, false)
+                                          }
+                                        })
+                                      }
                                       if (isSubmitted) {
                                         void form.trigger("players")
                                       }
@@ -431,8 +443,14 @@ export function PlayEntryForm({
                               // chosen before one was taken off, which stays until it is changed.
                               const chosenOption = play.players[index]?.setup[choice.key]
                               const offered = optionsFor(module, play, choice)
-                              const options = choice.options.filter(
-                                (option) => offered.includes(option) || option === chosenOption,
+                              const options = inOfferOrder(
+                                choice,
+                                choice.options.filter(
+                                  (option) => offered.includes(option) || option === chosenOption,
+                                ),
+                                (option) =>
+                                  moduleText(`playerSetup.${choice.key}.${option}`) ?? option,
+                                currentLanguage(),
                               )
                               return (
                                 <NativeSelect

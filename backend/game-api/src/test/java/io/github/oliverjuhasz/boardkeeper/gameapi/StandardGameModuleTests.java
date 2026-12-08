@@ -234,6 +234,13 @@ class StandardGameModuleTests {
                             List.of()));
         }
 
+        /** A win is shared only by a tie, and nobody can tie without points. */
+        @Test
+        void hasOneWinner() {
+            assertRefused(Standard.ONE_WINNER_ONLY, module, winnerOnly(Map.of(), winner(), winner()));
+            assertRefused(Standard.ONE_WINNER_ONLY, module, winnerOnly(Map.of(), winner(), loser(), winner()));
+        }
+
         @Test
         void refusesPoints() {
             assertRefused(

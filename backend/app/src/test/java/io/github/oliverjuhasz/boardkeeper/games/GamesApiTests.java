@@ -126,7 +126,7 @@ class GamesApiTests {
                             "minPlayers": 2, "maxPlayers": 3, "hasPoints": false, "usualRecordingMode": "WINNER_ONLY",
                             "expansions": [{"key": "goldenFleece"}],
                             "variants": [], "categories": [], "recorderDecidesTies": false, "victoryTypes": [],
-                            "playerSetup": [{"key": "godPower", "oncePerPlay": true}]}},
+                            "playerSetup": [{"key": "godPower", "oncePerPlay": true, "alphabetical": true}]}},
                          {"key": "seven-wonders",
                           "scorePad": {
                             "minPlayers": 3, "maxPlayers": 7,
@@ -142,7 +142,7 @@ class GamesApiTests {
                               {"key": "wonder", "oncePerPlay": true,
                                "options": ["alexandria", "babylon", "ephesus", "giza", "halicarnassus", "olympia", "rhodes",
                                            "roma", "abuSimbel", "byzantium", "petra", "mannekenPis"]},
-                              {"key": "side", "oncePerPlay": false, "options": ["day", "night"]}]}},
+                              {"key": "side", "oncePerPlay": false, "options": ["day", "night"], "alphabetical": false}]}},
                          {"key": "seven-wonders-duel",
                           "scorePad": {
                             "minPlayers": 2, "maxPlayers": 2,

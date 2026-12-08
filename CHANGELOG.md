@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Santorini's God Powers and Heroes are offered in alphabetical order, in the language Board Keeper is shown in, so they are easier to find.
+- In a Play won outright, such as by a supremacy in 7 Wonders Duel, ticking a Player as winner unticks the one ticked before.
+
+### Fixed
+
+- A Play of Santorini has only one winner: ticking a Player as winner unticks the one ticked before, and a Play with two winners is refused.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added

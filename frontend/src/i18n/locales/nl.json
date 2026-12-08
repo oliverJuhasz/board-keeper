@@ -206,7 +206,7 @@
       "notRecorded": "Er is iets ingevuld dat dit spel niet vastlegt.",
       "scoresNeeded": "Een solopartij van dit spel wordt met de scores vastgelegd.",
       "victoryTypeMissing": "Geef aan hoe de partij gewonnen is.",
-      "oneWinnerOnly": "Een partij die zo gewonnen is, heeft één winnaar.",
+      "oneWinnerOnly": "Deze partij kan maar één winnaar hebben.",
       "chosenTwice": "Twee spelers kregen dezelfde keuze, terwijl die er maar één keer is, zoals een wereldwonder.",
       "needsExpansion": "Een speler kreeg een keuze die hoort bij een uitbreiding waarmee niet gespeeld is.",
       "groupResultMissing": "Geef aan of de groep gewonnen of verloren heeft.",
@@ -342,6 +342,7 @@
     "tieUnanswered": "Geef aan wie het gelijkspel won, of dat de winst gedeeld is.",
     "soloScoresOnly": "Een solopartij van dit spel wordt met de scores vastgelegd. Kies Punten.",
     "oneWinnerOnly": "Zo kan maar één speler winnen.",
+    "oneWinnerInThisGame": "In dit spel kan maar één speler winnen.",
     "chosenTwice": "Een andere speler heeft dit al als {{choice}}.",
     "playerNameTaken": "Er is al een speler met deze naam.",
     "needsExpansion": "Dit hoort bij {{expansion}}. Vink die aan bij de uitbreidingen, of kies iets anders als {{choice}}."

@@ -1427,6 +1427,10 @@
       "PlayerSetupChoice" : {
         "description" : "Something chosen for each Player, such as their Wonder. It may be left out for a Player.",
         "properties" : {
+          "alphabetical" : {
+            "description" : "Whether the options are offered in the alphabetical order of their texts, in the language they are read in, rather than in the order of \"options\"",
+            "type" : "boolean"
+          },
           "key" : {
             "type" : "string"
           },
@@ -1435,7 +1439,7 @@
             "type" : "boolean"
           },
           "options" : {
-            "description" : "The keys of the options, in the order to offer them",
+            "description" : "The keys of the options, in the order to offer them, unless they are offered alphabetically",
             "items" : {
               "type" : "string"
             },
@@ -1449,7 +1453,7 @@
             "type" : "object"
           }
         },
-        "required" : [ "key", "oncePerPlay", "options", "optionsOnlyWith" ],
+        "required" : [ "alphabetical", "key", "oncePerPlay", "options", "optionsOnlyWith" ],
         "type" : "object"
       },
       "PlayerSoloStats" : {
@@ -1864,7 +1868,7 @@
             "type" : "array"
           },
           "hasPoints" : {
-            "description" : "Whether a Play can be recorded in points. False for a Game without points, which is won by a move rather than by counting anything: its pad has no categories, and its Plays are recorded with only the winner.",
+            "description" : "Whether a Play can be recorded in points. False for a Game without points, which is won by a move rather than by counting anything: its pad has no categories, and its Plays are recorded with only the winner, of whom there is one.",
             "type" : "boolean"
           },
           "maxPlayers" : {

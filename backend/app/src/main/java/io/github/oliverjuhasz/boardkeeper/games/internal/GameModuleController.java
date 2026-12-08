@@ -103,7 +103,7 @@ class GameModuleController {
             @Schema(description = "The Recording Mode a new Play starts with") RecordingMode usualRecordingMode,
             @Schema(description = "Whether a Play can be recorded in points. False for a Game without points, which"
                             + " is won by a move rather than by counting anything: its pad has no categories, and its"
-                            + " Plays are recorded with only the winner.")
+                            + " Plays are recorded with only the winner, of whom there is one.")
                     boolean hasPoints) {
 
         static ScorePadResponse from(ScorePad pad) {
@@ -120,7 +120,11 @@ class GameModuleController {
                     pad.victoryTypes().stream().map(VictoryTypeResponse::from).toList(),
                     pad.playerSetup().stream()
                             .map(choice -> new PlayerSetupChoiceResponse(
-                                    choice.key(), choice.options(), choice.oncePerPlay(), choice.optionsOnlyWith()))
+                                    choice.key(),
+                                    choice.options(),
+                                    choice.oncePerPlay(),
+                                    choice.optionsOnlyWith(),
+                                    choice.alphabetical()))
                             .toList(),
                     pad.cooperative(),
                     pad.usualRecordingMode(),
@@ -131,14 +135,19 @@ class GameModuleController {
     @Schema(
             name = "PlayerSetupChoice",
             description = "Something chosen for each Player, such as their Wonder. It may be left out for a Player.",
-            requiredProperties = {"key", "options", "oncePerPlay", "optionsOnlyWith"})
+            requiredProperties = {"key", "options", "oncePerPlay", "optionsOnlyWith", "alphabetical"})
     record PlayerSetupChoiceResponse(
             String key,
-            @Schema(description = "The keys of the options, in the order to offer them") List<String> options,
+            @Schema(description = "The keys of the options, in the order to offer them, unless they are offered"
+                            + " alphabetically")
+                    List<String> options,
             @Schema(description = "Whether no two Players of a Play can have the same option") boolean oncePerPlay,
             @Schema(description = "The options that come with an Expansion, each with the Expansion's key. Such an"
                             + " option can only be chosen in a Play with that Expansion; any other option always can.")
-                    Map<String, String> optionsOnlyWith) {}
+                    Map<String, String> optionsOnlyWith,
+            @Schema(description = "Whether the options are offered in the alphabetical order of their texts, in the"
+                            + " language they are read in, rather than in the order of \"options\"")
+                    boolean alphabetical) {}
 
     @Schema(
             name = "Expansion",

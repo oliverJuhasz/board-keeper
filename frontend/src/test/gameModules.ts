@@ -224,9 +224,16 @@ export const sevenWondersModule: GameModule = {
         key: "wonder",
         options: ["babylon", "giza", "rhodes", "petra"],
         oncePerPlay: true,
+        alphabetical: false,
         optionsOnlyWith: { petra: "cities" },
       },
-      { key: "side", options: ["day", "night"], oncePerPlay: false, optionsOnlyWith: {} },
+      {
+        key: "side",
+        options: ["day", "night"],
+        oncePerPlay: false,
+        optionsOnlyWith: {},
+        alphabetical: false,
+      },
     ],
   },
 }
@@ -306,6 +313,7 @@ export const spiritIslandModule: GameModule = {
         key: "spirit",
         options: ["thunderspeaker", "oceansHungryGrasp", "riverSurgesInSunlight"],
         oncePerPlay: true,
+        alphabetical: false,
         optionsOnlyWith: {},
       },
     ],
@@ -378,6 +386,7 @@ export const lastBastionModule: GameModule = {
         key: "hero",
         options: ["kazgin", "sindara", "twindalli"],
         oncePerPlay: true,
+        alphabetical: false,
         optionsOnlyWith: {},
       },
     ],
@@ -435,6 +444,7 @@ export const lordsOfWaterdeepModule: GameModule = {
         key: "lord",
         options: ["mirtTheMoneylender", "larissaNeathal", "trobriand", "theXanathar"],
         oncePerPlay: true,
+        alphabetical: false,
         optionsOnlyWith: { trobriand: "undermountain", theXanathar: "skullport" },
       },
     ],
@@ -462,8 +472,10 @@ export const santoriniModule: GameModule = {
     playerSetup: [
       {
         key: "godPower",
+        // In the order of the cards' numbers, but offered by name.
         options: ["apollo", "athena", "pan", "aeolus", "achilles"],
         oncePerPlay: true,
+        alphabetical: true,
         optionsOnlyWith: { aeolus: "goldenFleece", achilles: "goldenFleece" },
       },
     ],

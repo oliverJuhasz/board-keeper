@@ -145,9 +145,9 @@ export function moreWithAnotherExpansion(module: GameModule, play: Pick<PlayForm
 }
 
 /**
- * The options of a Player Setup choice that can be chosen with these Expansions, in the order to
- * offer them. An option that comes with an Expansion, such as Petra with Cities in 7 Wonders, is
- * only there when the Play is played with it.
+ * The options of a Player Setup choice that can be chosen with these Expansions, in the order the
+ * module lists them. An option that comes with an Expansion, such as Petra with Cities in 7
+ * Wonders, is only there when the Play is played with it.
  */
 export function optionsFor(
   module: GameModule,
@@ -158,6 +158,25 @@ export function optionsFor(
     const expansion = choice.optionsOnlyWith[option]
     return expansion === undefined || chosen(module.scorePad, play.setup, expansion) === "true"
   })
+}
+
+/**
+ * Options of a Player Setup choice in the order to offer them: as the module lists them, or, for a
+ * choice offered alphabetically such as Santorini's God Powers, in the order of their names in
+ * this language. Intl.Collator, the browser's own, knows each language's alphabet: in Hungarian,
+ * "cs" is a letter of its own, after "c".
+ */
+export function inOfferOrder(
+  choice: ScorePad["playerSetup"][number],
+  options: string[],
+  nameOf: (option: string) => string,
+  language: string,
+) {
+  if (!choice.alphabetical) {
+    return options
+  }
+  const alphabet = new Intl.Collator(language)
+  return options.toSorted((one, other) => alphabet.compare(nameOf(one), nameOf(other)))
 }
 
 /**
@@ -217,6 +236,17 @@ export function wonOutright(
   play: Pick<PlayFormValues, "setup" | "players" | "victoryType">,
 ) {
   return victoryTypeOf(module, play)?.onPoints === false
+}
+
+/**
+ * Whether the Play has one winner: a win is shared only by a tie, and nobody can tie where nobody
+ * counted points, in a Game without them, such as Santorini, or in a Play won outright.
+ */
+export function hasOneWinner(
+  module: GameModule,
+  play: Pick<PlayFormValues, "setup" | "players" | "victoryType">,
+) {
+  return !module.scorePad.hasPoints || wonOutright(module, play)
 }
 
 /**
@@ -384,10 +414,16 @@ export function entryProblems(module: GameModule, play: PlayFormValues) {
       // Against an automated opponent, an unticked "won" is a loss. Otherwise someone won.
       problems.push({ path: ["players"], message: "validation.winnerRequired" })
     } else if (
-      wonOutright(module, play) &&
+      hasOneWinner(module, play) &&
       play.players.filter((player) => player.won).length > 1
     ) {
-      problems.push({ path: ["players"], message: "validation.oneWinnerOnly" })
+      // The form unticks the others, but a Play stored with two winners before can still have them.
+      problems.push({
+        path: ["players"],
+        message: wonOutright(module, play)
+          ? "validation.oneWinnerOnly"
+          : "validation.oneWinnerInThisGame",
+      })
     }
     return problems
   }

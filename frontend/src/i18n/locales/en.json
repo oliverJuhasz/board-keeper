@@ -206,7 +206,7 @@
       "notRecorded": "Something was entered that this game doesn't record.",
       "scoresNeeded": "A solo play of this game is recorded with its scores.",
       "victoryTypeMissing": "Say how the play was won.",
-      "oneWinnerOnly": "A play won this way has one winner.",
+      "oneWinnerOnly": "This play can have only one winner.",
       "chosenTwice": "Two players were given the same choice where each one exists only once, such as a Wonder.",
       "needsExpansion": "A player was given a choice that comes with an Expansion the play wasn't played with.",
       "groupResultMissing": "Say whether the group won or lost.",
@@ -342,6 +342,7 @@
     "tieUnanswered": "Say who won the tie, or that the win is shared.",
     "soloScoresOnly": "A solo play of this game is recorded with its scores. Choose Points.",
     "oneWinnerOnly": "Only one player can win this way.",
+    "oneWinnerInThisGame": "Only one player can win this game.",
     "chosenTwice": "Another player has this {{choice}} already.",
     "playerNameTaken": "There is already a player with this name.",
     "needsExpansion": "This {{choice}} comes with {{expansion}}. Tick it under Expansions, or choose another."
