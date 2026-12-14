@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-14
+
 ### Added
 
 - A Game Module for Caverna: Cave vs Cave, with Era II: The Iron Age and its Quick Start and Short Game variants, for one or two Players; played alone, it is recorded for score only. Scores are whole numbers, so Era II's half points for iron and gold are rounded down, and a tie that this makes is left to the recorder.
@@ -66,7 +68,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An About page, opened from the account menu: the running version, where its source code is, and the licence.
 - A container image, an example Docker Compose file and a self-hosting guide. Images are tagged with their version, `latest` for the newest release, `snapshot` for the newest change, and `sha-…` for each change.
 
-[unreleased]: https://github.com/oliverJuhasz/board-keeper/compare/1.2.1...HEAD
+[unreleased]: https://github.com/oliverJuhasz/board-keeper/compare/1.3.0...HEAD
+[1.3.0]: https://github.com/oliverJuhasz/board-keeper/compare/1.2.1...1.3.0
 [1.2.1]: https://github.com/oliverJuhasz/board-keeper/compare/1.2.0...1.2.1
 [1.2.0]: https://github.com/oliverJuhasz/board-keeper/compare/1.1.0...1.2.0
 [1.1.0]: https://github.com/oliverJuhasz/board-keeper/compare/1.0.0...1.1.0
