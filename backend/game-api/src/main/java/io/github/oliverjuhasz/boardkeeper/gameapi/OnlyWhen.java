@@ -5,8 +5,8 @@ package io.github.oliverjuhasz.boardkeeper.gameapi;
  * value. An Expansion's value is {@code "true"} when it was played with, and {@code "false"}
  * when not.
  *
- * <p>Score Categories and Victory Types use it, for example a row that only the Pantheon
- * expansion adds to the pad.
+ * <p>Score Categories, Victory Types and Variants use it, for example a row that only the
+ * Pantheon expansion adds to the pad.
  *
  * @param key the key of a Variant or an Expansion of the same pad
  * @param value the value it has to have

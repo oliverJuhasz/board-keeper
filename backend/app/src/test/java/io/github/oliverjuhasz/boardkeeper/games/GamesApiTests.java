@@ -66,6 +66,19 @@ class GamesApiTests {
                               {"key": "cats", "countsTowardTotal": true, "min": 0, "step": 1},
                               {"key": "buttons", "countsTowardTotal": true, "min": 0, "step": 3}],
                             "recorderDecidesTies": true, "hasPoints": true}},
+                         {"key": "caverna-cave-vs-cave",
+                          "scorePad": {
+                            "minPlayers": 1, "maxPlayers": 2, "solo": {"kind": "FOR_SCORE_ONLY"},
+                            "expansions": [{"key": "eraII"}],
+                            "variants": [{"key": "eraI", "kind": "CHOICE", "options": ["played", "quickStart", "shortGame"],
+                                          "defaultValue": "played", "onlyWhen": {"key": "eraII", "value": "true"}}],
+                            "categories": [
+                              {"key": "roomsEraI", "onlyWhen": {"key": "eraI", "value": "played"}},
+                              {"key": "goldEraI", "max": 19, "onlyWhen": {"key": "eraI", "value": "played"}},
+                              {"key": "roomsEraII", "onlyWhen": {"key": "eraII", "value": "true"}},
+                              {"key": "weapons", "max": 19, "onlyWhen": {"key": "eraII", "value": "true"}},
+                              {"key": "ironAndGold", "max": 14, "onlyWhen": {"key": "eraII", "value": "true"}}],
+                            "recorderDecidesTies": true, "victoryTypes": []}},
                          {"id": "%s", "key": "generic",
                           "scorePad": {
                             "minPlayers": 1,
@@ -205,6 +218,7 @@ class GamesApiTests {
                         [{"name": "7 Wonders", "moduleKey": "seven-wonders", "hasOwnModule": true},
                          {"name": "7 Wonders Duel", "moduleKey": "seven-wonders-duel", "hasOwnModule": true},
                          {"name": "Calico", "gameModuleId": "%s", "moduleKey": "calico", "hasOwnModule": true},
+                         {"name": "Caverna: Cave vs Cave", "moduleKey": "caverna-cave-vs-cave", "hasOwnModule": true},
                          {"name": "Hadara", "moduleKey": "hadara", "hasOwnModule": true},
                          {"name": "Harmonies", "moduleKey": "harmonies", "hasOwnModule": true},
                          {"name": "Last Bastion", "moduleKey": "last-bastion", "hasOwnModule": true},
@@ -216,7 +230,7 @@ class GamesApiTests {
 
         // Bringing the catalogue in step again changes nothing.
         games.addGamesOfModules();
-        assertThat(games.all()).hasSize(10);
+        assertThat(games.all()).hasSize(11);
     }
 
     @Test
@@ -256,6 +270,7 @@ class GamesApiTests {
                          {"name": "7 Wonders Duel", "moduleKey": "seven-wonders-duel", "hasOwnModule": true},
                          {"name": "Azul", "moduleKey": "generic", "hasOwnModule": false},
                          {"id": "%s", "name": "calico", "moduleKey": "calico", "hasOwnModule": true},
+                         {"name": "Caverna: Cave vs Cave", "moduleKey": "caverna-cave-vs-cave", "hasOwnModule": true},
                          {"name": "Hadara", "moduleKey": "hadara", "hasOwnModule": true},
                          {"name": "Harmonies", "moduleKey": "harmonies", "hasOwnModule": true},
                          {"name": "Last Bastion", "moduleKey": "last-bastion", "hasOwnModule": true},

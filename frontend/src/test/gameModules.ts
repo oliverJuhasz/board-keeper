@@ -452,6 +452,58 @@ export const lordsOfWaterdeepModule: GameModule = {
 }
 
 /**
+ * Era II is an Expansion, with which comes the question of how era I was played: played, its
+ * rooms drafted, or skipped. The last two take era I's rows off the pad: part of Caverna: Cave vs
+ * Cave.
+ */
+export const cavernaModule: GameModule = {
+  id: "b8975ff9-2cb1-4da6-9f35-dfd16136aa72",
+  key: "caverna-cave-vs-cave",
+  scorePad: {
+    minPlayers: 1,
+    maxPlayers: 2,
+    solo: { kind: "FOR_SCORE_ONLY" },
+    expansions: [{ key: "eraII" }],
+    variants: [
+      {
+        key: "eraI",
+        kind: "CHOICE",
+        options: ["played", "quickStart", "shortGame"],
+        defaultValue: "played",
+        soloOnly: false,
+        onlyWhen: { key: "eraII", value: "true" },
+      },
+    ],
+    categories: [
+      {
+        key: "roomsEraI",
+        countsTowardTotal: true,
+        min: 0,
+        step: 1,
+        onlyWhen: { key: "eraI", value: "played" },
+        soloOnly: false,
+        afterVictoryOnly: false,
+      },
+      {
+        key: "roomsEraII",
+        countsTowardTotal: true,
+        min: 0,
+        step: 1,
+        onlyWhen: { key: "eraII", value: "true" },
+        soloOnly: false,
+        afterVictoryOnly: false,
+      },
+    ],
+    recorderDecidesTies: true,
+    cooperative: false,
+    usualRecordingMode: "POINTS",
+    hasPoints: true,
+    victoryTypes: [],
+    playerSetup: [],
+  },
+}
+
+/**
  * Won by a move rather than on points, so only the winner is recorded, with a God Power for each
  * Player and more of them with Golden Fleece: part of Santorini.
  */
@@ -492,6 +544,7 @@ export const gameModules = [
   lordsOfWaterdeepModule,
   santoriniModule,
   wyrmspanModule,
+  cavernaModule,
 ]
 
 export const gameModuleTexts: Record<string, string> = {
@@ -575,6 +628,15 @@ export const gameModuleTexts: Record<string, string> = {
   "lords-of-waterdeep.playerSetup.lord.larissaNeathal": "Larissa Neathal",
   "lords-of-waterdeep.playerSetup.lord.trobriand": "Trobriand",
   "lords-of-waterdeep.playerSetup.lord.theXanathar": "The Xanathar",
+  "caverna-cave-vs-cave.name": "Caverna: Cave vs Cave",
+  "caverna-cave-vs-cave.expansion.eraII": "Era II: The Iron Age",
+  "caverna-cave-vs-cave.variant.eraI": "Era I",
+  "caverna-cave-vs-cave.variant.eraI.played": "Played",
+  "caverna-cave-vs-cave.variant.eraI.quickStart": "Quick start variant: its rooms drafted",
+  "caverna-cave-vs-cave.variant.eraI.shortGame": "Short game variant: skipped",
+  "caverna-cave-vs-cave.category.roomsEraI": "Era I: rooms",
+  "caverna-cave-vs-cave.category.roomsEraII": "Era II: all rooms",
+  "caverna-cave-vs-cave.tie": "The player who built the single most valuable room wins the tie.",
   "santorini.name": "Santorini",
   "santorini.expansion.goldenFleece": "Golden Fleece",
   "santorini.playerSetup.godPower": "God Power",

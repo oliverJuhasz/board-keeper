@@ -101,9 +101,17 @@ public record ScorePad(
         }
         for (Variant variant : variants) {
             OnlyWhen onlyWhen = variant.onlyWhen();
-            if ((onlyWhen != null && onlyWhen.key().equals(variant.key())) || !possible(onlyWhen, variants, expansions)) {
+            if (!possible(onlyWhen, variants, expansions)) {
                 throw new IllegalArgumentException("The Variant '" + variant.key()
                         + "' depends on another Variant, an Expansion or a value that is not on the pad");
+            }
+            // One step at most, which also rules out depending on itself: what a Variant holds
+            // then never hangs on a chain of others, which could go round in a circle.
+            boolean onAVariantThatDepends = onlyWhen != null && variants.stream()
+                    .anyMatch(other -> other.key().equals(onlyWhen.key()) && other.onlyWhen() != null);
+            if (onAVariantThatDepends) {
+                throw new IllegalArgumentException("The Variant '" + variant.key()
+                        + "' can only depend on an Expansion, or on a Variant that is always chosen");
             }
         }
         Set<String> categoryKeys = new HashSet<>();
@@ -373,7 +381,9 @@ public record ScorePad(
 
     /**
      * What a Setup holds for a Variant or an Expansion: what was chosen, or else the Variant's
-     * default. An Expansion that was not chosen was not played with.
+     * default. An Expansion that was not chosen was not played with. A Variant that the Setup
+     * doesn't ask for, such as how Cave vs Cave's first era was played in a Play without the
+     * second, holds its default, so the rows that depend on it are those of the usual game.
      */
     public String valueOf(String setupKey, Map<String, String> setup) {
         if (expansions.stream().anyMatch(expansion -> expansion.key().equals(setupKey))) {
@@ -383,6 +393,9 @@ public record ScorePad(
                 .filter(candidate -> candidate.key().equals(setupKey))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("No Variant or Expansion '" + setupKey + "' on the pad"));
+        if (!holds(variant.onlyWhen(), setup)) {
+            return variant.defaultValue();
+        }
         return setup.getOrDefault(setupKey, variant.defaultValue());
     }
 }

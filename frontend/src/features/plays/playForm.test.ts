@@ -3,6 +3,7 @@ import type { Game, Play } from "@/api/client"
 import type { GameModule } from "@/api/client"
 import {
   calicoModule,
+  cavernaModule,
   duelModule,
   genericModule,
   santoriniModule,
@@ -144,6 +145,40 @@ test("a row that a variant took off the pad is not sent, whatever was typed in i
   expect(play.players.map((player) => player.scores)).toEqual([
     { cats: 23, buttons: 21 },
     { cats: 19, buttons: 18 },
+  ])
+})
+
+test("a variant that the setup no longer asks for takes no rows off the pad", () => {
+  const keys = (setup: Record<string, string>) =>
+    categoriesOnPad(cavernaModule.scorePad, setup).map((category) => category.key)
+
+  expect(keys({})).toEqual(["roomsEraI"])
+  expect(keys({ eraII: "true" })).toEqual(["roomsEraI", "roomsEraII"])
+  expect(keys({ eraII: "true", eraI: "shortGame" })).toEqual(["roomsEraII"])
+  // Era II taken off again: how era I was played stays in the form, but means nothing.
+  expect(keys({ eraII: "false", eraI: "shortGame" })).toEqual(["roomsEraI"])
+})
+
+test("a variant is sent only while the setup asks for it, with the rows it leaves on the pad", () => {
+  const players = [
+    { playerId: anna, scores: { roomsEraI: "39", roomsEraII: "100" }, won: false, setup: {} },
+    { playerId: dora, scores: { roomsEraI: "57", roomsEraII: "112" }, won: false, setup: {} },
+  ]
+  const sent = (setup: Record<string, string>) =>
+    toNewPlay(cavernaModule, "game", form({ setup, players }))
+
+  const shortGame = sent({ eraII: "true", eraI: "shortGame" })
+  expect(shortGame.setup).toEqual({ eraII: "true", eraI: "shortGame" })
+  expect(shortGame.players.map((player) => player.scores)).toEqual([
+    { roomsEraII: 100 },
+    { roomsEraII: 112 },
+  ])
+
+  const eraIOnly = sent({ eraII: "false", eraI: "shortGame" })
+  expect(eraIOnly.setup).toEqual({ eraII: "false" })
+  expect(eraIOnly.players.map((player) => player.scores)).toEqual([
+    { roomsEraI: 39 },
+    { roomsEraI: 57 },
   ])
 })
 

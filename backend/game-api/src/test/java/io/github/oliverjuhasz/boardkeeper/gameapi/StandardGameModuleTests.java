@@ -566,6 +566,46 @@ class StandardGameModuleTests {
                     .withMessageContaining("'bird'");
         }
 
+        @Test
+        void canBringAChoiceThatTakesARowOffThePad() {
+            // With Hawks, the Play may start at dusk, when only hawks are counted.
+            ScorePad pad = new ScorePad(
+                    2,
+                    4,
+                    List.of(new Variant.Choice("start", List.of("dawn", "dusk")).onlyWhen("hawks", Expansion.WITH)),
+                    List.of(
+                            ScoreCategory.of("birds").onlyWhen("start", "dawn"),
+                            ScoreCategory.of("hawks").onlyWhen("hawks", Expansion.WITH)),
+                    List.of(),
+                    false,
+                    null,
+                    List.of(new Expansion("hawks")),
+                    List.of());
+            Map<String, String> atDusk = Map.of("hawks", "true", "start", "dusk");
+            GameModule dusk = module(pad);
+
+            assertThat(pad.variantsFor(Map.of(), false)).isEmpty();
+            assertThat(pad.variantsFor(WITH_HAWKS, false)).extracting(Variant::key).containsExactly("start");
+            assertThat(pad.categoriesFor(Map.of(), false)).extracting(ScoreCategory::key).containsExactly("birds");
+            assertThat(pad.categoriesFor(WITH_HAWKS, false))
+                    .extracting(ScoreCategory::key)
+                    .containsExactly("birds", "hawks");
+            assertThat(pad.categoriesFor(atDusk, false)).extracting(ScoreCategory::key).containsExactly("hawks");
+            // Without Hawks, nobody asks when the Play started, so it holds its default.
+            assertThat(pad.valueOf("start", Map.of("start", "dusk"))).isEqualTo("dawn");
+            assertThat(pad.categoriesFor(Map.of("start", "dusk"), false))
+                    .extracting(ScoreCategory::key)
+                    .containsExactly("birds");
+            assertRefused(Standard.NOT_RECORDED, dusk, entry(Map.of("start", "dusk"), birds(10), birds(12)));
+
+            assertThat(results(
+                            dusk,
+                            atDusk,
+                            new PlayerEntry(Map.of("hawks", 4), false),
+                            new PlayerEntry(Map.of("hawks", 6), false)))
+                    .containsExactly(new PlayerResult(4, 2, false), new PlayerResult(6, 1, true));
+        }
+
         /** The Results of a Play won on points. */
         private List<PlayerResult> onPoints(Map<String, String> setup, PlayerEntry... players) {
             return ((Outcome.Competitive) module.score(victory("points", setup, players))).results();
@@ -827,6 +867,20 @@ class StandardGameModuleTests {
                             2, 4, noVariants, List.of(ScoreCategory.of("birds"), ScoreCategory.of("birds")), List.of(), false))
                     .withMessageContaining("'birds'");
             assertThatIllegalArgumentException().isThrownBy(() -> new ScorePad(3, 2, noVariants, birds, List.of(), false));
+            // A Variant can depend on a Variant that is always chosen, but not on one that depends
+            // on the Setup itself.
+            Variant night = new Variant.OnOff("night", false);
+            Variant.Choice board = new Variant.Choice("board", List.of("front", "back")).onlyWhen("night", "true");
+            assertThat(new ScorePad(2, 4, List.of(night, board), birds, List.of(), false).variants()).hasSize(2);
+            assertThatIllegalArgumentException()
+                    .isThrownBy(() -> new ScorePad(
+                            2,
+                            4,
+                            List.of(night, board, new Variant.Range("moons", 1, 3).onlyWhen("board", "back")),
+                            birds,
+                            List.of(),
+                            false))
+                    .withMessageContaining("'moons'");
             // Only a cooperative pad scores some rows after a victory only.
             assertThatIllegalArgumentException()
                     .isThrownBy(() -> new ScorePad(

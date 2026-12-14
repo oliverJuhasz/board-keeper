@@ -272,13 +272,20 @@ export function entersScores(module: GameModule, play: PlayFormValues) {
 
 /**
  * What the Setup holds for a Variant or an Expansion: what was chosen, or else the Variant's
- * default. An Expansion that wasn't chosen wasn't played with.
+ * default. An Expansion that wasn't chosen wasn't played with. A Variant that the Setup doesn't
+ * ask for holds its default, as on the server: how Cave vs Cave's first era was played stays in
+ * the form once its second era is taken off, but no longer takes rows off the pad.
  */
 function chosen(pad: ScorePad, setup: Record<string, string>, key: string) {
   if (pad.expansions.some((expansion) => expansion.key === key)) {
     return setup[key] ?? "false"
   }
-  return setup[key] ?? pad.variants.find((variant) => variant.key === key)?.defaultValue
+  const variant = pad.variants.find((candidate) => candidate.key === key)
+  // A Variant depends on an Expansion or on a Variant that is always chosen, never on a chain.
+  if (variant !== undefined && !holds(pad, setup, variant.onlyWhen)) {
+    return variant.defaultValue
+  }
+  return setup[key] ?? variant?.defaultValue
 }
 
 /** Whether a Setup meets a condition of the pad. No condition is always met. */
