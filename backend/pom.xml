@@ -55,6 +55,7 @@
         <module>games/last-bastion</module>
         <module>games/lords-of-waterdeep</module>
         <module>games/santorini</module>
+        <module>games/caverna-cave-vs-cave</module>
         <module>app</module>
     </modules>
 
@@ -178,6 +179,11 @@
             <dependency>
                 <groupId>io.github.oliverjuhasz.boardkeeper</groupId>
                 <artifactId>game-santorini</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.oliverjuhasz.boardkeeper</groupId>
+                <artifactId>game-caverna-cave-vs-cave</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>

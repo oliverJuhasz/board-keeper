@@ -74,8 +74,10 @@ public sealed interface Variant {
      * @param defaultOption the option when nothing was chosen; the first, unless {@link #byDefault}
      *     names another
      * @param soloOnly see {@link Variant#soloOnly()}
+     * @param onlyWhen see {@link Variant#onlyWhen()}
      */
-    record Choice(String key, List<String> options, String defaultOption, boolean soloOnly) implements Variant {
+    record Choice(String key, List<String> options, String defaultOption, boolean soloOnly, OnlyWhen onlyWhen)
+            implements Variant {
 
         public Choice {
             options = List.copyOf(options);
@@ -89,17 +91,25 @@ public sealed interface Variant {
 
         /** A choice whose first option is the default. */
         public Choice(String key, List<String> options) {
-            this(key, options, options.isEmpty() ? null : options.getFirst(), false);
+            this(key, options, options.isEmpty() ? null : options.getFirst(), false, null);
         }
 
         /** The same choice, with this option as the default instead. */
         public Choice byDefault(String option) {
-            return new Choice(key, options, option, soloOnly);
+            return new Choice(key, options, option, soloOnly, onlyWhen);
         }
 
         /** The same choice, made for Solo Plays only. */
         public Choice inSoloPlaysOnly() {
-            return new Choice(key, options, defaultOption, true);
+            return new Choice(key, options, defaultOption, true, onlyWhen);
+        }
+
+        /**
+         * The same choice, made only when the Setup has this value for this Variant or Expansion,
+         * as how the first era was played is only asked once the second is played at all.
+         */
+        public Choice onlyWhen(String setupKey, String value) {
+            return new Choice(key, options, defaultOption, soloOnly, new OnlyWhen(setupKey, value));
         }
 
         @Override

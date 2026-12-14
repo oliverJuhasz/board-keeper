@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- A Game Module for Caverna: Cave vs Cave, with Era II: The Iron Age and its Quick Start and Short Game variants, for one or two Players; played alone, it is recorded for score only. Scores are whole numbers, so Era II's half points for iron and gold are rounded down, and a tie that this makes is left to the recorder.
+
 ## [1.2.1] - 2026-12-08
 
 ### Changed
