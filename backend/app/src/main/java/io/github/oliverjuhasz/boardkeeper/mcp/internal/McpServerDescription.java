@@ -23,7 +23,7 @@ class McpServerDescription implements McpStatelessSyncServerCustomizer {
             - Tools refer to Games, Players and Plays by id. Find the ids with the tools that list them.
             - A Play is one occasion on which some Players played a Game to the end. A Game is scored by \
             its Game Module, which names its Score Categories, Variants, Expansions, Victory Types and \
-            Player Setup with keys. Where an answer holds such keys, it brings their names in "texts", \
+            Player Setup with keys. Where an answer holds such keys, it brings their names in "names", \
             under "<module key>.name", "<module key>.category.<key>", "<module key>.variant.<key>" and so on.
             - Names come in the Account's language. Speak with the person in theirs.
             - A refused call answers with a "code", such as "players.notFound", and the same "status" as \

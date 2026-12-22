@@ -69,7 +69,7 @@ class McpServerTests {
     void anAgentIsToldWhatBoardKeeperIsAndWhatEachToolDoes() {
         try (TestAgent agent = TestAgent.connect(port, accounts.apiKey("anna"))) {
             assertThat(agent.server().serverInfo().name()).isEqualTo("Board Keeper");
-            assertThat(agent.server().instructions()).contains("who_am_i");
+            assertThat(agent.server().instructions()).contains("who_am_i", "\"names\"");
             assertThat(agent.server().capabilities().tools()).isNotNull();
             assertThat(agent.server().capabilities().resources()).isNull();
             assertThat(agent.server().capabilities().prompts()).isNull();
