@@ -14,6 +14,9 @@ import java.util.Map;
  * <p>A Game that scores only a victory marks its rows {@link ScoreCategory#onlyAfterVictory()}. A
  * defeat then has no rows on the pad, and no score, even with Recording Mode "Points".
  *
+ * <p>A Game without points, such as Slay the Spire, has no rows at all. Its Plays are recorded with
+ * only whether the group won, and its module has no {@link #groupScore} to write.
+ *
  * <p>Its score pad is made with {@link ScorePad#cooperative}.
  */
 public abstract class CooperativeGameModule implements GameModule {
@@ -54,7 +57,8 @@ public abstract class CooperativeGameModule implements GameModule {
 
     /**
      * Works out the group's score from its rows of the score pad. Like {@link #score}, it must
-     * depend on what is given alone.
+     * depend on what is given alone. Every module whose pad has rows overrides it. Without rows it
+     * is never called, so a Game without points leaves it out.
      *
      * @param setup the Play's Setup, as entered
      * @param won whether the group won
@@ -62,5 +66,8 @@ public abstract class CooperativeGameModule implements GameModule {
      *     them filled in. There is at least one: without any, the group has no score.
      * @param players how many Players there were
      */
-    protected abstract int groupScore(Map<String, String> setup, boolean won, Map<String, Integer> rows, int players);
+    protected int groupScore(Map<String, String> setup, boolean won, Map<String, Integer> rows, int players) {
+        throw new IllegalStateException(
+                "Game Module '" + key() + "' has rows on its score pad, so it has to work out the group's score");
+    }
 }

@@ -19,6 +19,7 @@ import {
   lordsOfWaterdeepModule,
   santoriniModule,
   sevenWondersModule,
+  slayTheSpireModule,
   spiritIslandModule,
   wyrmspanModule,
 } from "./gameModules"
@@ -186,6 +187,18 @@ export const santorini: Game = {
   moduleKey: "santorini",
   hasOwnModule: true,
   cooperative: false,
+  recordingMode: "WINNER_ONLY",
+  lowestScoreWins: false,
+}
+
+/** A Cooperative Game without points, whose Plays are recorded with only whether the group won. */
+export const slayTheSpire: Game = {
+  id: "0193a000-0000-7000-8000-0000000000ed",
+  name: "Slay the Spire",
+  gameModuleId: slayTheSpireModule.id,
+  moduleKey: "slay-the-spire",
+  hasOwnModule: true,
+  cooperative: true,
   recordingMode: "WINNER_ONLY",
   lowestScoreWins: false,
 }

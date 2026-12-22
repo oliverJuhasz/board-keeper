@@ -544,6 +544,64 @@ class ModuleGamePlaysApiTests {
     }
 
     @Test
+    void aCooperativeGameWithoutPointsRecordsOnlyWhetherTheGroupWon() {
+        UUID slayTheSpire = gameOfModule("slay-the-spire");
+        String play = """
+                {"gameId": "%s", "playedOn": "2026-03-14", "recordingMode": "%s",
+                 "setup": {"lastAct": "actII", "ascension": "3"},
+                 "players": [{"playerId": "%s", "winner": false, "setup": {"character": "silent"}},
+                             {"playerId": "%s", "winner": false, "setup": {"character": "watcher"}}],
+                 "group": {"won": false}}
+                """;
+
+        MvcTestResult defeat = member.post("/api/plays", play.formatted(slayTheSpire, "WINNER_ONLY", anna, dora));
+        assertThat(defeat)
+                .hasStatusOk()
+                .bodyJson()
+                .isLenientlyEqualTo("""
+                        {"recordingMode": "WINNER_ONLY", "cooperative": true,
+                         "setup": {"lastAct": "actII", "ascension": "3"},
+                         "group": {"won": false},
+                         "results": [{"setup": {"character": "silent"}, "won": false},
+                                     {"setup": {"character": "watcher"}, "won": false}]}
+                        """);
+        assertThat(member.get("/api/plays/" + idOf(defeat))).bodyJson().doesNotHavePath("$.group.total");
+        assertThat(member.post("/api/plays", play.formatted(slayTheSpire, "POINTS", anna, dora)))
+                .hasStatus(422)
+                .bodyJson()
+                .isLenientlyEqualTo("{\"code\": \"plays.invalidEntry\", \"reason\": \"plays.invalid.noPoints\"}");
+    }
+
+    @Test
+    void aPlayOfThroughTheAgesIsWonOnCultureOrByTheOthersResigning() {
+        UUID throughTheAges = gameOfModule("through-the-ages-new-story");
+
+        assertThat(member.post("/api/plays", """
+                        {"gameId": "%s", "playedOn": "2026-03-14", "recordingMode": "POINTS", "victoryType": "culture",
+                         "setup": {"newLeadersAndWonders": "true"},
+                         "players": [
+                           {"playerId": "%s", "winner": false, "scores": {"cultureTrack": 160, "finalScoring": 45}},
+                           {"playerId": "%s", "winner": false, "scores": {"cultureTrack": 148, "finalScoring": 61}}]}
+                        """.formatted(throughTheAges, anna, dora)))
+                .hasStatusOk()
+                .bodyJson()
+                .isLenientlyEqualTo("""
+                        {"victoryType": "culture",
+                         "results": [{"total": 205, "placing": 2, "won": false}, {"total": 209, "placing": 1, "won": true}]}
+                        """);
+        assertThat(member.post("/api/plays", """
+                        {"gameId": "%s", "playedOn": "2026-03-14", "recordingMode": "WINNER_ONLY",
+                         "victoryType": "resignation", "setup": {},
+                         "players": [{"playerId": "%s", "winner": false}, {"playerId": "%s", "winner": true}]}
+                        """.formatted(throughTheAges, anna, dora)))
+                .hasStatusOk()
+                .bodyJson()
+                .isLenientlyEqualTo("""
+                        {"victoryType": "resignation", "results": [{"won": false}, {"won": true}]}
+                        """);
+    }
+
+    @Test
     void anExpansionCanLetMorePlayersTakePart() {
         UUID lordsOfWaterdeep = gameOfModule("lords-of-waterdeep");
         List<UUID> six = List.of(
