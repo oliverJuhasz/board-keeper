@@ -578,7 +578,7 @@ class ModuleGamePlaysApiTests {
 
         assertThat(member.post("/api/plays", """
                         {"gameId": "%s", "playedOn": "2026-03-14", "recordingMode": "POINTS", "victoryType": "culture",
-                         "setup": {"newLeadersAndWonders": "true"},
+                         "setup": {"newLeadersAndWonders": "true", "gameLength": "shorterGame"},
                          "players": [
                            {"playerId": "%s", "winner": false, "scores": {"cultureTrack": 160, "finalScoring": 45}},
                            {"playerId": "%s", "winner": false, "scores": {"cultureTrack": 148, "finalScoring": 61}}]}
@@ -586,7 +586,7 @@ class ModuleGamePlaysApiTests {
                 .hasStatusOk()
                 .bodyJson()
                 .isLenientlyEqualTo("""
-                        {"victoryType": "culture",
+                        {"victoryType": "culture", "setup": {"newLeadersAndWonders": "true", "gameLength": "shorterGame"},
                          "results": [{"total": 205, "placing": 2, "won": false}, {"total": 209, "placing": 1, "won": true}]}
                         """);
         assertThat(member.post("/api/plays", """

@@ -208,7 +208,8 @@ class GamesApiTests {
                           "scorePad": {
                             "minPlayers": 2, "maxPlayers": 4,
                             "expansions": [{"key": "newLeadersAndWonders"}],
-                            "variants": [],
+                            "variants": [{"key": "gameLength", "kind": "CHOICE", "defaultValue": "fullGame",
+                                          "options": ["fullGame", "shorterGame", "firstGame"]}],
                             "categories": [{"key": "cultureTrack", "min": 0}, {"key": "finalScoring", "min": 0}],
                             "recorderDecidesTies": false,
                             "victoryTypes": [{"key": "culture", "onPoints": true}, {"key": "resignation", "onPoints": false}],

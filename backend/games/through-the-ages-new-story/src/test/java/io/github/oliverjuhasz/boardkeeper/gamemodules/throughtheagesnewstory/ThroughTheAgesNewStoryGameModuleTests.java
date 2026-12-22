@@ -12,6 +12,7 @@ import io.github.oliverjuhasz.boardkeeper.gameapi.PlayerEntry;
 import io.github.oliverjuhasz.boardkeeper.gameapi.PlayerResult;
 import io.github.oliverjuhasz.boardkeeper.gameapi.RecordingMode;
 import io.github.oliverjuhasz.boardkeeper.gameapi.ScoreCategory;
+import io.github.oliverjuhasz.boardkeeper.gameapi.Variant;
 import io.github.oliverjuhasz.boardkeeper.gameapi.VictoryType;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -117,6 +118,24 @@ class ThroughTheAgesNewStoryGameModuleTests {
                 .containsExactly(205, 209);
     }
 
+    /**
+     * Handbook, pages 21 and 24: the first game and the shorter game have a final scoring of their
+     * own, which is added to the culture track all the same.
+     */
+    @Test
+    void theShorterWaysToPlayAreScoredInTheSameRows() {
+        assertThat(module.scorePad().valueOf("gameLength", BASE_GAME)).isEqualTo("fullGame");
+        for (String length : List.of("fullGame", "shorterGame", "firstGame")) {
+            Map<String, String> setup = Map.of("gameLength", length);
+            assertThat(module.scorePad().categoriesFor(setup, false))
+                    .extracting(ScoreCategory::key)
+                    .containsExactly("cultureTrack", "finalScoring");
+            assertThat(results(onPoints(setup, culture(70, 38), culture(64, 51))))
+                    .containsExactly(new PlayerResult(108, 2, false), new PlayerResult(115, 1, true));
+        }
+        assertRefused("notRecorded", onPoints(Map.of("gameLength", "peacefulGame"), culture(70, 38), culture(64, 51)));
+    }
+
     @Test
     void isForTwoToFourPlayers() {
         PlayerEntry anyone = culture(100, 20);
@@ -134,6 +153,12 @@ class ThroughTheAgesNewStoryGameModuleTests {
         assertThat(english).containsKey(prefix + "name");
         for (Expansion expansion : module.scorePad().expansions()) {
             assertThat(english).containsKey(prefix + "expansion." + expansion.key());
+        }
+        for (Variant variant : module.scorePad().variants()) {
+            assertThat(english).containsKey(prefix + "variant." + variant.key());
+            for (String option : ((Variant.Choice) variant).options()) {
+                assertThat(english).containsKey(prefix + "variant." + variant.key() + "." + option);
+            }
         }
         for (ScoreCategory category : module.scorePad().categories()) {
             assertThat(english).containsKey(prefix + "category." + category.key());

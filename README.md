@@ -72,7 +72,7 @@ These Games come with a Game Module of their own, which knows their score pad an
 | Santorini | 2–3 | Golden Fleece | — | God Power or Hero | — |
 | Slay the Spire | 1–4, Cooperative | — | the Act the Play ended in, Ascension level | character | — |
 | Spirit Island | 1–4, Cooperative | — (the base game only) | Adversary and its level, Scenario, thematic map | Spirit | — |
-| Through the Ages: A New Story of Civilization | 2–4 | New Leaders and Wonders | — | — | — |
+| Through the Ages: A New Story of Civilization | 2–4 | New Leaders and Wonders | full, shorter or first game | — | — |
 | Wyrmspan | 1–5 | — | Automa level and Ravel Mode, in Solo Plays | — | against the Automa |
 
 A few Games record more than points. 7 Wonders Duel records how a Play was won: on points, or by military, scientific or, with Agora, political supremacy. Through the Ages records whether a Play was won on culture points or because everyone else resigned. Santorini has no points, so its Plays are recorded with only the winner. In Last Bastion, Slay the Spire and Spirit Island the Players win or lose together against the game, one Player alone too. Slay the Spire has no points, so its Plays are recorded with only whether the group won; Spirit Island's score is optional, so its Plays start that way.
