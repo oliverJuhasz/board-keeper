@@ -176,6 +176,18 @@ class GamesApiTests {
                               {"key": "scientificSupremacy", "onPoints": false},
                               {"key": "politicalSupremacy", "onPoints": false,
                                "onlyWhen": {"key": "agora", "value": "true"}}]}},
+                         {"key": "slay-the-spire",
+                          "scorePad": {
+                            "minPlayers": 1, "maxPlayers": 4, "cooperative": true, "hasPoints": false,
+                            "usualRecordingMode": "WINNER_ONLY",
+                            "expansions": [],
+                            "variants": [
+                              {"key": "lastAct", "kind": "CHOICE", "options": ["actI", "actII", "actIII", "actIV"],
+                               "defaultValue": "actIII"},
+                              {"key": "ascension", "kind": "RANGE", "min": 0, "max": 13, "defaultValue": "0"}],
+                            "categories": [], "victoryTypes": [],
+                            "playerSetup": [{"key": "character", "oncePerPlay": true, "alphabetical": true,
+                                             "options": ["ironclad", "silent", "defect", "watcher"]}]}},
                          {"key": "spirit-island",
                           "scorePad": {
                             "minPlayers": 1, "maxPlayers": 4, "cooperative": true, "usualRecordingMode": "WINNER_ONLY",
@@ -192,6 +204,16 @@ class GamesApiTests {
                             "categories": [{"key": "invaderCards"}, {"key": "dahan"}, {"key": "blight"}],
                             "victoryTypes": [],
                             "playerSetup": [{"key": "spirit", "oncePerPlay": true, "alphabetical": true}]}},
+                         {"key": "through-the-ages-new-story",
+                          "scorePad": {
+                            "minPlayers": 2, "maxPlayers": 4,
+                            "expansions": [{"key": "newLeadersAndWonders"}],
+                            "variants": [{"key": "gameLength", "kind": "CHOICE", "defaultValue": "fullGame",
+                                          "options": ["fullGame", "shorterGame", "firstGame"]}],
+                            "categories": [{"key": "cultureTrack", "min": 0}, {"key": "finalScoring", "min": 0}],
+                            "recorderDecidesTies": false,
+                            "victoryTypes": [{"key": "culture", "onPoints": true}, {"key": "resignation", "onPoints": false}],
+                            "playerSetup": []}},
                          {"key": "wyrmspan",
                           "scorePad": {
                             "minPlayers": 1, "maxPlayers": 5,
@@ -224,13 +246,16 @@ class GamesApiTests {
                          {"name": "Last Bastion", "moduleKey": "last-bastion", "hasOwnModule": true},
                          {"name": "Lords of Waterdeep", "moduleKey": "lords-of-waterdeep", "hasOwnModule": true},
                          {"name": "Santorini", "moduleKey": "santorini", "hasOwnModule": true},
+                         {"name": "Slay the Spire", "moduleKey": "slay-the-spire", "hasOwnModule": true},
                          {"name": "Spirit Island", "moduleKey": "spirit-island", "hasOwnModule": true},
+                         {"name": "Through the Ages: A New Story of Civilization",
+                          "moduleKey": "through-the-ages-new-story", "hasOwnModule": true},
                          {"name": "Wyrmspan", "moduleKey": "wyrmspan", "hasOwnModule": true}]
                         """.formatted(CALICO_MODULE_ID));
 
         // Bringing the catalogue in step again changes nothing.
         games.addGamesOfModules();
-        assertThat(games.all()).hasSize(11);
+        assertThat(games.all()).hasSize(13);
     }
 
     @Test
@@ -276,7 +301,10 @@ class GamesApiTests {
                          {"name": "Last Bastion", "moduleKey": "last-bastion", "hasOwnModule": true},
                          {"name": "Lords of Waterdeep", "moduleKey": "lords-of-waterdeep", "hasOwnModule": true},
                          {"name": "Santorini", "moduleKey": "santorini", "hasOwnModule": true},
+                         {"name": "Slay the Spire", "moduleKey": "slay-the-spire", "hasOwnModule": true},
                          {"name": "Spirit Island", "moduleKey": "spirit-island", "hasOwnModule": true},
+                         {"name": "Through the Ages: A New Story of Civilization",
+                          "moduleKey": "through-the-ages-new-story", "hasOwnModule": true},
                          {"name": "Wyrmspan", "moduleKey": "wyrmspan", "hasOwnModule": true}]
                         """.formatted(byHand));
     }

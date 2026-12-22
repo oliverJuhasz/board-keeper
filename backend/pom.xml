@@ -56,6 +56,8 @@
         <module>games/lords-of-waterdeep</module>
         <module>games/santorini</module>
         <module>games/caverna-cave-vs-cave</module>
+        <module>games/slay-the-spire</module>
+        <module>games/through-the-ages-new-story</module>
         <module>app</module>
     </modules>
 
@@ -184,6 +186,16 @@
             <dependency>
                 <groupId>io.github.oliverjuhasz.boardkeeper</groupId>
                 <artifactId>game-caverna-cave-vs-cave</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.oliverjuhasz.boardkeeper</groupId>
+                <artifactId>game-slay-the-spire</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.oliverjuhasz.boardkeeper</groupId>
+                <artifactId>game-through-the-ages-new-story</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>

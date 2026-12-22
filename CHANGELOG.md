@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- A Game Module for Slay the Spire: a Cooperative Game without points, whose Plays are recorded with only whether the group won, for one to four Players, each with a character as their Player Setup. The Act the Play ended in and the Ascension level are Variants.
+- A Game Module for Through the Ages: A New Story of Civilization, with New Leaders and Wonders, for two to four Players. A Play is won on culture points, or because everyone else resigned. The full game and the Handbook's two shorter ways to play, the shorter game and the first game, are a Variant. The first edition, A Story of Civilization, is not supported.
+
 ## [1.3.0] - 2026-12-14
 
 ### Added

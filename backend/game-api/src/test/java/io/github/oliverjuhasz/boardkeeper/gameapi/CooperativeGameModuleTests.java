@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 import io.github.oliverjuhasz.boardkeeper.gameapi.InvalidPlayException.Standard;
 import java.util.List;
@@ -120,6 +121,42 @@ class CooperativeGameModuleTests {
                 entry(RecordingMode.POINTS, Map.of(), new GroupEntry(true, Map.of()), nobody()));
         assertThatIllegalArgumentException().isThrownBy(() ->
                 ScorePad.cooperative(1, 4, List.of(), List.of(), List.of(), List.of(), RecordingMode.POINTS));
+    }
+
+    /** A Game without points has no score to work out, and one with rows can't forget to. */
+    @Test
+    void worksOutAScoreOnlyForAPadWithRows() {
+        GameModule withoutPoints = moduleWithoutGroupScore(
+                ScorePad.cooperative(1, 4, List.of(), List.of(), List.of(), List.of(), RecordingMode.WINNER_ONLY));
+        assertThat(withoutPoints.score(entry(RecordingMode.WINNER_ONLY, Map.of(), new GroupEntry(true, Map.of()), nobody())))
+                .isEqualTo(new Outcome.Cooperative(true, null));
+
+        GameModule withRows = moduleWithoutGroupScore(ScorePad.cooperative(
+                1, 4, List.of(), List.of(), List.of(ScoreCategory.of("walls")), List.of(), RecordingMode.POINTS));
+        assertThatIllegalStateException()
+                .isThrownBy(() -> withRows.score(
+                        entry(RecordingMode.POINTS, Map.of(), new GroupEntry(true, Map.of("walls", 4)), nobody())))
+                .withMessageContaining("tower");
+    }
+
+    /** A module that describes its pad and nothing else. */
+    private static GameModule moduleWithoutGroupScore(ScorePad pad) {
+        return new CooperativeGameModule() {
+            @Override
+            public UUID id() {
+                return UUID.fromString("00000000-0000-7000-8000-000000000003");
+            }
+
+            @Override
+            public String key() {
+                return "tower";
+            }
+
+            @Override
+            public ScorePad scorePad() {
+                return pad;
+            }
+        };
     }
 
     @Test

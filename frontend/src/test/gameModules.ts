@@ -534,6 +534,44 @@ export const santoriniModule: GameModule = {
   },
 }
 
+/**
+ * Won or lost together without points, with an Act and an Ascension level: part of Slay the Spire.
+ */
+export const slayTheSpireModule: GameModule = {
+  id: "492b8ca8-7c9b-4a16-a4e4-e78d7f031bfd",
+  key: "slay-the-spire",
+  scorePad: {
+    minPlayers: 1,
+    maxPlayers: 4,
+    expansions: [],
+    variants: [
+      {
+        key: "lastAct",
+        kind: "CHOICE",
+        options: ["actI", "actII", "actIII", "actIV"],
+        defaultValue: "actIII",
+        soloOnly: false,
+      },
+      { key: "ascension", kind: "RANGE", min: 0, max: 13, defaultValue: "0", soloOnly: false },
+    ],
+    categories: [],
+    recorderDecidesTies: false,
+    cooperative: true,
+    usualRecordingMode: "WINNER_ONLY",
+    hasPoints: false,
+    victoryTypes: [],
+    playerSetup: [
+      {
+        key: "character",
+        options: ["ironclad", "silent", "defect", "watcher"],
+        oncePerPlay: true,
+        alphabetical: true,
+        optionsOnlyWith: {},
+      },
+    ],
+  },
+}
+
 export const gameModules = [
   calicoModule,
   genericModule,
@@ -543,6 +581,7 @@ export const gameModules = [
   lastBastionModule,
   lordsOfWaterdeepModule,
   santoriniModule,
+  slayTheSpireModule,
   wyrmspanModule,
   cavernaModule,
 ]
@@ -645,6 +684,19 @@ export const gameModuleTexts: Record<string, string> = {
   "santorini.playerSetup.godPower.pan": "Pan",
   "santorini.playerSetup.godPower.aeolus": "Aeolus",
   "santorini.playerSetup.godPower.achilles": "Achilles (Hero)",
+  "slay-the-spire.name": "Slay the Spire",
+  "slay-the-spire.variant.lastAct": "Last Act",
+  "slay-the-spire.variant.lastAct.actI": "Act I",
+  "slay-the-spire.variant.lastAct.actII": "Act II",
+  "slay-the-spire.variant.lastAct.actIII": "Act III",
+  "slay-the-spire.variant.lastAct.actIV": "Act IV",
+  "slay-the-spire.variant.ascension": "Ascension",
+  "slay-the-spire.variant.ascension.0": "No Ascension",
+  "slay-the-spire.playerSetup.character": "Character",
+  "slay-the-spire.playerSetup.character.ironclad": "Ironclad",
+  "slay-the-spire.playerSetup.character.silent": "Silent",
+  "slay-the-spire.playerSetup.character.defect": "Defect",
+  "slay-the-spire.playerSetup.character.watcher": "Watcher",
   "wyrmspan.name": "Wyrmspan",
   "wyrmspan.variant.automaLevel": "Automa level",
   "wyrmspan.variant.automaLevel.1": "Level 1",
