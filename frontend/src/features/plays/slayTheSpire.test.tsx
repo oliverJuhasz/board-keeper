@@ -94,6 +94,8 @@ test("only whether the group won is recorded, and points can't be chosen", async
   })
   expect(sent[0].group?.scores ?? {}).toEqual({})
 
+  // The form has a "group-outcome" too, so wait until the page of the Play has taken its place.
+  await waitFor(() => expect(page.queryByTestId("save-play")).not.toBeInTheDocument())
   expect(await page.findByTestId("group-outcome")).toBeInTheDocument()
   expect(page.queryByTestId("group-total")).not.toBeInTheDocument()
   expect(page.queryByTestId("group-rows")).not.toBeInTheDocument()

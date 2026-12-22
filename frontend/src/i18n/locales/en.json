@@ -403,6 +403,10 @@
       "inUse": "This game can't be removed: plays have been recorded for it.",
       "hasOwnModule": "This game comes with Board Keeper, so it can't be changed or removed."
     },
+    "rulebooks": {
+      "notFound": "This rulebook doesn't exist.",
+      "sectionNotFound": "The rulebook doesn't have this section."
+    },
     "plays": {
       "invalidEntry": "These results don't fit together. Check them and try again.",
       "playerTwice": "A player can be in a play only once.",

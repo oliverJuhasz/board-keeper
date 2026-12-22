@@ -34,6 +34,10 @@ services:
       BOARDKEEPER_URL: ${BOARDKEEPER_URL:-}
     ports:
       - "${BOARD_KEEPER_PORT:-8080}:8080"
+    # Rulebooks, for AI agents to look rules up in, if you have any: put them in a folder "content"
+    # beside this file, and take the "#" off these two lines. docs/self-hosting.md says how.
+    # volumes:
+    #   - ./content:/content:ro
 
   db:
     image: postgres:18-alpine

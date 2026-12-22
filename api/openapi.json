@@ -1807,6 +1807,144 @@
         "required" : [ "roleIds" ],
         "type" : "object"
       },
+      "Rulebook" : {
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "sections" : {
+            "description" : "Its sections, in the order they stand in the text",
+            "items" : {
+              "$ref" : "#/components/schemas/RulebookSection"
+            },
+            "type" : "array"
+          },
+          "text" : {
+            "description" : "All of it, in Markdown. Where a printed page starts, it may have a mark such as <a id=\"page-12\"></a>.",
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "key", "sections", "text", "title" ],
+        "type" : "object"
+      },
+      "RulebookMatches" : {
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "passages" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RulebookPassage"
+            },
+            "type" : "array"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "key", "passages", "title" ],
+        "type" : "object"
+      },
+      "RulebookPassage" : {
+        "properties" : {
+          "above" : {
+            "description" : "The headings that section stands under, from the outside in",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "heading" : {
+            "description" : "That section's heading",
+            "type" : "string"
+          },
+          "page" : {
+            "description" : "The printed page it starts on. Absent if the Rulebook doesn't mark its pages.",
+            "type" : "string"
+          },
+          "section" : {
+            "description" : "The key of the section it is in",
+            "type" : "string"
+          },
+          "text" : {
+            "description" : "The passage in Markdown",
+            "type" : "string"
+          }
+        },
+        "required" : [ "above", "heading", "section", "text" ],
+        "type" : "object"
+      },
+      "RulebookSection" : {
+        "properties" : {
+          "heading" : {
+            "type" : "string"
+          },
+          "key" : {
+            "description" : "What to ask for the section by. A link in the Rulebook's text uses it too, as \"#setup\".",
+            "type" : "string"
+          },
+          "level" : {
+            "description" : "How deep its heading is, from 1 to 6",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "page" : {
+            "description" : "The printed page it starts on. Absent if the Rulebook doesn't mark its pages.",
+            "type" : "string"
+          }
+        },
+        "required" : [ "heading", "key", "level" ],
+        "type" : "object"
+      },
+      "RulebookSectionText" : {
+        "properties" : {
+          "above" : {
+            "description" : "The headings it stands under, from the outside in",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "rulebook" : {
+            "description" : "The Rulebook's key",
+            "type" : "string"
+          },
+          "section" : {
+            "$ref" : "#/components/schemas/RulebookSection"
+          },
+          "text" : {
+            "description" : "The section in Markdown, with its heading and every section under it",
+            "type" : "string"
+          },
+          "title" : {
+            "description" : "The Rulebook's title",
+            "type" : "string"
+          }
+        },
+        "required" : [ "above", "rulebook", "section", "text", "title" ],
+        "type" : "object"
+      },
+      "RulebookSummary" : {
+        "properties" : {
+          "characters" : {
+            "description" : "How long it is, in characters",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "key" : {
+            "description" : "What to ask for the Rulebook by, such as \"code-of-laws\"",
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "characters", "key", "title" ],
+        "type" : "object"
+      },
       "ScoreCategory" : {
         "properties" : {
           "afterVictoryOnly" : {
@@ -2832,6 +2970,198 @@
         },
         "summary" : "Add a Game to the catalogue",
         "tags" : [ "Games" ]
+      }
+    },
+    "/api/games/{gameId}/rulebook-search" : {
+      "get" : {
+        "description" : "Answers with the passages that match best, the best first, for each Rulebook that has any. A passage matches with any of the words, in it or in the headings it stands under, also in another form of the word if it is English. A passage is as a rule what stands between one heading and the next.",
+        "operationId" : "searchRulebooks",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "gameId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "What to look for. Only the first 300 characters count.",
+          "in" : "query",
+          "name" : "words",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/RulebookMatches"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request could not be carried out"
+          }
+        },
+        "summary" : "Search a Game's Rulebooks for words",
+        "tags" : [ "Rulebooks" ]
+      }
+    },
+    "/api/games/{gameId}/rulebooks" : {
+      "get" : {
+        "description" : "Empty for a Game that this Installation has no Rulebooks of, which is every Game until whoever runs the Installation adds some.",
+        "operationId" : "listRulebooks",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "gameId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/RulebookSummary"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request could not be carried out"
+          }
+        },
+        "summary" : "List a Game's Rulebooks by title",
+        "tags" : [ "Rulebooks" ]
+      }
+    },
+    "/api/games/{gameId}/rulebooks/{rulebook}" : {
+      "get" : {
+        "operationId" : "getRulebook",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "gameId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "The Rulebook's key",
+          "in" : "path",
+          "name" : "rulebook",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Rulebook"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request could not be carried out"
+          }
+        },
+        "summary" : "A whole Rulebook, with its contents",
+        "tags" : [ "Rulebooks" ]
+      }
+    },
+    "/api/games/{gameId}/rulebooks/{rulebook}/sections/{section}" : {
+      "get" : {
+        "operationId" : "getRulebookSection",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "gameId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "The Rulebook's key",
+          "in" : "path",
+          "name" : "rulebook",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "The section's key",
+          "in" : "path",
+          "name" : "section",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RulebookSectionText"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request could not be carried out"
+          }
+        },
+        "summary" : "One section of a Rulebook, with every section under it",
+        "tags" : [ "Rulebooks" ]
       }
     },
     "/api/games/{id}" : {

@@ -37,7 +37,7 @@ Changing Plays without a connection, teams, unfinished plays, game nights, impor
 ### Later
 
 - Merging duplicate Players. The model must not rule it out.
-- Rulebooks for each Game, readable in Board Keeper. Parked during M6 until it is clear how they are best uploaded. They are copyrighted and may only be used privately, so they will be uploaded to each installation, never shipped in the repository or the container image.
+- The next steps for Rulebooks: a page to read them on, then a picture for each Game (see Settled for Rulebooks).
 - Head-to-head records, streaks and charts.
 - Signing in through an outside provider.
 - Limits on the number of sign-in attempts.
@@ -112,7 +112,7 @@ Changing Plays without a connection, teams, unfinished plays, game nights, impor
 ## Settled for milestone M6
 
 - **The order of work** is Hadara, then 7 Wonders Duel, 7 Wonders and Spirit Island, and last the screens for Recalculation.
-- **Rulebooks are parked** (see Later). The publishers' rulebooks are copyrighted and may only be used privately, so when they come, an installation's rulebooks will be uploaded to it and kept in its database, never shipped in the repository or the container image. How they are uploaded is still open.
+- **Rulebooks were parked** during M6, until it was clear how they get into an Installation. That is settled now: see Settled for Rulebooks.
 - **Spirit Island is played without its expansions** for now: the base game's Spirits, adversaries and scenarios.
 - **7 Wonders is the second edition** (2020), with the Leaders and Cities expansions of that edition.
 - **Expansions and Victory Types** come with 7 Wonders Duel. A Game's module lists the Expansions a Play can be played with, and the form offers them as checkboxes, apart from the Variants; they are part of the Play's Setup. A Game that can be won in more than one way has Victory Types, and the form asks how each Play was won. A Victory Type not on points, such as a supremacy, ends the Play before anyone counts points: the form asks only for its one winner. A Play's page and the play history name the Victory Type, and a Game's statistics count its Plays by Victory Type.
@@ -173,7 +173,7 @@ Playwright tests that drive Board Keeper in a real browser, against the real bac
   12. switching to Hungarian, which survives a reload;
   13. the first Admin created through the Setup Link;
   14. the play history with 120 Plays: the newest 50, and "Show more" for the rest, each once and in order;
-  15. an API Key created in Settings, with which an AI agent records a Play through the MCP server at the address the settings page shows, and the Play in the play history;
+  15. an API Key created in Settings, with which an AI agent looks a rule up in a Rulebook and records a Play through the MCP server at the address the settings page shows, and the Play in the play history;
   16. switching to dark, which survives a reload, with the main pages checked by axe in dark, and Same as this device following the device as it switches.
 - **They run against the container image** that CI is about to publish, with PostgreSQL, through `deploy/compose.yaml` (ADR 0024): under a project name of their own, on port 8180, with `BOARD_KEEPER_IMAGE` naming the image (`board-keeper:local` unless set). Playwright's global setup starts it, and its global teardown removes it with its data.
 - **A setup project starts every run.** It creates the first Admin through the Setup Link in the log (journey 13), then, through the screens, a Member who registered through an Invite, the Players Anna, Bence and Csilla, and a Generic Game, and saves how both Accounts are signed in. PostgreSQL then copies the database, and before every test the copy is put back, while the application keeps running: its connection pool replaces the connections that were cut. A trial showed it copes, so the fallbacks that were considered, emptying the tables and copying their rows back, or restarting the application after each reset, aren't needed.
@@ -216,6 +216,25 @@ Board Keeper can be shown light or dark. Only the web app changes: Swagger UI an
 - **Colours come only from the theme's tokens**, such as `bg-background` or `text-destructive`, never fixed ones such as `bg-white`, so that every page works light and dark. `CLAUDE.md` gets this as a rule, and `docs/development.md` a sentence.
 - **Tests:** Vitest tests check that a choice applies and survives a reload, and that Same as this device follows the device. Journey 16 of the end-to-end tests switches to dark and reloads, and axe checks the start page, the Score Pad of a Play, a Play's page with its "are you sure?", a Game's statistics and Settings in dark.
 - It is about the interface only, so the MCP server has no tool for it, as it has none for the language.
+
+## Settled for Rulebooks
+
+Rulebooks let people, and above all their AI agents, look a rule up while they play. They come in three steps, each in a release of its own:
+
+1. **The folder and the agents' tools.**
+2. **A page to read a Rulebook on**, opened from the Game's menu and from its page, with the Rulebook's contents and a search. The form for a Play doesn't link to it, because leaving a half-filled form loses what was entered, and it needs a connection.
+3. **A picture for each Game**, `icon.png` in the Game's folder, on the start page and the Game's page. A Game without one gets a plain tile with its first letter, so that Board Keeper looks finished without any.
+
+What was settled for them:
+
+- **They come from a folder**, not from uploads or the database (ADR 0026). Each Game has a folder named after its Game Module's key, and every `.md` file in it is a Rulebook, with the file's name as its title. There is no settings file. What can't be used, such as a folder that no Game Module's key matches, is logged as a warning and never keeps Board Keeper from starting.
+- **Only Games with a Game Module of their own** have Rulebooks.
+- **Markdown only**, without pictures. Languages aren't told apart, and neither is which Expansion a Rulebook belongs to: its title says so, and an agent can translate.
+- **Every signed-in Account can read them**, and so can agents with an API Key. There is no Permission for it.
+- **Agents get three tools:** one lists a Game's Rulebooks with their contents and sizes, one searches them for words, and one reads a section or a whole Rulebook, a long one in parts. A list of contents alone isn't enough: Through the Ages explains corruption in a line of its Code of Laws that has no heading. The search answers with whole sections, for each Rulebook apart, so that one can't hide what another says.
+- **There is no glossary or summary made for agents.** The contents come from the Rulebook's own headings, so they can't go out of date, and an agent is never tempted to answer from a summary instead of from the rule.
+- **The server's instructions tell agents how to answer:** never from memory, but from the Rulebooks of what is on the table, which means asking which Expansions are in play. Complete rules win over a Rulebook that teaches a first game, and what the group decided itself, in a Rulebook such as `Rulings`, wins over both. The answer is short, with the passage quoted and its Rulebook and page, and it says so when the Rulebooks don't settle the question.
+- **After the first release**, about ten real questions for each of a few Rulebooks are put to an agent on a running Installation, with answers checked by hand. They stay out of the repository, like the Rulebooks.
 
 ## Details to settle when a milestone starts
 

@@ -403,6 +403,10 @@
       "inUse": "Dit spel kan niet worden verwijderd: er zijn partijen voor vastgelegd.",
       "hasOwnModule": "Dit spel hoort bij Board Keeper en kan daarom niet worden gewijzigd of verwijderd."
     },
+    "rulebooks": {
+      "notFound": "Dit spelregelboek bestaat niet.",
+      "sectionNotFound": "Dit deel staat niet in het spelregelboek."
+    },
     "plays": {
       "invalidEntry": "Deze resultaten kloppen niet met elkaar. Kijk ze na en probeer het opnieuw.",
       "playerTwice": "Een speler kan maar één keer aan een partij meedoen.",

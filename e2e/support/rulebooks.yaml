@@ -1,0 +1,7 @@
+# Adds Rulebooks to the Installation the tests run against, as deploy/compose.yaml says to: a folder
+# that the container can only read. They are the made-up ones of the backend's tests. The path starts
+# at deploy/, the folder of the first compose file.
+services:
+  app:
+    volumes:
+      - ../backend/app/src/test/resources/content:/content:ro

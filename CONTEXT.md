@@ -46,6 +46,10 @@ _Avoid_: Single-player game
 How a Play was won, for Games that can be won in more than one way, such as on points or by scientific supremacy in 7 Wonders Duel.
 _Avoid_: Win condition, ending
 
+**Rulebook**:
+The rules of a Game or of one of its Expansions, as text to read in Board Keeper. A Game can have several. Whoever runs the Installation adds them: Board Keeper comes with none.
+_Avoid_: Manual, rules, instructions
+
 ### Scoring
 
 **Game Module**:
@@ -155,6 +159,7 @@ _Avoid_: Restore, sync, merge. "Merge" is kept for merging duplicate Players.
 | Game | spel | játék |
 | Play | partij | parti |
 | Player | speler | játékos |
+| Rulebook | spelregelboek | szabálykönyv |
 | Passkey | passkey | passkey |
 | API Key | API-sleutel | API-kulcs |
 
