@@ -39,7 +39,7 @@ A self-hosted web app for recording board game Plays and scores. It runs as a co
 - Players, who exist with or without an Account
 - a catalogue of Games, each with how its Plays are recorded by default
 - recording Plays of any Game in the catalogue: competitive or Cooperative, in points or with only the winner, with Placings and shared wins
-- Game Modules that bring a Game with its own score pad, Expansions, Variants, choices for each Player, tie rules, ways to win and way of playing alone: 7 Wonders (with Leaders and Cities), 7 Wonders Duel (with Pantheon and Agora), Calico, Caverna: Cave vs Cave (with Era II: The Iron Age), Hadara, Harmonies, Last Bastion, Lords of Waterdeep (with Scoundrels of Skullport), Santorini (with Golden Fleece), Spirit Island and Wyrmspan
+- Game Modules that bring a Game with its own score pad, Expansions, Variants, choices for each Player, tie rules, ways to win and way of playing alone, for the Games listed under [Supported Games](#supported-games)
 - a start page that gets to recording a Play in one or two taps: recent Plays to play again, and the most recently played Games first
 - the play history, filterable by "my plays", Game, Player and date, with editing and deleting Plays according to Permissions
 - Recalculation: scoring a Play again with its Game Module as it is now, or, for an Admin, every Play of a Game at once
@@ -54,6 +54,28 @@ A self-hosted web app for recording board game Plays and scores. It runs as a co
 - an About page with the version that is running, where its source code is, and the licence
 
 Ideas for later versions are listed under Later in the [roadmap](docs/roadmap.md).
+
+## Supported Games
+
+These Games come with a Game Module of their own, which knows their score pad and scoring rules from the publisher's rulebook:
+
+| Game | Players | Expansions | Variants | Player Setup | Solo Play |
+|---|---|---|---|---|---|
+| 7 Wonders (second edition) | 3–7 | Leaders, Cities | — | Wonder board and its side | — |
+| 7 Wonders Duel | 2 | Pantheon, Agora | — | — | — |
+| Calico | 1–4 | — | family variant | — | for score only |
+| Caverna: Cave vs Cave | 1–2 | Era II: The Iron Age | with Era II, the quick start and short game variants | — | for score only |
+| Hadara | 1–5 | — | NPC level, in Solo Plays | — | against the NPC |
+| Harmonies | 1–4 | — | side of the personal boards, Nature's Spirit cards | — | for score only |
+| Last Bastion | 1–4, Cooperative | — | difficulty | Hero | — |
+| Lords of Waterdeep | 2–5, or 6 with an Expansion | Scoundrels of Skullport: Undermountain and Skullport, each on its own | — | Lord of Waterdeep | — |
+| Santorini | 2–3 | Golden Fleece | — | God Power or Hero | — |
+| Spirit Island | 1–4, Cooperative | — (the base game only) | Adversary and its level, Scenario, thematic map | Spirit | — |
+| Wyrmspan | 1–5 | — | Automa level and Ravel Mode, in Solo Plays | — | against the Automa |
+
+A few Games record more than points. 7 Wonders Duel records how a Play was won: on points, or by military, scientific or, with Agora, political supremacy. Santorini has no points, so its Plays are recorded with only the winner. In Last Bastion and Spirit Island the Players win or lose together against the game, one Player alone too; Spirit Island's score is optional, so its Plays start with only whether the Spirits won.
+
+Any other Game can be added to the catalogue by hand. Its Plays are recorded by the Generic Module, with totals or only the winner, competitive or Cooperative, and with the highest or the lowest score winning.
 
 ## Licence
 
