@@ -234,7 +234,7 @@ What was settled for them:
 - **Agents get three tools:** one lists a Game's Rulebooks with their contents and sizes, one searches them for words, and one reads a section or a whole Rulebook, a long one in parts. A list of contents alone isn't enough: Through the Ages explains corruption in a line of its Code of Laws that has no heading. The search answers with whole sections, for each Rulebook apart, so that one can't hide what another says.
 - **There is no glossary or summary made for agents.** The contents come from the Rulebook's own headings, so they can't go out of date, and an agent is never tempted to answer from a summary instead of from the rule.
 - **The server's instructions tell agents how to answer:** never from memory, but from the Rulebooks of what is on the table, which means asking which Expansions are in play. Complete rules win over a Rulebook that teaches a first game, and what the group decided itself, in a Rulebook such as `Rulings`, wins over both. The answer is short, with the passage quoted and its Rulebook and page, and it says so when the Rulebooks don't settle the question.
-- **Before the release**, about ten real questions for each of a few Rulebooks are put to an agent, with answers checked by hand. They stay out of the repository, like the Rulebooks.
+- **After the first release**, about ten real questions for each of a few Rulebooks are put to an agent on a running Installation, with answers checked by hand. They stay out of the repository, like the Rulebooks.
 
 ## Details to settle when a milestone starts
 
