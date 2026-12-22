@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - A Game Module for Slay the Spire: a Cooperative Game without points, whose Plays are recorded with only whether the group won, for one to four Players, each with a character as their Player Setup. The Act the Play ended in and the Ascension level are Variants.
 - A Game Module for Through the Ages: A New Story of Civilization, with New Leaders and Wonders, for two to four Players. A Play is won on culture points, or because everyone else resigned. The full game and the Handbook's two shorter ways to play, the shorter game and the first game, are a Variant. The first edition, A Story of Civilization, is not supported.
+- Rulebooks: whoever runs Board Keeper can put the rules of its Games, as Markdown files, in a folder that the container reads when it starts. AI agents look rules up in them with three new tools of the MCP server, which list a Game's Rulebooks, search them, and read a section or all of one. The MCP server tells agents to quote the Rulebook and page instead of answering from memory. Only Games with a Game Module of their own can have Rulebooks, and Board Keeper comes with none. [The self-hosting guide](docs/self-hosting.md#rulebooks) says how to add them.
 
 ### Fixed
 

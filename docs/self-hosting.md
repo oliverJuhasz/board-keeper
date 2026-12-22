@@ -75,7 +75,7 @@ Going back to an older version than the one that last ran is possible only from 
 
 ## Backups
 
-All of Board Keeper's data lives in the database, in the volume `db-data` (to Docker, `board-keeper_db-data`). The application keeps nothing on disk.
+All of Board Keeper's data lives in the database, in the volume `db-data` (to Docker, `board-keeper_db-data`). The application keeps nothing on disk. If you added [Rulebooks](#rulebooks), they are not in the database: keep a copy of their folder yourself.
 
 To make a backup while Board Keeper runs:
 
@@ -130,13 +130,50 @@ A script or an AI agent can use Board Keeper with an API Key, which someone crea
 
 ### AI agents
 
-AI agents, such as Claude, use Board Keeper through its MCP server at `/mcp` on your installation, with an API Key like any other program: they can record Plays, look up the play history and statistics, and keep the Games and Players, as far as the Account may. Each person finds the address, and how to send their API Key, under "Use with an AI agent" on their settings page.
+AI agents, such as Claude, use Board Keeper through its MCP server at `/mcp` on your installation, with an API Key like any other program: they can record Plays, look up the play history and statistics, and keep the Games and Players, as far as the Account may. They can also look a rule up, if you add [Rulebooks](#rulebooks). Each person finds the address, and how to send their API Key, under "Use with an AI agent" on their settings page.
 
 - **An agent on someone's own computer**, such as Claude Code or Claude Desktop with a server of its own, reaches Board Keeper the way their browser does.
 - **An assistant that connects from its own cloud**, such as a custom connector on claude.ai, needs your installation to be reachable from the internet, over https on port 443. It also has to send the API Key in the `Authorization` header: claude.ai's custom connectors can, under "Request headers", which not every account has yet.
 - **Assistants that accept nothing but OAuth**, such as ChatGPT's connectors, can't use Board Keeper yet.
 
 The MCP server asks nothing more of your proxy than the rest of Board Keeper does: it answers each request with plain JSON, and keeps no stream open.
+
+## Rulebooks
+
+People forget rules, and an AI agent that answers from memory gets them wrong. Give Board Keeper the Rulebooks of your Games, and an agent can look a rule up while you play, and quote it with its page. Board Keeper comes with none, because rulebooks belong to their publishers. Which ones you add, and who can reach your installation, is your responsibility: everyone with an Account, and every agent with an API Key, can read them.
+
+A Rulebook is a text file in Markdown, saved as UTF-8. Its headings (`#`, `##` and so on) divide it into the sections that agents find and read, so a Rulebook without headings is hard to search. Where a printed page starts, put `<a id="page-12"></a>` on a line of its own, and agents can name the page. Pictures are not shown.
+
+1. Make a folder `content` beside `compose.yaml`, and in it a folder for each Game, named after the key of its Game Module:
+
+   ```
+   content/
+     seven-wonders/
+       Rulebook.md
+       Leaders.md
+     through-the-ages-new-story/
+       Code of Laws.md
+       Handbook (first game).md
+       Rulings.md
+   ```
+
+   The keys are the names of the folders in [`backend/games`](../backend/games), without `generic`: only the Games that come with Board Keeper can have Rulebooks.
+
+2. Name each file the way you want the Rulebook to be called: `Leaders.md` becomes "Leaders". Agents choose by that name, so let it say which Expansion a Rulebook is for, and which one only teaches a first game. What your group decided itself can go in a file such as `Rulings.md`, which agents are told to put above the others.
+3. In `compose.yaml`, take the `#` off the two lines about `./content` under `app`. The container can only read the folder.
+4. Start Board Keeper again, now and whenever you change something in the folder, because it reads the folder only when it starts:
+
+   ```bash
+   docker compose up -d --force-recreate app
+   ```
+
+5. Check its log, which says how many Rulebooks it read, and warns about every folder or file it left out:
+
+   ```bash
+   docker compose logs app | grep Rulebook
+   ```
+
+The Rulebooks are in no backup of the database and in no Export.
 
 ## Checking that it runs
 
@@ -178,3 +215,4 @@ Your copy calls itself a version, such as 1.2.3, only when it is built from a co
 - **The app can't be installed on a phone.** Phones offer it only over https.
 - **The session cookie isn't marked secure, although the address is https.** The proxy isn't sending `X-Forwarded-Proto`.
 - **Board Keeper doesn't start, and the log mentions the database.** Check that the `db` container runs (`docker compose ps`) and that `POSTGRES_PASSWORD` hasn't changed since the database was first created: PostgreSQL keeps the password it was created with.
+- **A Rulebook is missing.** The log says why: `docker compose logs app | grep "left out"`. A folder's name must be exactly the key of a Game Module, a file must end in `.md` and be saved as UTF-8, and the user the container runs as (number 10001) must be allowed to read both: `chmod -R a+rX content` allows everyone on the machine to.

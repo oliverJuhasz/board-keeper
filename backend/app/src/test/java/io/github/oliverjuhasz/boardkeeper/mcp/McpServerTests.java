@@ -69,7 +69,10 @@ class McpServerTests {
     void anAgentIsToldWhatBoardKeeperIsAndWhatEachToolDoes() {
         try (TestAgent agent = TestAgent.connect(port, accounts.apiKey("anna"))) {
             assertThat(agent.server().serverInfo().name()).isEqualTo("Board Keeper");
-            assertThat(agent.server().instructions()).contains("who_am_i", "\"names\"");
+            // An agent's app may cut long instructions: Claude Code did after 2,048 characters, and later 4,096.
+            assertThat(agent.server().instructions())
+                    .contains("who_am_i", "\"names\"")
+                    .hasSizeLessThanOrEqualTo(2_048);
             assertThat(agent.server().capabilities().tools()).isNotNull();
             assertThat(agent.server().capabilities().resources()).isNull();
             assertThat(agent.server().capabilities().prompts()).isNull();

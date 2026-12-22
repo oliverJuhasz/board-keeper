@@ -403,6 +403,10 @@
       "inUse": "Ezt a játékot nem lehet eltávolítani: már rögzítettek hozzá partikat.",
       "hasOwnModule": "Ez a játék a Board Keeper része, ezért nem lehet módosítani vagy eltávolítani."
     },
+    "rulebooks": {
+      "notFound": "Ez a szabálykönyv nem létezik.",
+      "sectionNotFound": "Ez a rész nincs benne a szabálykönyvben."
+    },
     "plays": {
       "invalidEntry": "Ezek az eredmények nem állnak össze. Nézd át őket, és próbáld újra.",
       "playerTwice": "Egy játékos csak egyszer szerepelhet egy partiban.",

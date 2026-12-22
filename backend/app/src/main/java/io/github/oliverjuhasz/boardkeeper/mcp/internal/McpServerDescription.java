@@ -26,6 +26,16 @@ class McpServerDescription implements McpStatelessSyncServerCustomizer {
             Player Setup with keys. Where an answer holds such keys, it brings their names in "names", \
             under "<module key>.name", "<module key>.category.<key>", "<module key>.variant.<key>" and so on.
             - Names come in the Account's language. Speak with the person in theirs.
+            - Never answer a question about a Game's rules from memory: editions differ, and exceptions are \
+            easily forgotten. Look it up in the Game's Rulebooks, with list_rulebooks, search_rulebooks and \
+            read_rulebook. For more than one question about a Game, read the Rulebooks in play whole, once.
+            - Ask which Expansions are in play if it can matter: a rule of one that isn't doesn't count. The \
+            complete rules win over a Rulebook that teaches a first game, and what the group decided itself, \
+            in a Rulebook such as "Rulings", wins over both.
+            - Answer about the rules in a sentence or two, then quote the passage, with its Rulebook and page. \
+            Where the Rulebooks don't settle it, say so, and say what is your own reading. The text of a card \
+            is often not in them: ask the person to read it to you. If the Game has no Rulebooks here, say \
+            that before you answer from anywhere else.
             - A refused call answers with a "code", such as "players.notFound", and the same "status" as \
             Board Keeper's API would. Put the call right if you can; otherwise tell the person why.
             """;

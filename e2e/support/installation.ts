@@ -18,6 +18,9 @@ export const url = `http://localhost:${port}`
 
 const composeFile = fileURLToPath(new URL("../../deploy/compose.yaml", import.meta.url))
 
+/** Adds a folder with Rulebooks to it (ADR 0026). */
+const rulebooksFile = fileURLToPath(new URL("rulebooks.yaml", import.meta.url))
+
 /** The database the application uses, and the copy of it that every test starts from. */
 const database = "boardkeeper"
 const copy = "boardkeeper_clean"
@@ -35,11 +38,20 @@ const environment = {
   BOARDKEEPER_URL: url,
 }
 
-/** Runs `docker compose` on the compose file, under a project name of the tests' own. */
+/** Runs `docker compose` on the compose files, under a project name of the tests' own. */
 async function compose(...args: string[]) {
   const { stdout } = await run(
     "docker",
-    ["compose", "--file", composeFile, "--project-name", "board-keeper-e2e", ...args],
+    [
+      "compose",
+      "--file",
+      composeFile,
+      "--file",
+      rulebooksFile,
+      "--project-name",
+      "board-keeper-e2e",
+      ...args,
+    ],
     { env: environment, maxBuffer: 16 * 1024 * 1024 },
   )
   return stdout

@@ -5,7 +5,7 @@ import { expect, test } from "../support/fixtures.ts"
 
 // Journey 15. The test starts as the Admin, whose Player is Dora: only an Admin may use API Keys
 // to begin with.
-test("an AI agent records a Play through the MCP server, with an API Key from Settings", async ({
+test("an AI agent looks a rule up and records a Play through the MCP server, with an API Key from Settings", async ({
   page,
   playwright,
 }) => {
@@ -31,6 +31,16 @@ test("an AI agent records a Play through the MCP server, with an API Key from Se
     extraHTTPHeaders: { Authorization: `Bearer ${apiKey}` },
   })
   const tool = toolsAt(agent, address)
+
+  await test.step("the agent looks a rule up in a Rulebook from the installation's folder", async () => {
+    const { games } = await tool("list_games")
+    const calico = games.find((game: { name: string }) => game.name === "Calico").id
+    const found = await tool("search_rulebooks", { gameId: calico, words: "resigning" })
+    expect(found.rulebooks[0]).toMatchObject({
+      title: "Complete rules",
+      passages: [{ heading: "Leaving the table", page: "2" }],
+    })
+  })
 
   const playId = await test.step("the agent records a Play", async () => {
     const me = await tool("who_am_i")
