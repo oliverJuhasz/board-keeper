@@ -37,7 +37,7 @@ Changing Plays without a connection, teams, unfinished plays, game nights, impor
 ### Later
 
 - Merging duplicate Players. The model must not rule it out.
-- The next steps for Rulebooks: a page to read them on, then a picture for each Game (see Settled for Rulebooks).
+- The next step for Rulebooks: a picture for each Game (see Settled for Rulebooks).
 - Head-to-head records, streaks and charts.
 - Signing in through an outside provider.
 - Limits on the number of sign-in attempts.
@@ -174,7 +174,8 @@ Playwright tests that drive Board Keeper in a real browser, against the real bac
   13. the first Admin created through the Setup Link;
   14. the play history with 120 Plays: the newest 50, and "Show more" for the rest, each once and in order;
   15. an API Key created in Settings, with which an AI agent looks a rule up in a Rulebook and records a Play through the MCP server at the address the settings page shows, and the Play in the play history;
-  16. switching to dark, which survives a reload, with the main pages checked by axe in dark, and Same as this device following the device as it switches.
+  16. switching to dark, which survives a reload, with the main pages checked by axe in dark, and Same as this device following the device as it switches;
+  17. a Member looking a rule up in a Rulebook: from the Game's menu, through the search to the section it is in, and on through the contents.
 - **They run against the container image** that CI is about to publish, with PostgreSQL, through `deploy/compose.yaml` (ADR 0024): under a project name of their own, on port 8180, with `BOARD_KEEPER_IMAGE` naming the image (`board-keeper:local` unless set). Playwright's global setup starts it, and its global teardown removes it with its data.
 - **A setup project starts every run.** It creates the first Admin through the Setup Link in the log (journey 13), then, through the screens, a Member who registered through an Invite, the Players Anna, Bence and Csilla, and a Generic Game, and saves how both Accounts are signed in. PostgreSQL then copies the database, and before every test the copy is put back, while the application keeps running: its connection pool replaces the connections that were cut. A trial showed it copes, so the fallbacks that were considered, emptying the tables and copying their rows back, or restarting the application after each reset, aren't needed.
 - **Tests make their data through the screens**, like a person, except a lot of it at once, such as the 120 Plays of journey 14. Those are made through the API as the Admin, with request bodies typed from `api/openapi.json`.
@@ -231,6 +232,7 @@ What was settled for them:
 - **Only Games with a Game Module of their own** have Rulebooks.
 - **Markdown only**, without pictures. Languages aren't told apart, and neither is which Expansion a Rulebook belongs to: its title says so, and an agent can translate.
 - **Every signed-in Account can read them**, and so can agents with an API Key. There is no Permission for it.
+- **Two pages to read them on:** one for the Game, with the search and the list of its Rulebooks, and one for each Rulebook. The search goes through all of the Game's Rulebooks at once, because whoever looks a rule up during a Play rarely knows which one it is in. Only Games that have Rulebooks lead to them.
 - **Agents get three tools:** one lists a Game's Rulebooks with their contents and sizes, one searches them for words, and one reads a section or a whole Rulebook, a long one in parts. A list of contents alone isn't enough: Through the Ages explains corruption in a line of its Code of Laws that has no heading. The search answers with whole sections, for each Rulebook apart, so that one can't hide what another says.
 - **There is no glossary or summary made for agents.** The contents come from the Rulebook's own headings, so they can't go out of date, and an agent is never tempted to answer from a summary instead of from the rule.
 - **The server's instructions tell agents how to answer:** never from memory, but from the Rulebooks of what is on the table, which means asking which Expansions are in play. Complete rules win over a Rulebook that teaches a first game, and what the group decided itself, in a Rulebook such as `Rulings`, wins over both. The answer is short, with the passage quoted and its Rulebook and page, and it says so when the Rulebooks don't settle the question.

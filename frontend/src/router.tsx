@@ -79,6 +79,19 @@ export function appRoutes(): RouteObject[] {
           },
         },
         {
+          path: "games/:id/rulebooks",
+          lazy: {
+            Component: async () =>
+              (await import("./features/rulebooks/RulebooksPage")).RulebooksPage,
+          },
+        },
+        {
+          path: "games/:id/rulebooks/:rulebook",
+          lazy: {
+            Component: async () => (await import("./features/rulebooks/RulebookPage")).RulebookPage,
+          },
+        },
+        {
           path: "players",
           lazy: {
             Component: async () => (await import("./features/players/PlayersPage")).PlayersPage,

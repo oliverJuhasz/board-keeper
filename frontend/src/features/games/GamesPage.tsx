@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/table"
 import { PlayAgain } from "@/features/plays/PlayAgain"
 import { WaitingPlays } from "@/features/plays/WaitingPlays"
+import { rulebooksPath, useHasRulebooks } from "@/features/rulebooks/useRulebooks"
 import { useCan } from "@/features/session/useSession"
 import { formatRecentDay } from "@/lib/dates"
 import { GameDialog } from "./GameDialog"
@@ -41,6 +42,7 @@ export function GamesPage() {
   const can = useCan()
   const recordedAs = useRecordedAs()
   const gameName = useGameName()
+  const hasRulebooks = useHasRulebooks()
   const [dialog, setDialog] = useState<OpenDialog>()
   // The button that opens the dialog for a new Game, to give focus back to once it closes.
   const addButton = useRef<HTMLButtonElement>(null)
@@ -160,6 +162,14 @@ export function GamesPage() {
                             >
                               {t("games.statistics")}
                             </DropdownMenuItem>
+                            {hasRulebooks(game.id) && (
+                              <DropdownMenuItem
+                                render={<Link to={rulebooksPath(game.id)} />}
+                                data-testid="game-rulebooks"
+                              >
+                                {t("rulebooks.title")}
+                              </DropdownMenuItem>
+                            )}
                             {/* A Game with a module of its own is named by the module and stays
                                 while the module does: there is nothing to edit or remove. */}
                             {!game.hasOwnModule && can("EDIT_GAMES") && (

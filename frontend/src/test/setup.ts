@@ -14,6 +14,11 @@ server.listen({ onUnhandledFrame: "error" })
 // In tests a failed request should show its error at once, not after three more attempts.
 queryClient.setDefaultOptions({ queries: { retry: false } })
 
+// jsdom lays nothing out, so it has nothing to scroll: one of these only warns there, the other is
+// missing. Here they do nothing. A test can watch them with vi.spyOn.
+window.scrollTo = () => {}
+Element.prototype.scrollIntoView = () => {}
+
 // Every test starts in English and light, with nothing remembered from the test before.
 beforeEach(async () => {
   localStorage.clear()

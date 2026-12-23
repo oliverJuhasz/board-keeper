@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Pages to read the Rulebooks on, for everyone with an Account. A Game that has Rulebooks leads to them from its menu on the start page and from its own page. A search goes through all of the Game's Rulebooks and shows the passages that match best, each with its page and a link to where it stands. A Rulebook opens as a text to read, with its contents always within reach.
+- The MCP server's `list_rulebooks` lists the Rulebooks of every Game when an AI agent names no Game, and the API does at `/api/rulebooks`.
+
+### Changed
+
+- A page opens at its top, and going back returns to where you had scrolled to. Until now, a page could open as far down as the one before it was scrolled.
+
 ## [1.4.0] - 2026-12-22
 
 ### Added

@@ -29,6 +29,8 @@ export const server = setupServer(
   // Unless a test says otherwise, nothing has been played yet.
   http.get("*/api/plays/last-played", () => HttpResponse.json([])),
   http.get("*/api/plays", () => HttpResponse.json({ plays: [] })),
+  // The Games' menus offer Rulebooks where there are any. Unless a test says otherwise, no Game has.
+  http.get("*/api/rulebooks", () => HttpResponse.json([])),
   // Which version is running and where its source code is, for the About page.
   http.get("*/api/about", () => HttpResponse.json(about)),
   // The settings page lists the Account's API Keys. Unless a test says otherwise, there are none.

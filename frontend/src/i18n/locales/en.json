@@ -53,6 +53,24 @@
     "neverPlayed": "Not played yet",
     "statistics": "Statistics"
   },
+  "rulebooks": {
+    "title": "Rulebooks",
+    "loading": "Loading the rulebooks",
+    "loadFailed": "Couldn't load the rulebooks",
+    "none": "There are no rulebooks for this game here. Whoever runs this Board Keeper can add them.",
+    "search": "Search the rulebooks",
+    "searchPlaceholder": "What do you want to look up?",
+    "submitSearch": "Search",
+    "searching": "Searching the rulebooks",
+    "searchFailed": "Couldn't search the rulebooks",
+    "found_one": "1 passage found",
+    "found_other": "{{count}} passages found",
+    "nothingFound": "Nothing found for “{{words}}”. Try other words, or fewer.",
+    "showAll": "Show all of it",
+    "all": "All rulebooks",
+    "contents": "Contents",
+    "page": "Page {{page}}"
+  },
   "recording": {
     "as": {
       "pointsHighest": "Points, highest wins",
