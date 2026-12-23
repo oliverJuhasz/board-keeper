@@ -4,9 +4,11 @@ import io.github.oliverjuhasz.boardkeeper.access.CurrentAccount;
 import io.github.oliverjuhasz.boardkeeper.games.Games;
 import io.github.oliverjuhasz.boardkeeper.language.Language;
 import io.github.oliverjuhasz.boardkeeper.problems.Problem;
+import io.github.oliverjuhasz.boardkeeper.rulebooks.internal.RulebookController.GameRulebooks;
 import io.github.oliverjuhasz.boardkeeper.rulebooks.internal.RulebookController.RulebookMatches;
 import io.github.oliverjuhasz.boardkeeper.rulebooks.internal.RulebookController.RulebookResponse;
 import io.github.oliverjuhasz.boardkeeper.rulebooks.internal.RulebookController.RulebookSectionResponse;
+import io.github.oliverjuhasz.boardkeeper.rulebooks.internal.RulebookController.RulebookSummary;
 import io.github.oliverjuhasz.boardkeeper.rulebooks.internal.RulebookController.SectionResponse;
 import java.util.List;
 import java.util.Map;
@@ -46,22 +48,30 @@ class RulebookTools {
 
     @McpTool(
             name = "list_rulebooks",
-            title = "List a Game's Rulebooks",
+            title = "List Rulebooks",
             description = "The Rulebooks of a Game: the rules of the Game and of its Expansions, each with its key,"
                     + " its title, its length in characters (about four to a token) and its contents. The contents"
                     + " are the keys of its sections, one to a line and indented under the section they belong to;"
                     + " a key is made from the section's heading. The titles tell which Rulebook is for an"
-                    + " Expansion, and which only teaches a first game. Many Games have no Rulebooks here.",
+                    + " Expansion, and which only teaches a first game. Many Games have no Rulebooks here: without"
+                    + " a Game's id, this lists the Rulebooks of every Game that has any, without contents.",
             annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false))
-    RulebookList listRulebooks(@McpToolParam(description = "The Game's id") UUID gameId) {
+    RulebookList listRulebooks(
+            @McpToolParam(description = "The Game's id. Every Game if left out.", required = false) UUID gameId) {
+        if (gameId == null) {
+            List<GameRulebooks> all = controller.listAll();
+            List<ListedRulebook> rulebooks = all.stream()
+                    .flatMap(game -> game.rulebooks().stream()
+                            .map(rulebook -> ListedRulebook.of(game.gameId(), rulebook, null)))
+                    .toList();
+            return new RulebookList(
+                    rulebooks, names(all.stream().map(GameRulebooks::gameId).toList()));
+        }
         List<ListedRulebook> rulebooks = controller.list(gameId).stream()
-                .map(rulebook -> new ListedRulebook(
-                        rulebook.key(),
-                        rulebook.title(),
-                        rulebook.characters(),
-                        contentsOf(controller.get(gameId, rulebook.key()))))
+                .map(rulebook -> ListedRulebook.of(
+                        gameId, rulebook, contentsOf(controller.get(gameId, rulebook.key()))))
                 .toList();
-        return new RulebookList(rulebooks, names(gameId));
+        return new RulebookList(rulebooks, names(List.of(gameId)));
     }
 
     @McpTool(
@@ -80,7 +90,7 @@ class RulebookTools {
                             description = "The words, such as \"resign quit leave game\". Only the first "
                                     + RulebookSearch.LONGEST_SEARCH + " characters count.")
                     String words) {
-        return new RulebookSearchAnswer(controller.search(gameId, words), names(gameId));
+        return new RulebookSearchAnswer(controller.search(gameId, words), names(List.of(gameId)));
     }
 
     @McpTool(
@@ -126,7 +136,7 @@ class RulebookTools {
                 number,
                 parts.size(),
                 parts.get(number - 1),
-                names(gameId));
+                names(List.of(gameId)));
     }
 
     /**
@@ -144,14 +154,19 @@ class RulebookTools {
                 .collect(Collectors.joining("\n"));
     }
 
-    private Map<String, String> names(UUID gameId) {
+    private Map<String, String> names(List<UUID> gameIds) {
         Language language = CurrentAccount.ofThisRequest().orElseThrow().language();
-        return games.names(List.of(gameId), Set.of(), language);
+        return games.names(gameIds, Set.of(), language);
     }
 
     record RulebookList(List<ListedRulebook> rulebooks, Map<String, String> names) {}
 
-    record ListedRulebook(String key, String title, int characters, String contents) {}
+    record ListedRulebook(UUID gameId, String key, String title, int characters, String contents) {
+
+        static ListedRulebook of(UUID gameId, RulebookSummary rulebook, String contents) {
+            return new ListedRulebook(gameId, rulebook.key(), rulebook.title(), rulebook.characters(), contents);
+        }
+    }
 
     record RulebookSearchAnswer(List<RulebookMatches> rulebooks, Map<String, String> names) {}
 

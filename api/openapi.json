@@ -594,6 +594,22 @@
         "required" : [ "cooperative", "lowestScoreWins", "name", "recordingMode" ],
         "type" : "object"
       },
+      "GameRulebooks" : {
+        "properties" : {
+          "gameId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "rulebooks" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RulebookSummary"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "gameId", "rulebooks" ],
+        "type" : "object"
+      },
       "GameStats" : {
         "properties" : {
           "categoryAverages" : {
@@ -4318,6 +4334,39 @@
         },
         "summary" : "Change a Role's name and Permissions",
         "tags" : [ "Roles" ]
+      }
+    },
+    "/api/rulebooks" : {
+      "get" : {
+        "description" : "Empty until whoever runs the Installation adds some.",
+        "operationId" : "listAllRulebooks",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/GameRulebooks"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request could not be carried out"
+          }
+        },
+        "summary" : "List the Rulebooks of every Game that has any, by the Game's name",
+        "tags" : [ "Rulebooks" ]
       }
     },
     "/api/session" : {

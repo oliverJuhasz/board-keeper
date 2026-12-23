@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** Reading a Game's Rulebooks, which every signed-in Account may. They are changed in their folder only (ADR 0026). */
 @RestController
-@RequestMapping("/api/games/{gameId}")
+@RequestMapping("/api")
 @Tag(name = "Rulebooks")
 class RulebookController {
 
@@ -27,6 +27,17 @@ class RulebookController {
     }
 
     @GetMapping("/rulebooks")
+    @Operation(
+            summary = "List the Rulebooks of every Game that has any, by the Game's name",
+            description = "Empty until whoever runs the Installation adds some.",
+            operationId = "listAllRulebooks")
+    List<GameRulebooks> listAll() {
+        return rulebooks.gamesWithRulebooks().stream()
+                .map(game -> new GameRulebooks(game.id(), list(game.id())))
+                .toList();
+    }
+
+    @GetMapping("/games/{gameId}/rulebooks")
     @Operation(
             summary = "List a Game's Rulebooks by title",
             description = "Empty for a Game that this Installation has no Rulebooks of, which is every Game until"
@@ -39,7 +50,7 @@ class RulebookController {
                 .toList();
     }
 
-    @GetMapping("/rulebooks/{rulebook}")
+    @GetMapping("/games/{gameId}/rulebooks/{rulebook}")
     @Operation(summary = "A whole Rulebook, with its contents", operationId = "getRulebook")
     RulebookResponse get(
             @PathVariable UUID gameId, @Parameter(description = "The Rulebook's key") @PathVariable String rulebook) {
@@ -51,7 +62,7 @@ class RulebookController {
                 found.text());
     }
 
-    @GetMapping("/rulebooks/{rulebook}/sections/{section}")
+    @GetMapping("/games/{gameId}/rulebooks/{rulebook}/sections/{section}")
     @Operation(
             summary = "One section of a Rulebook, with every section under it",
             operationId = "getRulebookSection")
@@ -65,7 +76,7 @@ class RulebookController {
                 found.key(), found.title(), SectionResponse.from(wanted), wanted.above(), wanted.text());
     }
 
-    @GetMapping("/rulebook-search")
+    @GetMapping("/games/{gameId}/rulebook-search")
     @Operation(
             summary = "Search a Game's Rulebooks for words",
             description = "Answers with the passages that match best, the best first, for each Rulebook that has any."
@@ -87,6 +98,9 @@ class RulebookController {
                         found.getValue().stream().map(PassageResponse::from).toList()))
                 .toList();
     }
+
+    @Schema(name = "GameRulebooks", requiredProperties = {"gameId", "rulebooks"})
+    record GameRulebooks(UUID gameId, List<RulebookSummary> rulebooks) {}
 
     @Schema(name = "RulebookSummary", requiredProperties = {"key", "title", "characters"})
     record RulebookSummary(
