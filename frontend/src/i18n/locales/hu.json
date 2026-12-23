@@ -53,6 +53,24 @@
     "neverPlayed": "Még nem játszottátok",
     "statistics": "Statisztika"
   },
+  "rulebooks": {
+    "title": "Szabálykönyvek",
+    "loading": "Szabálykönyvek betöltése",
+    "loadFailed": "Nem sikerült betölteni a szabálykönyveket",
+    "none": "Ehhez a játékhoz itt nincs szabálykönyv. Az tud hozzáadni, aki ezt a Board Keepert üzemelteti.",
+    "search": "Keresés a szabálykönyvekben",
+    "searchPlaceholder": "Mit szeretnél megkeresni?",
+    "submitSearch": "Keresés",
+    "searching": "Keresés a szabálykönyvekben",
+    "searchFailed": "Nem sikerült keresni a szabálykönyvekben",
+    "found_one": "1 találat",
+    "found_other": "{{count}} találat",
+    "nothingFound": "Nincs találat erre: „{{words}}”. Próbáld más szavakkal, vagy kevesebbel.",
+    "showAll": "Az egész megjelenítése",
+    "all": "Az összes szabálykönyv",
+    "contents": "Tartalom",
+    "page": "{{page}}. oldal"
+  },
   "recording": {
     "as": {
       "pointsHighest": "Pontok, a legtöbb nyer",

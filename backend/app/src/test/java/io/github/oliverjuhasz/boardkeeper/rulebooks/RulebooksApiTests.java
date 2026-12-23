@@ -66,6 +66,20 @@ class RulebooksApiTests {
     }
 
     @Test
+    void listsWhichGamesHaveRulebooks() {
+        games.create("Azul", new RecordingDefaults(false, RecordingMode.POINTS, false));
+
+        assertThat(member.get("/api/rulebooks"))
+                .hasStatusOk()
+                .bodyJson()
+                .isLenientlyEqualTo("""
+                        [{"gameId": "%s",
+                          "rulebooks": [{"key": "complete-rules", "title": "Complete rules"},
+                                        {"key": "first-game", "title": "First game"}]}]
+                        """.formatted(games.findByName("Calico").orElseThrow().id()));
+    }
+
+    @Test
     void aGameWithoutRulebooksHasAnEmptyList() {
         UUID harmonies = games.findByName("Harmonies").orElseThrow().id();
         UUID azul = games.create("Azul", new RecordingDefaults(false, RecordingMode.POINTS, false))
@@ -157,5 +171,6 @@ class RulebooksApiTests {
         }) {
             assertThat(mvc.get().uri(calico + address)).hasStatus(HttpStatus.UNAUTHORIZED);
         }
+        assertThat(mvc.get().uri("/api/rulebooks")).hasStatus(HttpStatus.UNAUTHORIZED);
     }
 }

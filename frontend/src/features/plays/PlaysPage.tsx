@@ -47,8 +47,9 @@ export function PlaysPage() {
         return current
       },
       // Changing a filter replaces the current step in the browser's history, so "back"
-      // leaves the page instead of undoing the filters one by one.
-      { replace: true },
+      // leaves the page instead of undoing the filters one by one. The page stays scrolled
+      // where it is.
+      { replace: true, preventScrollReset: true },
     )
   }
 
@@ -159,7 +160,7 @@ export function PlaysPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setSearchParams({}, { replace: true })}
+            onClick={() => setSearchParams({}, { replace: true, preventScrollReset: true })}
             data-testid="clear-filters"
           >
             {t("plays.history.clear")}

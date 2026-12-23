@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-23
+
+### Added
+
+- Pages to read the Rulebooks on, for everyone with an Account. A Game that has Rulebooks leads to them from its menu on the start page and from its own page. A search goes through all of the Game's Rulebooks and shows the passages that match best, each with its page and a link to where it stands. A Rulebook opens as a text to read, with its contents always within reach.
+- The MCP server's `list_rulebooks` lists the Rulebooks of every Game when an AI agent names no Game, and the API does at `/api/rulebooks`.
+
+### Changed
+
+- A page opens at its top, and going back returns to where you had scrolled to. Until now, a page could open as far down as the one before it was scrolled.
+
 ## [1.4.0] - 2026-12-22
 
 ### Added
@@ -80,7 +91,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An About page, opened from the account menu: the running version, where its source code is, and the licence.
 - A container image, an example Docker Compose file and a self-hosting guide. Images are tagged with their version, `latest` for the newest release, `snapshot` for the newest change, and `sha-…` for each change.
 
-[unreleased]: https://github.com/oliverJuhasz/board-keeper/compare/1.4.0...HEAD
+[unreleased]: https://github.com/oliverJuhasz/board-keeper/compare/1.5.0...HEAD
+[1.5.0]: https://github.com/oliverJuhasz/board-keeper/compare/1.4.0...1.5.0
 [1.4.0]: https://github.com/oliverJuhasz/board-keeper/compare/1.3.0...1.4.0
 [1.3.0]: https://github.com/oliverJuhasz/board-keeper/compare/1.2.1...1.3.0
 [1.2.1]: https://github.com/oliverJuhasz/board-keeper/compare/1.2.0...1.2.1

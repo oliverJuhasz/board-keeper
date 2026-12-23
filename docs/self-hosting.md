@@ -140,9 +140,9 @@ The MCP server asks nothing more of your proxy than the rest of Board Keeper doe
 
 ## Rulebooks
 
-People forget rules, and an AI agent that answers from memory gets them wrong. Give Board Keeper the Rulebooks of your Games, and an agent can look a rule up while you play, and quote it with its page. Board Keeper comes with none, because rulebooks belong to their publishers. Which ones you add, and who can reach your installation, is your responsibility: everyone with an Account, and every agent with an API Key, can read them.
+People forget rules, and an AI agent that answers from memory gets them wrong. Give Board Keeper the Rulebooks of your Games, and you can read and search them while you play: a Game that has any leads to them from its "…" menu on the start page and from its own page. An agent can look a rule up too, and quote it with its page. Board Keeper comes with none, because rulebooks belong to their publishers. Which ones you add, and who can reach your installation, is your responsibility: everyone with an Account, and every agent with an API Key, can read them.
 
-A Rulebook is a text file in Markdown, saved as UTF-8. Its headings (`#`, `##` and so on) divide it into the sections that agents find and read, so a Rulebook without headings is hard to search. Where a printed page starts, put `<a id="page-12"></a>` on a line of its own, and agents can name the page. Pictures are not shown.
+A Rulebook is a text file in Markdown, saved as UTF-8. Its headings (`#`, `##` and so on) divide it into sections: they are its contents, and what a search finds, so a Rulebook without headings is hard to use. A link such as `[Setup](#setup)` leads to the section with that heading, as on GitHub. Where a printed page starts, put `<a id="page-12"></a>` on a line of its own, and Board Keeper and agents can name the page. Tables work, and `<br>` starts a new line. Any other HTML is shown as it is written, and pictures are not shown, only their descriptions.
 
 1. Make a folder `content` beside `compose.yaml`, and in it a folder for each Game, named after the key of its Game Module:
 
@@ -159,7 +159,7 @@ A Rulebook is a text file in Markdown, saved as UTF-8. Its headings (`#`, `##` a
 
    The keys are the names of the folders in [`backend/games`](../backend/games), without `generic`: only the Games that come with Board Keeper can have Rulebooks.
 
-2. Name each file the way you want the Rulebook to be called: `Leaders.md` becomes "Leaders". Agents choose by that name, so let it say which Expansion a Rulebook is for, and which one only teaches a first game. What your group decided itself can go in a file such as `Rulings.md`, which agents are told to put above the others.
+2. Name each file the way you want the Rulebook to be called: `Leaders.md` becomes "Leaders". People and agents choose by that name, so let it say which Expansion a Rulebook is for, and which one only teaches a first game. What your group decided itself can go in a file such as `Rulings.md`, which agents are told to put above the others.
 3. In `compose.yaml`, take the `#` off the two lines about `./content` under `app`. The container can only read the folder.
 4. Start Board Keeper again, now and whenever you change something in the folder, because it reads the folder only when it starts:
 

@@ -31,6 +31,13 @@ class Rulebooks {
                 .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, entry -> new RulebookSearch(entry.getValue())));
     }
 
+    /** Every Game that has Rulebooks, ordered by name. */
+    List<Game> gamesWithRulebooks() {
+        return games.all().stream()
+                .filter(game -> byGameModule.containsKey(game.gameModuleId()))
+                .toList();
+    }
+
     /** The Game's Rulebooks, in the order of their titles. Most Games have none. */
     List<Rulebook> of(UUID gameId) {
         return byGameModule.getOrDefault(gameModuleOf(gameId), List.of());

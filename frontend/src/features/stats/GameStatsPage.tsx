@@ -1,3 +1,4 @@
+import { BookOpenIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Link, useParams } from "react-router"
 import { useQueryClient } from "@tanstack/react-query"
@@ -29,6 +30,7 @@ import {
 import { moduleWithId, useGameModules, useGameName } from "@/features/games/useGameModules"
 import { useGameModuleTexts, useGameModuleTextsQuery } from "@/features/games/useGameModuleTexts"
 import { playsKey } from "@/features/plays/playQueries"
+import { rulebooksPath, useHasRulebooks } from "@/features/rulebooks/useRulebooks"
 import { useCan } from "@/features/session/useSession"
 import { formatDay } from "@/lib/dates"
 import { formatAverage } from "@/lib/numbers"
@@ -95,6 +97,7 @@ function GameStatsDetails({
   const { t } = useTranslation()
   const gameName = useGameName()
   const can = useCan()
+  const hasRulebooks = useHasRulebooks()
   const playedDescription = usePlayedDescription("game")
   const queryClient = useQueryClient()
   const recalculate = api.useMutation("post", "/api/plays/recalculation", {
@@ -139,6 +142,12 @@ function GameStatsDetails({
           </div>
         }
       />
+      {hasRulebooks(game.id) && (
+        <LinkButton size="sm" to={rulebooksPath(game.id)} data-testid="game-rulebooks">
+          <BookOpenIcon />
+          {t("rulebooks.title")}
+        </LinkButton>
+      )}
       {recalculate.data && <RecalculationReport report={recalculate.data} />}
       {recalculate.isError && <FormProblem error={recalculate.error} />}
 

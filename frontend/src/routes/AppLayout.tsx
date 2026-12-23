@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { Link, NavLink, Outlet, useMatch } from "react-router"
+import { Link, NavLink, Outlet, ScrollRestoration, useMatch } from "react-router"
 import { useSendWaitingPlays } from "@/features/plays/sendWaitingPlays"
 import { AccountMenu } from "@/features/session/AccountMenu"
 import { useAccountLanguage } from "@/features/session/useChangeLanguage"
@@ -66,6 +66,10 @@ export function AppLayout() {
       <main className="mx-auto max-w-3xl px-4 py-8">
         <Outlet />
       </main>
+      {/* Starts every page at its top, or at the element that the address names after a "#", and
+          going back returns to where the page was scrolled to. A browser does this by itself for
+          pages it loads, but not for an app that swaps its pages. */}
+      <ScrollRestoration />
     </div>
   )
 }

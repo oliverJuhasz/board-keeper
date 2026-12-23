@@ -73,6 +73,18 @@ class RulebookToolsTests {
     }
 
     @Test
+    void withoutAGameItListsWhichGamesHaveRulebooks() {
+        JsonNode answer = agent.answer("list_rulebooks", Map.of());
+
+        assertThat(answer.get("rulebooks")).hasSize(2);
+        JsonNode complete = answer.get("rulebooks").get(0);
+        assertThat(complete.get("gameId").asString()).isEqualTo(calico);
+        assertThat(complete.get("title").asString()).isEqualTo("Complete rules");
+        assertThat(complete.has("contents")).isFalse();
+        assertThat(answer.get("names").get(calico).asString()).isEqualTo("Calico");
+    }
+
+    @Test
     void aGameWithoutRulebooksHasAnEmptyList() {
         String harmonies = games.findByName("Harmonies").orElseThrow().id().toString();
 

@@ -53,6 +53,24 @@
     "neverPlayed": "Nog niet gespeeld",
     "statistics": "Statistieken"
   },
+  "rulebooks": {
+    "title": "Spelregelboeken",
+    "loading": "Spelregelboeken laden",
+    "loadFailed": "De spelregelboeken konden niet geladen worden",
+    "none": "Er zijn hier geen spelregelboeken voor dit spel. Wie deze Board Keeper beheert, kan ze toevoegen.",
+    "search": "Zoek in de spelregelboeken",
+    "searchPlaceholder": "Wat wil je opzoeken?",
+    "submitSearch": "Zoeken",
+    "searching": "Zoeken in de spelregelboeken",
+    "searchFailed": "Zoeken in de spelregelboeken is niet gelukt",
+    "found_one": "1 passage gevonden",
+    "found_other": "{{count}} passages gevonden",
+    "nothingFound": "Niets gevonden voor ‘{{words}}’. Probeer andere woorden, of minder.",
+    "showAll": "Alles tonen",
+    "all": "Alle spelregelboeken",
+    "contents": "Inhoud",
+    "page": "Pagina {{page}}"
+  },
   "recording": {
     "as": {
       "pointsHighest": "Punten, hoogste wint",
