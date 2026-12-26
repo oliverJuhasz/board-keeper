@@ -419,7 +419,8 @@
       "nameTaken": "There is already a game with this name.",
       "notFound": "This game no longer exists.",
       "inUse": "This game can't be removed: plays have been recorded for it.",
-      "hasOwnModule": "This game comes with Board Keeper, so it can't be changed or removed."
+      "hasOwnModule": "This game comes with Board Keeper, so it can't be changed or removed.",
+      "noIcon": "This game has no icon."
     },
     "rulebooks": {
       "notFound": "This rulebook doesn't exist.",

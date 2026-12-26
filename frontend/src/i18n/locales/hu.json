@@ -419,7 +419,8 @@
       "nameTaken": "Már van ilyen nevű játék.",
       "notFound": "Ez a játék már nem létezik.",
       "inUse": "Ezt a játékot nem lehet eltávolítani: már rögzítettek hozzá partikat.",
-      "hasOwnModule": "Ez a játék a Board Keeper része, ezért nem lehet módosítani vagy eltávolítani."
+      "hasOwnModule": "Ez a játék a Board Keeper része, ezért nem lehet módosítani vagy eltávolítani.",
+      "noIcon": "Ennek a játéknak nincs ikonja."
     },
     "rulebooks": {
       "notFound": "Ez a szabálykönyv nem létezik.",

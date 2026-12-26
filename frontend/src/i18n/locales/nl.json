@@ -419,7 +419,8 @@
       "nameTaken": "Er is al een spel met deze naam.",
       "notFound": "Dit spel bestaat niet meer.",
       "inUse": "Dit spel kan niet worden verwijderd: er zijn partijen voor vastgelegd.",
-      "hasOwnModule": "Dit spel hoort bij Board Keeper en kan daarom niet worden gewijzigd of verwijderd."
+      "hasOwnModule": "Dit spel hoort bij Board Keeper en kan daarom niet worden gewijzigd of verwijderd.",
+      "noIcon": "Dit spel heeft geen icoon."
     },
     "rulebooks": {
       "notFound": "Dit spelregelboek bestaat niet.",

@@ -1,36 +1,24 @@
 package io.github.oliverjuhasz.boardkeeper.rulebooks.internal;
 
-import io.github.oliverjuhasz.boardkeeper.gameapi.GameModule;
-import io.github.oliverjuhasz.boardkeeper.games.GameModules;
+import io.github.oliverjuhasz.boardkeeper.games.GameFolders;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.Normalizer;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Stream;
 import org.commonmark.ext.heading.anchor.IdGenerator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Reads the Rulebooks from the folder that whoever runs the Installation filled (ADR 0026):
- *
- * <pre>
- * content/
- *   seven-wonders/       a Game's folder, named after the key of its Game Module
- *     Leaders.md         a Rulebook, titled "Leaders"
- *     Rulebook.md
- * </pre>
- *
- * <p>A mistake in the folder must not keep anyone from recording Plays. So what can't be used is
- * left out, with a warning in the log that names it.
+ * Reads the Rulebooks from the Games' folders (ADR 0026): every Markdown file in one is a Rulebook of
+ * that Game, titled after the file's name. One that can't be used is left out, with a warning in the
+ * log that names it.
  */
 class RulebookFolder {
 
@@ -38,63 +26,37 @@ class RulebookFolder {
 
     private static final String MARKDOWN = ".md";
 
-    private final Path folder;
-    private final GameModules gameModules;
+    private final GameFolders folders;
 
-    RulebookFolder(Path folder, GameModules gameModules) {
-        this.folder = folder;
-        this.gameModules = gameModules;
+    RulebookFolder(GameFolders folders) {
+        this.folders = folders;
     }
 
-    /** The Rulebooks in the folder, by the id of their Game's module, each Game's in the order of their titles. */
+    /** The Rulebooks, by the id of their Game's module, each Game's in the order of their titles. */
     Map<UUID, List<Rulebook>> read() {
-        if (!Files.isDirectory(folder)) {
-            log.info("This installation has no Rulebooks: there is no folder {}", folder);
-            return Map.of();
-        }
         Map<UUID, List<Rulebook>> rulebooks = new HashMap<>();
-        for (Path gameFolder : in(folder)) {
-            if (!Files.isDirectory(gameFolder)) {
-                continue;
-            }
-            UUID gameModule = gameModuleOf(gameFolder);
-            if (gameModule == null) {
-                log.warn(
-                        "The folder {} is left out: no Game Module has the key '{}'",
-                        gameFolder,
-                        gameFolder.getFileName());
-                continue;
-            }
-            List<Rulebook> ofGame = rulebooksIn(gameFolder);
+        folders.files().forEach((gameModule, files) -> {
+            List<Rulebook> ofGame = rulebooksAmong(files);
             if (!ofGame.isEmpty()) {
                 rulebooks.put(gameModule, ofGame);
             }
+        });
+        if (!folders.files().isEmpty()) {
+            log.info(
+                    "Rulebooks read from {}: {} (Games that have any: {})",
+                    folders.root(),
+                    rulebooks.values().stream().mapToInt(List::size).sum(),
+                    rulebooks.size());
         }
-        log.info(
-                "Rulebooks read from {}: {} (Games that have any: {})",
-                folder,
-                rulebooks.values().stream().mapToInt(List::size).sum(),
-                rulebooks.size());
         return Map.copyOf(rulebooks);
     }
 
-    /** The Generic Module scores many Games, so it can't say which of them a Rulebook is for. */
-    private UUID gameModuleOf(Path gameFolder) {
-        String key = gameFolder.getFileName().toString();
-        return gameModules.all().stream()
-                .filter(module -> module.key().equals(key))
-                .map(GameModule::id)
-                .filter(id -> !id.equals(gameModules.generic().id()))
-                .findFirst()
-                .orElse(null);
-    }
-
-    private static List<Rulebook> rulebooksIn(Path gameFolder) {
+    private static List<Rulebook> rulebooksAmong(List<Path> files) {
         IdGenerator keys = IdGenerator.builder().defaultId("rulebook").build();
         List<Rulebook> rulebooks = new ArrayList<>();
-        for (Path file : in(gameFolder)) {
+        for (Path file : files) {
             String name = file.getFileName().toString();
-            if (!name.toLowerCase(Locale.ROOT).endsWith(MARKDOWN) || !Files.isRegularFile(file)) {
+            if (!name.toLowerCase(Locale.ROOT).endsWith(MARKDOWN)) {
                 continue;
             }
             String text = textOf(file);
@@ -129,21 +91,5 @@ class RulebookFolder {
             log.warn("The Rulebook {} is left out: it can't be read as UTF-8 text ({})", file, e.toString());
         }
         return null;
-    }
-
-    /**
-     * What is in a folder, by name. Names that start with a dot or an "@" are for programs, such as
-     * the {@code .git} of a folder kept in git, and the {@code @eaDir} a Synology NAS adds.
-     */
-    private static List<Path> in(Path folder) {
-        try (Stream<Path> content = Files.list(folder)) {
-            return content.filter(path -> !path.getFileName().toString().matches("[.@].*"))
-                    .sorted(Comparator.comparing(path -> path.getFileName().toString(), String.CASE_INSENSITIVE_ORDER))
-                    .toList();
-        } catch (IOException | UncheckedIOException e) {
-            // Unchecked when the disk fails halfway, because a Stream can't throw an IOException.
-            log.warn("The folder {} is left out: it can't be read ({})", folder, e.toString());
-            return List.of();
-        }
     }
 }

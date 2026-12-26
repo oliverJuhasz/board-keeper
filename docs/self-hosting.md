@@ -75,7 +75,7 @@ Going back to an older version than the one that last ran is possible only from 
 
 ## Backups
 
-All of Board Keeper's data lives in the database, in the volume `db-data` (to Docker, `board-keeper_db-data`). The application keeps nothing on disk. If you added [Rulebooks](#rulebooks), they are not in the database: keep a copy of their folder yourself.
+All of Board Keeper's data lives in the database, in the volume `db-data` (to Docker, `board-keeper_db-data`). The application keeps nothing on disk. If you added [Rulebooks](#rulebooks) or icons, they are not in the database: keep a copy of their folder yourself.
 
 To make a backup while Board Keeper runs:
 
@@ -149,6 +149,7 @@ A Rulebook is a text file in Markdown, saved as UTF-8. Its headings (`#`, `##` a
    ```
    content/
      seven-wonders/
+       icon.png
        Rulebook.md
        Leaders.md
      through-the-ages-new-story/
@@ -157,7 +158,7 @@ A Rulebook is a text file in Markdown, saved as UTF-8. Its headings (`#`, `##` a
        Rulings.md
    ```
 
-   The keys are the names of the folders in [`backend/games`](../backend/games), without `generic`: only the Games that come with Board Keeper can have Rulebooks.
+   The keys are the names of the folders in [`backend/games`](../backend/games), without `generic`: only the Games that come with Board Keeper can have Rulebooks and icons.
 
 2. Name each file the way you want the Rulebook to be called: `Leaders.md` becomes "Leaders". People and agents choose by that name, so let it say which Expansion a Rulebook is for, and which one only teaches a first game. What your group decided itself can go in a file such as `Rulings.md`, which agents are told to put above the others.
 3. In `compose.yaml`, take the `#` off the two lines about `./content` under `app`. The container can only read the folder.
@@ -167,13 +168,19 @@ A Rulebook is a text file in Markdown, saved as UTF-8. Its headings (`#`, `##` a
    docker compose up -d --force-recreate app
    ```
 
-5. Check its log, which says how many Rulebooks it read, and warns about every folder or file it left out:
+5. Check its log, which says how many Rulebooks and icons it read, and warns about every folder or file it left out:
 
    ```bash
-   docker compose logs app | grep Rulebook
+   docker compose logs app | grep /content
    ```
 
-The Rulebooks are in no backup of the database and in no Export.
+The Rulebooks and icons are in no backup of the database and in no Export.
+
+### Icons for the Games
+
+A Game can have an icon, which stands beside its name on the start page and on its own page. Put a picture named `icon.png` in the Game's folder, beside its Rulebooks if it has any, and start Board Keeper again. A Game without one shows the first letter of its name.
+
+The picture has to be a PNG of at most 1 MB. A square one of about 256 by 256 pixels is best: of any other shape, only the middle is shown. Board Keeper comes with no icons, because the Games' pictures belong to their publishers, as the Rulebooks do.
 
 ## Checking that it runs
 
@@ -215,4 +222,4 @@ Your copy calls itself a version, such as 1.2.3, only when it is built from a co
 - **The app can't be installed on a phone.** Phones offer it only over https.
 - **The session cookie isn't marked secure, although the address is https.** The proxy isn't sending `X-Forwarded-Proto`.
 - **Board Keeper doesn't start, and the log mentions the database.** Check that the `db` container runs (`docker compose ps`) and that `POSTGRES_PASSWORD` hasn't changed since the database was first created: PostgreSQL keeps the password it was created with.
-- **A Rulebook is missing.** The log says why: `docker compose logs app | grep "left out"`. A folder's name must be exactly the key of a Game Module, a file must end in `.md` and be saved as UTF-8, and the user the container runs as (number 10001) must be allowed to read both: `chmod -R a+rX content` allows everyone on the machine to.
+- **A Rulebook or an icon is missing.** The log says why: `docker compose logs app | grep "left out"`. A folder's name must be exactly the key of a Game Module, a Rulebook must end in `.md` and be saved as UTF-8, an icon must be a PNG picture named `icon.png`, and the user the container runs as (number 10001) must be allowed to read both: `chmod -R a+rX content` allows everyone on the machine to.

@@ -98,9 +98,9 @@ test("lists the games most recently played first, and says when", async () => {
   expect(await page.findByTestIdWith("page-title", "Record a play")).toBeInTheDocument()
   await waitFor(() =>
     expect(gameRows()).toEqual([
-      expect.stringMatching(/^CalicoLast played yesterday/),
-      expect.stringMatching(/^AzulLast played \d+ \w+ \d{4}/),
-      expect.stringMatching(/^PandemicNot played yet/),
+      expect.stringMatching(/CalicoLast played yesterday/),
+      expect.stringMatching(/AzulLast played \d+ \w+ \d{4}/),
+      expect.stringMatching(/PandemicNot played yet/),
     ]),
   )
 })

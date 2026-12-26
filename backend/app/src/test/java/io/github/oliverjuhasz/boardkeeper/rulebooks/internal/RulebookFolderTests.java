@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import io.github.oliverjuhasz.boardkeeper.gameapi.GameModule;
+import io.github.oliverjuhasz.boardkeeper.games.GameFolders;
 import io.github.oliverjuhasz.boardkeeper.games.GameModules;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -19,7 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 
-/** What is taken from the folder with the Rulebooks, and what is left out with a warning (ADR 0026). */
+/** Which files in the Games' folders are Rulebooks, and which are left out with a warning (ADR 0026). */
 @ExtendWith(OutputCaptureExtension.class)
 class RulebookFolderTests {
 
@@ -58,33 +59,6 @@ class RulebookFolderTests {
     }
 
     @Test
-    void withoutTheFolderThereAreNoRulebooks(CapturedOutput log) {
-        assertThat(new RulebookFolder(folder.resolve("missing"), GAME_MODULES).read()).isEmpty();
-        assertThat(log).contains("has no Rulebooks").doesNotContain("WARN");
-    }
-
-    @Test
-    void aFolderThatNoGameModuleKnowsIsLeftOutWithAWarning(CapturedOutput log) throws IOException {
-        write("calicoo/Rulebook.md", "# Rules");
-        write("generic/Rulebook.md", "# Rules");
-        write("calico/Rulebook.md", "# Rules");
-
-        assertThat(read()).containsOnlyKeys(idOf("calico"));
-        assertThat(log).contains("no Game Module has the key 'calicoo'").contains("no Game Module has the key 'generic'");
-    }
-
-    @Test
-    void whatBelongsToProgramsIsPassedOverInSilence(CapturedOutput log) throws IOException {
-        write(".git/HEAD", "ref: refs/heads/main");
-        write("@eaDir/thumbnail.md", "of a NAS");
-        write("calico/._Rulebook.md", "of a Mac");
-        write("calico/Rulebook.md", "# Rules");
-
-        assertThat(read().get(idOf("calico"))).extracting(Rulebook::title).containsExactly("Rulebook");
-        assertThat(log).doesNotContain("WARN");
-    }
-
-    @Test
     void aFileThatCannotBeUsedIsLeftOutWithAWarning(CapturedOutput log) throws IOException {
         write("calico/Empty.md", " \n<a id=\"page-1\"></a>\n");
         Files.write(folder.resolve("calico/Latin.md"), "Játékszabály".getBytes(StandardCharsets.ISO_8859_1));
@@ -111,7 +85,7 @@ class RulebookFolderTests {
     }
 
     private Map<UUID, List<Rulebook>> read() {
-        return new RulebookFolder(folder, GAME_MODULES).read();
+        return new RulebookFolder(new GameFolders(folder, GAME_MODULES)).read();
     }
 
     private void write(String file, String text) throws IOException {

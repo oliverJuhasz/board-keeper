@@ -8,6 +8,17 @@ test("a Play recorded without a connection waits on the device, and is sent once
   page,
   context,
 }) => {
+  const icon = page.getByTestId("game-row").filter({ hasText: "Calico" }).getByTestId("game-icon")
+
+  await test.step("with a connection, the browser keeps the app and the icons", async () => {
+    await page.goto("/")
+    await expect(icon).toHaveJSProperty("naturalWidth", 256)
+    // The service worker is ready once it has stored the app's files, which takes a moment.
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready
+    })
+  })
+
   await startRecording(page, GENERIC_GAME)
   await addPlayers(page, ["Anna"])
   await playerRow(page, ADMIN.player).getByTestId("score").fill("61")
@@ -22,6 +33,13 @@ test("a Play recorded without a connection waits on the device, and is sent once
     await expect(page).toHaveURL(/\/$/)
     await expect(page.getByTestId("waiting-play")).toContainText(GENERIC_GAME)
     await expectAccessible(page)
+  })
+
+  await test.step("the start page still opens, with the icons of the Games", async () => {
+    await page.reload()
+    await expect(page.getByTestId("offline")).toBeVisible()
+    await expect(page.getByTestId("waiting-play")).toContainText(GENERIC_GAME)
+    await expect(icon).toHaveJSProperty("naturalWidth", 256)
   })
 
   await test.step("once the connection is back, it is sent", async () => {
