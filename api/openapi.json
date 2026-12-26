@@ -491,6 +491,10 @@
             "description" : "Whether the Game has a Game Module of its own. Such a Game cannot be edited or removed.",
             "type" : "boolean"
           },
+          "iconVersion" : {
+            "description" : "Which picture the Game's Icon is now, for asking for it at \"/api/games/{id}/icon\". Absent if the Game has none.",
+            "type" : "string"
+          },
           "id" : {
             "format" : "uuid",
             "type" : "string"
@@ -3256,6 +3260,53 @@
           }
         },
         "summary" : "Rename a Game and change how its Plays are recorded",
+        "tags" : [ "Games" ]
+      }
+    },
+    "/api/games/{id}/icon" : {
+      "get" : {
+        "description" : "Only for a Game with an \"iconVersion\". Give that version, and the picture may be kept for good: the version changes when the picture does.",
+        "operationId" : "getGameIcon",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "version",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "image/png" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request could not be carried out"
+          }
+        },
+        "summary" : "A Game's Icon",
         "tags" : [ "Games" ]
       }
     },

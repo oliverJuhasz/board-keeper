@@ -27,6 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { GameIcon } from "@/features/games/GameIcon"
 import { moduleWithId, useGameModules, useGameName } from "@/features/games/useGameModules"
 import { useGameModuleTexts, useGameModuleTextsQuery } from "@/features/games/useGameModuleTexts"
 import { playsKey } from "@/features/plays/playQueries"
@@ -119,6 +120,7 @@ function GameStatsDetails({
   return (
     <div className="space-y-8">
       <PageHeader
+        icon={<GameIcon game={game} className="size-13" />}
         title={gameName(game)}
         description={playedDescription(stats, t("games.neverPlayed"))}
         action={

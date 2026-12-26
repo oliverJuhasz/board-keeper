@@ -6,16 +6,24 @@ import io.github.oliverjuhasz.boardkeeper.gameapi.RecordingMode;
 import io.github.oliverjuhasz.boardkeeper.games.Game;
 import io.github.oliverjuhasz.boardkeeper.games.Game.RecordingDefaults;
 import io.github.oliverjuhasz.boardkeeper.games.Games;
+import io.github.oliverjuhasz.boardkeeper.games.internal.GameIcons.Icon;
+import io.github.oliverjuhasz.boardkeeper.problems.Problem;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,6 +32,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -39,15 +48,43 @@ import org.springframework.web.bind.annotation.RestController;
 class GameController {
 
     private final Games games;
+    private final GameIcons icons;
 
-    GameController(Games games) {
+    GameController(Games games, GameIcons icons) {
         this.games = games;
+        this.icons = icons;
     }
 
     @GetMapping
     @Operation(summary = "List the Games in the catalogue by name", operationId = "listGames")
     List<GameResponse> list() {
         return games.all().stream().map(this::toResponse).toList();
+    }
+
+    /**
+     * A browser keeps the picture for good if it is asked for by its version: another picture has
+     * another version, and so another address. It then shows it without asking again, also without a
+     * connection.
+     */
+    @GetMapping("/{id}/icon")
+    @Operation(
+            summary = "A Game's Icon",
+            description = "Only for a Game with an \"iconVersion\". Give that version, and the picture may be kept"
+                    + " for good: the version changes when the picture does.",
+            operationId = "getGameIcon")
+    @ApiResponse(
+            responseCode = "200",
+            content = @Content(mediaType = "image/png", schema = @Schema(type = "string", format = "binary")))
+    ResponseEntity<byte[]> icon(@PathVariable UUID id, @RequestParam(required = false) String version) {
+        Game game = games.find(id).orElseThrow(() -> Problem.notFound("games.notFound"));
+        Icon icon = icons.of(game).orElseThrow(() -> Problem.notFound("games.noIcon"));
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_PNG)
+                .cacheControl(
+                        icon.version().equals(version)
+                                ? CacheControl.maxAge(Duration.ofDays(365)).cachePrivate().immutable()
+                                : CacheControl.noCache())
+                .body(icon.png());
     }
 
     @PostMapping
@@ -103,7 +140,8 @@ class GameController {
                 games.hasOwnModule(game),
                 game.defaults().cooperative(),
                 game.defaults().recordingMode(),
-                game.defaults().lowestScoreWins());
+                game.defaults().lowestScoreWins(),
+                icons.of(game).map(Icon::version).orElse(null));
     }
 
     @Schema(
@@ -132,5 +170,8 @@ class GameController {
             @Schema(description = "For a Game scored by the Generic Module: how its Plays are recorded by default")
                     boolean cooperative,
             RecordingMode recordingMode,
-            boolean lowestScoreWins) {}
+            boolean lowestScoreWins,
+            @Schema(description = "Which picture the Game's Icon is now, for asking for it at"
+                            + " \"/api/games/{id}/icon\". Absent if the Game has none.")
+                    String iconVersion) {}
 }

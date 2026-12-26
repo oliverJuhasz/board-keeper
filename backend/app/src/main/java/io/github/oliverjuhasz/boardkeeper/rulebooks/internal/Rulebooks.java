@@ -1,16 +1,14 @@
 package io.github.oliverjuhasz.boardkeeper.rulebooks.internal;
 
 import io.github.oliverjuhasz.boardkeeper.games.Game;
-import io.github.oliverjuhasz.boardkeeper.games.GameModules;
+import io.github.oliverjuhasz.boardkeeper.games.GameFolders;
 import io.github.oliverjuhasz.boardkeeper.games.Games;
 import io.github.oliverjuhasz.boardkeeper.problems.Problem;
 import io.github.oliverjuhasz.boardkeeper.rulebooks.internal.RulebookSearch.Passage;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
@@ -24,9 +22,9 @@ class Rulebooks {
     private final Map<UUID, List<Rulebook>> byGameModule;
     private final Map<UUID, RulebookSearch> searchByGameModule;
 
-    Rulebooks(@Value("${boardkeeper.content}") String folder, GameModules gameModules, Games games) {
+    Rulebooks(GameFolders folders, Games games) {
         this.games = games;
-        this.byGameModule = new RulebookFolder(Path.of(folder), gameModules).read();
+        this.byGameModule = new RulebookFolder(folders).read();
         this.searchByGameModule = byGameModule.entrySet().stream()
                 .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, entry -> new RulebookSearch(entry.getValue())));
     }

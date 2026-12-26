@@ -398,13 +398,21 @@ Or connect an MCP client to `http://localhost:8080/mcp`, with the API Key in an 
 
 ### Rulebooks
 
-The `rulebooks` module reads a folder instead of the database ([ADR 0026](adr/0026-rulebooks-are-read-from-a-folder.md)), and has no tables. [The self-hosting guide](self-hosting.md#rulebooks) says what the folder looks like; the setting `boardkeeper.content` says where it is. `RulebookFolder` reads it once, when the application starts, and leaves out what it can't use with a warning in the log. Nothing in the folder may keep Board Keeper from starting.
+The `rulebooks` module reads a folder instead of the database ([ADR 0026](adr/0026-rulebooks-are-read-from-a-folder.md)), and has no tables. [The self-hosting guide](self-hosting.md#rulebooks) says what the folder looks like; the setting `boardkeeper.content` says where it is. `GameFolders`, in the `games` module, looks through it once, when the application starts, and tells which files belong to which Game; `RulebookFolder` reads the Rulebooks among them. What can't be used is left out with a warning in the log. Nothing in the folder may keep Board Keeper from starting.
 
 - **Reading the Markdown.** `Rulebook` divides a text into sections with [commonmark-java](https://github.com/commonmark/commonmark-java), a parser for CommonMark, the standard for Markdown. A regular expression could find most headings, but not tell a heading from a `#` inside a block of code. A section's key is the id that links in the text use for its heading, as on GitHub, so `[Setup](#setup)` in a Rulebook leads to the section `setup`. Its page is the last `<a id="page-…"></a>` before it. The text itself is passed on as it is.
 - **Searching.** `RulebookSearch` keeps an index of each Game's Rulebooks in memory, made with [Lucene](https://lucene.apache.org/), the search library inside Elasticsearch. It finds passages with any of the words, also in another form ("resigning" for "resign", in English only), and puts the best match first: a rare word counts for more than a common one, a word in the heading for more than one in the text, and a short passage for more than a long one. A passage is what stands between two headings, and a very long one is cut. Every Rulebook is searched on its own, so that a teaching guide that says much about something can't push out the complete rules. PostgreSQL can search texts too, but the Rulebooks aren't in it.
 - **Which Games have any** comes from `GET /api/rulebooks`. It is not part of a Game in `GET /api/games`, because the `games` module doesn't know about Rulebooks: `rulebooks` depends on `games`, not the other way round. The frontend asks it through `useHasRulebooks()`, to offer Rulebooks only where there are some.
 - **The pages** are in `frontend/src/features/rulebooks/`. The text arrives as Markdown, and `RulebookText` draws it with [react-markdown](https://github.com/remarkjs/react-markdown), which makes React elements of it, each of a component of ours. It never puts HTML from a text into the page, so a Rulebook can't bring in scripts or styles. Two small plugins in `rulebookMarkdown.ts` add what Rulebooks need: the marks of printed pages and `<br>`, and an id for each heading. The ids are the section keys the API gives, not worked out a second time, so a link always finds its section.
 - **Tests** use the made-up Rulebooks in `backend/app/src/test/resources/content`. The tests of the pages, in `rulebooks.test.tsx`, make up their own. Never add text from a real rulebook, there or anywhere else in the repository: it is copyrighted, and every branch is public.
+
+### Icons of the Games
+
+A Game's Icon is the `icon.png` in its folder, the same one its Rulebooks are in. `GameIcons`, in the `games` module, reads them when the application starts and keeps them in memory. It takes only what starts like a PNG picture, whatever the file is called, so that nothing else is ever served as one.
+
+A Game in `GET /api/games` with an Icon has an `iconVersion`, made from the picture's content, and `GameIcon` in the frontend asks for the picture with it: `/api/games/<id>/icon?version=<iconVersion>`. Asked for that way, the picture may be kept by the browser for good, as the files under `assets/` are. So the start page asks the server for each Icon only once, still shows them without a connection, and shows a new picture at once, because that has another address. An Icon that can't be loaded gives way to the letter.
+
+The made-up Icon in the tests' folder was drawn for them. Never add a picture from a real game to the repository, for the same reason as a real rulebook.
 
 ### Forms in the frontend
 
@@ -454,7 +462,8 @@ New pages are put together from these, in `frontend/src/components/`. `frontend/
 
 | Component | What it is for |
 |---|---|
-| `PageHeader` | A page's title, a line about it, and an optional button |
+| `PageHeader` | A page's title, a line about it, and optionally an Icon and a button |
+| `GameIcon` (in `features/games/`) | A Game's Icon, or the first letter of its name, to stand beside the name |
 | `QueryState` | Placeholder rows while data loads, a message if loading failed |
 | `ActionsMenu` | The "…" menu at the end of a table row |
 | `ConfirmDialog` | "Are you sure?" before something that can't be undone |

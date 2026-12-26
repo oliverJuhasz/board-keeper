@@ -2,12 +2,17 @@ package io.github.oliverjuhasz.boardkeeper.games;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.jayway.jsonpath.JsonPath;
 import io.github.oliverjuhasz.boardkeeper.TestBrowser;
 import io.github.oliverjuhasz.boardkeeper.TestDatabase;
 import io.github.oliverjuhasz.boardkeeper.TestcontainersConfiguration;
 import io.github.oliverjuhasz.boardkeeper.accounts.internal.TestAccounts;
 import io.github.oliverjuhasz.boardkeeper.gameapi.RecordingMode;
 import io.github.oliverjuhasz.boardkeeper.games.Game.RecordingDefaults;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,7 +20,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -427,9 +435,54 @@ class GamesApiTests {
         assertThat(games.find(calico)).isEmpty();
     }
 
+    /** Calico's comes from the tests' own folder, src/test/resources/content. */
+    @Test
+    void servesTheIconOfAGameForTheBrowserToKeep() throws IOException {
+        games.addGamesOfModules();
+        Game calico = games.findByName("Calico").orElseThrow();
+        String icon = "/api/games/" + calico.id() + "/icon";
+        List<String> versions = JsonPath.read(
+                member.get("/api/games").getResponse().getContentAsString(),
+                "$[?(@.name == 'Calico')].iconVersion");
+        String version = versions.getFirst();
+        assertThat(version).hasSize(12);
+
+        MvcTestResult kept = member.get(icon + "?version=" + version);
+        assertThat(kept).hasStatusOk().hasContentType(MediaType.IMAGE_PNG);
+        assertThat(kept).hasHeader("Cache-Control", "max-age=31536000, private, immutable");
+        assertThat(kept.getResponse().getContentAsByteArray())
+                .isEqualTo(Files.readAllBytes(Path.of("src/test/resources/content/calico/icon.png")));
+
+        // An address that doesn't name this very picture may show another one tomorrow.
+        assertThat(member.get(icon)).hasStatusOk().hasHeader("Cache-Control", "no-cache");
+        assertThat(member.get(icon + "?version=0")).hasStatusOk().hasHeader("Cache-Control", "no-cache");
+    }
+
+    @Test
+    void aGameWithoutAnIconSaysSo() {
+        Game azul = games.create("Azul", POINTS);
+
+        assertThat(member.get("/api/games"))
+                .bodyJson()
+                .extractingPath("$[?(@.name == 'Azul')].iconVersion")
+                .asArray()
+                .isEmpty();
+        assertThat(member.get("/api/games/" + azul.id() + "/icon"))
+                .hasStatus(HttpStatus.NOT_FOUND)
+                .bodyJson()
+                .extractingPath("$.code")
+                .isEqualTo("games.noIcon");
+        assertThat(member.get("/api/games/" + UUID.randomUUID() + "/icon"))
+                .hasStatus(HttpStatus.NOT_FOUND)
+                .bodyJson()
+                .extractingPath("$.code")
+                .isEqualTo("games.notFound");
+    }
+
     @Test
     void isClosedToAnyoneNotSignedIn() {
         assertThat(TestBrowser.open(mvc).get("/api/games")).hasStatus(401);
+        assertThat(TestBrowser.open(mvc).get("/api/games/" + UUID.randomUUID() + "/icon")).hasStatus(401);
         assertThat(TestBrowser.open(mvc).get("/api/no-such-thing")).hasStatus(401);
     }
 

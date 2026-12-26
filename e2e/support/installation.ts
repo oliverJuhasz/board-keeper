@@ -18,7 +18,7 @@ export const url = `http://localhost:${port}`
 
 const composeFile = fileURLToPath(new URL("../../deploy/compose.yaml", import.meta.url))
 
-/** Adds a folder with Rulebooks to it (ADR 0026). */
+/** Adds a folder with Rulebooks and an Icon to it (ADR 0026). */
 const rulebooksFile = fileURLToPath(new URL("rulebooks.yaml", import.meta.url))
 
 /** The database the application uses, and the copy of it that every test starts from. */

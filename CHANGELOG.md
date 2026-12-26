@@ -6,11 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [1.5.0] - 2026-12-23
+## [1.5.0] - 2026-12-26
 
 ### Added
 
 - Pages to read the Rulebooks on, for everyone with an Account. A Game that has Rulebooks leads to them from its menu on the start page and from its own page. A search goes through all of the Game's Rulebooks and shows the passages that match best, each with its page and a link to where it stands. A Rulebook opens as a text to read, with its contents always within reach.
+- Icons for the Games, on the start page and on each Game's page. Whoever runs Board Keeper puts them, as `icon.png`, in the same folders as the Rulebooks; it comes with none. A Game without one shows a tile with the first letter of its name. [The self-hosting guide](https://github.com/oliverJuhasz/board-keeper/blob/1.5.0/docs/self-hosting.md#icons-for-the-games) says how to add them.
 - The MCP server's `list_rulebooks` lists the Rulebooks of every Game when an AI agent names no Game, and the API does at `/api/rulebooks`.
 
 ### Changed

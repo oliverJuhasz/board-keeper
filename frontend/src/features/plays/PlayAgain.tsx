@@ -1,7 +1,7 @@
-import { RotateCcwIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
 import { api, type Game, type Play } from "@/api/client"
+import { GameIcon } from "@/features/games/GameIcon"
 import { useGameName } from "@/features/games/useGameModules"
 import { useCurrentAccount } from "@/features/session/useSession"
 import { formatRecentDay } from "@/lib/dates"
@@ -55,6 +55,7 @@ export function PlayAgain({ games }: { games: Game[] }) {
           const names = playersOf(play)
             .map((player) => player.name)
             .join(", ")
+          const game = games.find((candidate) => candidate.id === play.game.id)
           return (
             <li key={play.id}>
               {/* The link is named by its text, so what is read out starts with what is seen
@@ -66,7 +67,7 @@ export function PlayAgain({ games }: { games: Game[] }) {
                 className="flex items-center gap-3 px-3 py-2.5 hover:bg-muted/50"
                 data-testid="play-again-offer"
               >
-                <RotateCcwIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                {game && <GameIcon game={game} />}
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium">{gameName(play.game)}</span>{" "}
                   <span className="block truncate text-sm text-muted-foreground">{names}</span>

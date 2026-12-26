@@ -24,6 +24,7 @@ import { rulebooksPath, useHasRulebooks } from "@/features/rulebooks/useRulebook
 import { useCan } from "@/features/session/useSession"
 import { formatRecentDay } from "@/lib/dates"
 import { GameDialog } from "./GameDialog"
+import { GameIcon } from "./GameIcon"
 import { useRecordedAs } from "./recordedAs"
 import { useGameModules, useGameName } from "./useGameModules"
 
@@ -123,25 +124,30 @@ export function GamesPage() {
                     // anywhere on it opens the form. The menu is lifted above the link.
                     <TableRow key={game.id} className="relative" data-testid="game-row">
                       <TableCell>
-                        {records ? (
-                          <Link
-                            to={`/plays/new?game=${game.id}`}
-                            aria-label={t("plays.record.actionFor", { name: gameName(game) })}
-                            data-testid="record-play"
-                            className="font-medium outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-ring"
-                          >
-                            {gameName(game)}
-                          </Link>
-                        ) : (
-                          <span className="font-medium">{gameName(game)}</span>
-                        )}
-                        <span className="block text-sm text-muted-foreground">
-                          {lastPlayedOn(game)
-                            ? t("games.lastPlayed", {
-                                when: formatRecentDay(lastPlayedOn(game) ?? ""),
-                              })
-                            : t("games.neverPlayed")}
-                        </span>
+                        <div className="flex items-center gap-3">
+                          <GameIcon game={game} />
+                          <div className="min-w-0 whitespace-normal">
+                            {records ? (
+                              <Link
+                                to={`/plays/new?game=${game.id}`}
+                                aria-label={t("plays.record.actionFor", { name: gameName(game) })}
+                                data-testid="record-play"
+                                className="font-medium outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                              >
+                                {gameName(game)}
+                              </Link>
+                            ) : (
+                              <span className="font-medium">{gameName(game)}</span>
+                            )}
+                            <span className="block text-sm text-muted-foreground">
+                              {lastPlayedOn(game)
+                                ? t("games.lastPlayed", {
+                                    when: formatRecentDay(lastPlayedOn(game) ?? ""),
+                                  })
+                                : t("games.neverPlayed")}
+                            </span>
+                          </div>
+                        </div>
                       </TableCell>
                       <TableCell
                         className="hidden text-muted-foreground sm:table-cell"

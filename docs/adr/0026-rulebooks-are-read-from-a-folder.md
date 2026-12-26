@@ -17,4 +17,5 @@ Publishers' rulebooks are copyrighted, so Board Keeper comes with none: they are
 - A backup of the database has no Rulebooks, and neither has an Export (ADR 0020).
 - Adding or changing a Rulebook takes a restart.
 - Only a Game with a Game Module of its own can have Rulebooks: the name of any other Game can change, and its id differs in each Installation.
-- The tests use made-up Rulebooks.
+- The Games' Icons are copyrighted too, so they come from the same folders, as `icon.png`, and everything above holds for them as well.
+- The tests use made-up Rulebooks and Icons.
