@@ -178,9 +178,17 @@ The Rulebooks and icons are in no backup of the database and in no Export.
 
 ### Icons for the Games
 
-A Game can have an icon, which stands beside its name on the start page and on its own page. Put a picture named `icon.png` in the Game's folder, beside its Rulebooks if it has any, and start Board Keeper again. A Game without one shows the first letter of its name.
+A Game can have an icon, which stands beside its name on the start page and on its own page. A Game without one shows the first letter of its name. As with Rulebooks, only the Games that come with Board Keeper can have one.
 
-The picture has to be a PNG of at most 1 MB. A square one of about 256 by 256 pixels is best: of any other shape, only the middle is shown. Board Keeper comes with no icons, because the Games' pictures belong to their publishers, as the Rulebooks do.
+Put the picture in the Game's folder, beside its Rulebooks if it has any, and start Board Keeper again. If you have no such folder yet, follow the steps [above](#rulebooks): they are the same for icons. The picture:
+
+- has to be named `icon.png`, and be a PNG. A picture of another kind doesn't become one by giving it that name: save it as a PNG in a picture editor.
+- has to be at most 1 MB.
+- is best square, about 256 by 256 pixels. Of any other shape, only the middle is shown.
+
+A picture that can't be used is left out, with a warning in the log that says why. To change an icon, replace the file and start Board Keeper again; the new picture then shows the next time someone opens the start page.
+
+Board Keeper comes with no icons, because the Games' pictures belong to their publishers, as the Rulebooks do.
 
 ## Checking that it runs
 
