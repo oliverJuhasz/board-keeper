@@ -1,0 +1,56 @@
+name: Release
+
+# The "Run workflow" button on the repository's Actions page: makes a release without git at hand.
+# It adds the tag that is the release (ADR 0018), and CI does the rest, as for a tag pushed by hand.
+# "Making a release" in docs/development.md says what comes before.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release
+
+jobs:
+  tag:
+    name: Tag the release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # to push the tag
+      actions: write # to start CI
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # The button offers every branch, but a release is always made from main.
+      - name: Check the branch
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Choose the branch main: a release is made from there."
+          exit 1
+
+      - uses: actions/checkout@v7
+
+      # CI creates the GitHub Release last. While there is none, an earlier try didn't make it, and
+      # its tag may move to the commit that has the fix.
+      - name: Find the version to release
+        id: release
+        run: |
+          if ! version="$(.github/scripts/release-version.sh 2> "$RUNNER_TEMP/reason")"; then
+            echo "::error::$(cat "$RUNNER_TEMP/reason")"
+            exit 1
+          fi
+          # Should GitHub not answer, this stops here: a tag that is released must never move.
+          released="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.draft | not) | .tag_name')"
+          if grep -qxF "$version" <<< "$released"; then
+            echo "::error::$version is released already. Give CHANGELOG.md a section for the next version first."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # So that a workflow can't set itself off for ever, GitHub starts none for a tag that a
+      # workflow pushes. Starting one by name is the exception, so CI is started for the tag here.
+      - name: Tag the commit and start CI
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          git push --force origin "$GITHUB_SHA:refs/tags/$VERSION"
+          gh workflow run ci.yml --ref "$VERSION"
+          echo "Tagged $GITHUB_SHA as $VERSION. [CI]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/ci.yml) now builds, tests and publishes it." >> "$GITHUB_STEP_SUMMARY"

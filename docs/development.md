@@ -618,7 +618,7 @@ A guideline, not a promise:
 
 ### Making a release
 
-1. On `main`, in `CHANGELOG.md`, rename `## [Unreleased]` to the version and the day, such as `## [1.2.3] - 2026-12-02`, and put a new, empty `## [Unreleased]` above it. At the bottom of the file, give the release a link, and point `[unreleased]` at what comes after it:
+1. In `CHANGELOG.md`, rename `## [Unreleased]` to the version and the day, such as `## [1.2.3] - 2026-12-02`, and put a new, empty `## [Unreleased]` above it. At the bottom of the file, give the release a link, and point `[unreleased]` at what comes after it:
 
    ```markdown
    [unreleased]: https://github.com/oliverJuhasz/board-keeper/compare/1.2.3...HEAD
@@ -633,8 +633,10 @@ A guideline, not a promise:
    .github/scripts/release-notes.sh 1.2.3
    ```
 
-3. Commit that as "Release 1.2.3" and push it.
-4. Tag that commit, and push the tag:
+3. Commit that as "Release 1.2.3" and bring it to `main`.
+4. On GitHub, under **Actions**, choose **Release** and press **Run workflow**, with the branch `main`. It tags the newest commit on `main` with the newest version in the changelog, and starts CI for that tag. It refuses if that version is released already, or if there are still lines under Unreleased.
+
+   With git at hand, pushing the tag yourself does the same:
 
    ```bash
    git tag 1.2.3
@@ -644,11 +646,13 @@ A guideline, not a promise:
    git push origin 1.2.3
    ```
 
+Don't use **Draft a new release** on GitHub: it creates the GitHub Release at once, before anything is built and tested, and CI then fails when it wants to create that release itself.
+
 CI then checks that the tag is on a commit on `main` and that the changelog has a section for it, and stops if not. Otherwise it builds and tests as always, makes sure the build found its version, publishes the image as `1.2.3` and `latest`, and creates a GitHub Release with the changelog's section as its text.
 
 The image that was published as `sha-…` when the commit reached `main` was built before the tag was there, so it goes on calling itself a Snapshot. It holds the same code as the release.
 
-If CI stopped because something was missing, take the tag away again, fix it, and tag anew:
+If CI fails for the tag, there is no GitHub Release yet, because that comes last. Fix what was wrong on `main` and press **Run workflow** again, which moves the tag to the fix. With git, take the tag away and tag anew:
 
 ```bash
 git push --delete origin 1.2.3
@@ -661,6 +665,8 @@ git tag -d 1.2.3
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs on every push. It checks and tests the frontend, builds it, builds and tests the backend, builds the container image, and runs the end-to-end tests against that image; if they fail, it keeps their report. Only then does it publish the image to GitHub Container Registry as `ghcr.io/oliverjuhasz/board-keeper`: from `main` tagged `sha-<commit>` and `snapshot`, and for a release tagged with its version and `latest`. A second job then creates the GitHub Release; it is apart so that only that job may write to the repository.
+
+`.github/workflows/release.yml` runs only when someone presses its button, and makes a release: see [Making a release](#making-a-release).
 
 ## Tooling notes
 
