@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+  # By hand, and by the Release workflow for the tag it has just added.
   workflow_dispatch:
 
 # A newer push to the same branch cancels the run for the older one.
@@ -174,9 +175,9 @@ jobs:
       # Works out the image's name (in lower case, as registries require) and its tags. Each line
       # under "tags" is one tag, and "enable" says when it applies:
       # - on main: "sha-<commit>", so that any change can be run again, and "snapshot";
-      # - for a release: its version ("type=semver" reads it from the git tag), and "latest". The
-      #   action would also decide by itself when to add "latest"; "latest=false" leaves that to
-      #   the line here;
+      # - for a release: its version, and "latest". The version is given, because the action promises
+      #   to read it from the git tag only when pushing that tag started this run. The action would
+      #   also decide by itself when to add "latest"; "latest=false" leaves that to the line here;
       # - on other branches: the branch's name, though nothing is published from them.
       # It also labels the image with where its source is, its commit and its licence; the licence
       # is given here because GitHub reports it under an older name (ADR 0016).
@@ -190,7 +191,7 @@ jobs:
           tags: |
             type=sha,enable=${{ github.ref == 'refs/heads/main' }}
             type=raw,value=snapshot,enable=${{ github.ref == 'refs/heads/main' }}
-            type=semver,pattern={{version}},enable=${{ steps.release.outputs.version != '' }}
+            type=semver,pattern={{version}},value=${{ steps.release.outputs.version }},enable=${{ steps.release.outputs.version != '' }}
             type=raw,value=latest,enable=${{ steps.release.outputs.version != '' }}
             type=ref,event=branch,enable=${{ github.ref != 'refs/heads/main' }}
           labels: |
