@@ -408,11 +408,11 @@ The `rulebooks` module reads a folder instead of the database ([ADR 0026](adr/00
 
 ### Icons of the Games
 
-A Game's icon is the `icon.png` in its folder, the same one its Rulebooks are in. `GameIcons`, in the `games` module, reads them when the application starts and keeps them in memory. It takes only what starts like a PNG picture, whatever the file is called, so that nothing else is ever served as one.
+A Game's Icon is the `icon.png` in its folder, the same one its Rulebooks are in. `GameIcons`, in the `games` module, reads them when the application starts and keeps them in memory. It takes only what starts like a PNG picture, whatever the file is called, so that nothing else is ever served as one.
 
-A Game in `GET /api/games` with an icon has an `iconVersion`, made from the picture's content, and `GameIcon` in the frontend asks for the picture with it: `/api/games/<id>/icon?version=<iconVersion>`. Asked for that way, the picture may be kept by the browser for good, as the files under `assets/` are. So the start page asks the server for each icon only once, still shows them without a connection, and shows a new picture at once, because that has another address. An icon that can't be loaded gives way to the letter.
+A Game in `GET /api/games` with an Icon has an `iconVersion`, made from the picture's content, and `GameIcon` in the frontend asks for the picture with it: `/api/games/<id>/icon?version=<iconVersion>`. Asked for that way, the picture may be kept by the browser for good, as the files under `assets/` are. So the start page asks the server for each Icon only once, still shows them without a connection, and shows a new picture at once, because that has another address. An Icon that can't be loaded gives way to the letter.
 
-The made-up icon in the tests' folder was drawn for them. Never add a picture from a real game to the repository, for the same reason as a real rulebook.
+The made-up Icon in the tests' folder was drawn for them. Never add a picture from a real game to the repository, for the same reason as a real rulebook.
 
 ### Forms in the frontend
 
@@ -462,8 +462,8 @@ New pages are put together from these, in `frontend/src/components/`. `frontend/
 
 | Component | What it is for |
 |---|---|
-| `PageHeader` | A page's title, a line about it, and optionally an icon and a button |
-| `GameIcon` (in `features/games/`) | A Game's icon, or the first letter of its name, to stand beside the name |
+| `PageHeader` | A page's title, a line about it, and optionally an Icon and a button |
+| `GameIcon` (in `features/games/`) | A Game's Icon, or the first letter of its name, to stand beside the name |
 | `QueryState` | Placeholder rows while data loads, a message if loading failed |
 | `ActionsMenu` | The "…" menu at the end of a table row |
 | `ConfirmDialog` | "Are you sure?" before something that can't be undone |

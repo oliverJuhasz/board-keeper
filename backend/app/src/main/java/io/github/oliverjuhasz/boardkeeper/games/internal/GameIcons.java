@@ -20,7 +20,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * The Games' icons: the {@code icon.png} in each Game's folder (ADR 0026). They are read once, when
+ * The Games' Icons: the {@code icon.png} in each Game's folder (ADR 0026). They are read once, when
  * the application starts, and kept in memory.
  */
 @Component
@@ -30,7 +30,7 @@ class GameIcons {
 
     private static final String FILE_NAME = "icon.png";
 
-    /** Far more than an icon needs. The start page loads one for every Game, also on a phone. */
+    /** Far more than an Icon needs. The start page loads one for every Game, also on a phone. */
     static final int MAX_BYTES = 1024 * 1024;
 
     /** Every PNG picture starts with these eight bytes. */
@@ -58,7 +58,7 @@ class GameIcons {
             if (name.equals(FILE_NAME)) {
                 icon = read(file);
             } else if (name.matches("icon\\.(jpe?g|webp|gif|svg|avif|bmp|ico)")) {
-                log.warn("The icon {} is left out: it has to be a PNG picture named {}", file, FILE_NAME);
+                log.warn("The Icon {} is left out: it has to be a PNG picture named {}", file, FILE_NAME);
             }
         }
         return icon;
@@ -67,18 +67,18 @@ class GameIcons {
     private static Optional<Icon> read(Path file) {
         try {
             if (Files.size(file) > MAX_BYTES) {
-                log.warn("The icon {} is left out: it is larger than 1 MB", file);
+                log.warn("The Icon {} is left out: it is larger than 1 MB", file);
                 return Optional.empty();
             }
             byte[] png = Files.readAllBytes(file);
             if (!Arrays.equals(png, 0, Math.min(png.length, PNG_SIGNATURE.length), PNG_SIGNATURE, 0, PNG_SIGNATURE.length)) {
                 // Often a picture of another kind that was only given a new name.
-                log.warn("The icon {} is left out: it isn't a PNG picture", file);
+                log.warn("The Icon {} is left out: it isn't a PNG picture", file);
                 return Optional.empty();
             }
             return Optional.of(new Icon(png, versionOf(png)));
         } catch (IOException e) {
-            log.warn("The icon {} is left out: it can't be read ({})", file, e.toString());
+            log.warn("The Icon {} is left out: it can't be read ({})", file, e.toString());
             return Optional.empty();
         }
     }

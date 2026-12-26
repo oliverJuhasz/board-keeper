@@ -5,14 +5,14 @@ import { expect, test } from "../support/fixtures.ts"
 // Every Account may read the Rulebooks, whatever its Roles, so a Member does it here.
 test.use({ storageState: MEMBER.state })
 
-// Journey 17. The Rulebooks and the icon are the made-up ones of the backend's tests (support/rulebooks.yaml).
+// Journey 17. The Rulebooks and the Icon are the made-up ones of the backend's tests (support/rulebooks.yaml).
 test("a rule is looked up in a Rulebook: searched for, read where it stands, and through the contents", async ({
   page,
 }) => {
   // A section's heading in the text has the section's key as its id, which links lead to.
   const heading = (section: string) => page.locator(`[data-testid="rulebook-heading"]#${section}`)
 
-  await test.step("the Game has its icon, and its menu leads to its Rulebooks", async () => {
+  await test.step("the Game has its Icon, and its menu leads to its Rulebooks", async () => {
     await page.goto("/")
     const calico = page.getByTestId("game-row").filter({ hasText: "Calico" })
     // How wide the picture itself is, which the browser knows only once it has drawn it.

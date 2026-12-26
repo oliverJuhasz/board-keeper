@@ -68,7 +68,7 @@ class GameController {
      */
     @GetMapping("/{id}/icon")
     @Operation(
-            summary = "A Game's icon",
+            summary = "A Game's Icon",
             description = "Only for a Game with an \"iconVersion\". Give that version, and the picture may be kept"
                     + " for good: the version changes when the picture does.",
             operationId = "getGameIcon")
@@ -171,7 +171,7 @@ class GameController {
                     boolean cooperative,
             RecordingMode recordingMode,
             boolean lowestScoreWins,
-            @Schema(description = "Which picture the Game's icon is now, for asking for it at"
+            @Schema(description = "Which picture the Game's Icon is now, for asking for it at"
                             + " \"/api/games/{id}/icon\". Absent if the Game has none.")
                     String iconVersion) {}
 }

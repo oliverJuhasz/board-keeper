@@ -45,7 +45,7 @@ class GameFoldersTests {
     @Test
     void theFolderNeedNotExist(CapturedOutput log) {
         assertThat(new GameFolders(root.resolve("missing"), GAME_MODULES).files()).isEmpty();
-        assertThat(log).contains("no Rulebooks and no icons").doesNotContain("WARN");
+        assertThat(log).contains("no Rulebooks and no Icons").doesNotContain("WARN");
     }
 
     @Test

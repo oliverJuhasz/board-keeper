@@ -167,14 +167,14 @@ Playwright tests that drive Board Keeper in a real browser, against the real bac
   7. the Players of a Play put in another order, which the Score Pad's columns and the saved Play follow;
   8. editing and deleting a Play, and a Member not offered either on someone else's Play;
   9. a Passkey added in Settings, then used to sign in;
-  10. a Play recorded without a connection, which waits on the device and is sent once the connection is back, with the start page and the Games' icons there in the meantime;
+  10. a Play recorded without a connection, which waits on the device and is sent once the connection is back, with the start page and the Games' Icons there in the meantime;
   11. an Export downloaded, and an Import of a sample Export: the review, matching its Players, confirming;
   12. switching to Hungarian, which survives a reload;
   13. the first Admin created through the Setup Link;
   14. the play history with 120 Plays: the newest 50, and "Show more" for the rest, each once and in order;
   15. an API Key created in Settings, with which an AI agent looks a rule up in a Rulebook and records a Play through the MCP server at the address the settings page shows, and the Play in the play history;
   16. switching to dark, which survives a reload, with the main pages checked by axe in dark, and Same as this device following the device as it switches;
-  17. a Member finding a Game by its icon and looking a rule up in its Rulebook: from the Game's menu, through the search to the section it is in, and on through the contents.
+  17. a Member finding a Game by its Icon and looking a rule up in its Rulebook: from the Game's menu, through the search to the section it is in, and on through the contents.
 - **They run against the container image** that CI is about to publish, with PostgreSQL, through `deploy/compose.yaml` (ADR 0024): under a project name of their own, on port 8180, with `BOARD_KEEPER_IMAGE` naming the image (`board-keeper:local` unless set). Playwright's global setup starts it, and its global teardown removes it with its data.
 - **A setup project starts every run.** It creates the first Admin through the Setup Link in the log (journey 13), then, through the screens, a Member who registered through an Invite, the Players Anna, Bence and Csilla, and a Generic Game, and saves how both Accounts are signed in. PostgreSQL then copies the database, and before every test the copy is put back, while the application keeps running: its connection pool replaces the connections that were cut. A trial showed it copes, so the fallbacks that were considered, emptying the tables and copying their rows back, or restarting the application after each reset, aren't needed.
 - **Tests make their data through the screens**, like a person, except a lot of it at once, such as the 120 Plays of journey 14. Those are made through the API as the Admin, with request bodies typed from `api/openapi.json`.
@@ -223,7 +223,7 @@ Rulebooks let people, and above all their AI agents, look a rule up while they p
 
 1. **The folder and the agents' tools.**
 2. **A page to read a Rulebook on**, opened from the Game's menu and from its page, with the Rulebook's contents and a search. The form for a Play doesn't link to it, because leaving a half-filled form loses what was entered, and it needs a connection.
-3. **An icon for each Game**, `icon.png` in the Game's folder, on the start page and the Game's page. A Game without one gets a plain tile with its first letter, so that Board Keeper looks finished without any.
+3. **An Icon for each Game**, `icon.png` in the Game's folder, on the start page and the Game's page. A Game without one gets a plain tile with its first letter, so that Board Keeper looks finished without any.
 
 What was settled for them:
 

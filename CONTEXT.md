@@ -50,6 +50,10 @@ _Avoid_: Win condition, ending
 The rules of a Game or of one of its Expansions, as text to read in Board Keeper. A Game can have several. Whoever runs the Installation adds them: Board Keeper comes with none.
 _Avoid_: Manual, rules, instructions
 
+**Icon**:
+A small picture that stands for a Game beside its name. Whoever runs the Installation adds it.
+_Avoid_: Logo, cover, thumbnail
+
 ### Scoring
 
 **Game Module**:
@@ -160,6 +164,7 @@ _Avoid_: Restore, sync, merge. "Merge" is kept for merging duplicate Players.
 | Play | partij | parti |
 | Player | speler | játékos |
 | Rulebook | spelregelboek | szabálykönyv |
+| Icon | icoon | ikon |
 | Passkey | passkey | passkey |
 | API Key | API-sleutel | API-kulcs |
 

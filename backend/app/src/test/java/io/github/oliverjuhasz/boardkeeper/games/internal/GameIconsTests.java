@@ -22,7 +22,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 
-/** Which picture is taken as a Game's icon, and which is left out with a warning (ADR 0026). */
+/** Which picture is taken as a Game's Icon, and which is left out with a warning (ADR 0026). */
 @ExtendWith(OutputCaptureExtension.class)
 class GameIconsTests {
 

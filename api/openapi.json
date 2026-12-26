@@ -492,7 +492,7 @@
             "type" : "boolean"
           },
           "iconVersion" : {
-            "description" : "Which picture the Game's icon is now, for asking for it at \"/api/games/{id}/icon\". Absent if the Game has none.",
+            "description" : "Which picture the Game's Icon is now, for asking for it at \"/api/games/{id}/icon\". Absent if the Game has none.",
             "type" : "string"
           },
           "id" : {
@@ -3306,7 +3306,7 @@
             "description" : "The request could not be carried out"
           }
         },
-        "summary" : "A Game's icon",
+        "summary" : "A Game's Icon",
         "tags" : [ "Games" ]
       }
     },

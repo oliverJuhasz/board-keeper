@@ -4,12 +4,12 @@ import type { Game } from "@/api/client"
 import { useGameName } from "./useGameModules"
 
 /**
- * A Game's icon, or a plain tile with the first letter of its name if it has none. It only stands
+ * A Game's Icon, or a plain tile with the first letter of its name if it has none. It only stands
  * beside the Game's name, never in place of it, so a screen reader passes over it.
  */
 export function GameIcon({ game, className }: { game: Game; className?: string }) {
   const gameName = useGameName()
-  // The version of the icon that couldn't be loaded, as without a connection when the browser hasn't
+  // The version of the Icon that couldn't be loaded, as without a connection when the browser hasn't
   // kept it. Another version is tried again.
   const [failed, setFailed] = useState<string>()
   const shape = "size-10 shrink-0 rounded-md"

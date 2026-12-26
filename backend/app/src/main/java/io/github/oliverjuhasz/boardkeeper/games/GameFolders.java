@@ -23,7 +23,7 @@ import org.springframework.stereotype.Component;
  * <pre>
  * content/
  *   seven-wonders/       a Game's folder, named after the key of its Game Module
- *     icon.png           its icon
+ *     icon.png           its Icon
  *     Leaders.md         a Rulebook
  *     Rulebook.md
  * </pre>
@@ -56,7 +56,7 @@ public class GameFolders {
 
     private static Map<UUID, List<Path>> read(Path root, GameModules gameModules) {
         if (!Files.isDirectory(root)) {
-            log.info("There is no folder {}, so the Games have no Rulebooks and no icons", root);
+            log.info("There is no folder {}, so the Games have no Rulebooks and no Icons", root);
             return Map.of();
         }
         Map<UUID, List<Path>> files = new HashMap<>();
@@ -75,7 +75,7 @@ public class GameFolders {
             files.put(gameModule, in(gameFolder).stream().filter(Files::isRegularFile).toList());
         }
         if (files.isEmpty()) {
-            log.info("The folder {} has no folder for any Game, so the Games have no Rulebooks and no icons", root);
+            log.info("The folder {} has no folder for any Game, so the Games have no Rulebooks and no Icons", root);
         }
         return Map.copyOf(files);
     }

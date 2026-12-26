@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 
 /**
- * The top of a page: its title, a line about it, and optionally an icon on the left and a button on
+ * The top of a page: its title, a line about it, and optionally an Icon on the left and a button on
  * the right. The title is usually text, and may be a link.
  */
 export function PageHeader({
