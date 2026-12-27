@@ -18,6 +18,7 @@ public class TestBrowser {
     private final MockMvcTester mvc;
     private final Map<String, Cookie> cookies = new LinkedHashMap<>();
     private boolean sendCsrfToken = true;
+    private String address = "127.0.0.1";
 
     public TestBrowser(MockMvcTester mvc) {
         this.mvc = mvc;
@@ -33,6 +34,12 @@ public class TestBrowser {
     /** Stops sending the CSRF token, as a request forged by another website would. */
     public TestBrowser withoutCsrfToken() {
         sendCsrfToken = false;
+        return this;
+    }
+
+    /** Sends its requests from this IP address instead of the usual one. */
+    public TestBrowser at(String address) {
+        this.address = address;
         return this;
     }
 
@@ -57,7 +64,7 @@ public class TestBrowser {
     }
 
     private MvcTestResult exchange(HttpMethod method, String uri, String json) {
-        var request = mvc.method(method).uri(uri);
+        var request = mvc.method(method).uri(uri).remoteAddress(address);
         if (!cookies.isEmpty()) {
             request = request.cookie(cookies.values().toArray(Cookie[]::new));
         }

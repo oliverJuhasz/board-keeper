@@ -34,6 +34,9 @@ class SignInTests {
     private RoleRepository roles;
 
     @Autowired
+    private SignInLimits limits;
+
+    @Autowired
     private DSLContext dsl;
 
     private TestBrowser browser;
@@ -41,6 +44,7 @@ class SignInTests {
     @BeforeEach
     void startWithOneMember() {
         database.empty();
+        limits.clear();
         accounts.member("Bence");
         browser = TestBrowser.open(mvc);
     }
@@ -91,6 +95,39 @@ class SignInTests {
                 .isLenientlyEqualTo("{\"code\": \"session.badCredentials\"}");
 
         assertThat(browser.get("/api/session")).bodyJson().isStrictlyEqualTo("{\"passkeys\": true}");
+    }
+
+    @Test
+    void tooManyWrongPasswordsMeanAWaitAtThatAddressOnly() {
+        for (int i = 0; i < SignInLimits.MAX_PER_USERNAME; i++) {
+            assertThat(browser.post("/api/session", signIn("Bence", "not the right password"))).hasStatus(401);
+        }
+
+        // Even the right password isn't looked at any more, in whatever capitals the username is typed.
+        assertThat(browser.post("/api/session", signIn("bENCE", TestAccounts.PASSWORD)))
+                .hasStatus(429)
+                .bodyJson()
+                .isLenientlyEqualTo("{\"code\": \"session.tooManyAttempts\"}");
+        TestBrowser elsewhere = TestBrowser.open(mvc).at("203.0.113.7");
+        assertThat(elsewhere.post("/api/session", signIn("Bence", TestAccounts.PASSWORD))).hasStatusOk();
+    }
+
+    @Test
+    void anUnknownUsernameIsLimitedLikeAnyOther() {
+        for (int i = 0; i < SignInLimits.MAX_PER_USERNAME; i++) {
+            browser.post("/api/session", signIn("nobody", "not the right password"));
+        }
+
+        assertThat(browser.post("/api/session", signIn("nobody", "not the right password"))).hasStatus(429);
+    }
+
+    @Test
+    void theRightPasswordOfADisabledAccountIsNotCountedAsWrong() {
+        accounts.disable(accounts.member("Dora"));
+
+        for (int i = 0; i <= SignInLimits.MAX_PER_USERNAME; i++) {
+            assertThat(browser.post("/api/session", signIn("Dora", TestAccounts.PASSWORD))).hasStatus(401);
+        }
     }
 
     @Test

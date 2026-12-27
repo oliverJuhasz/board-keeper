@@ -37,13 +37,19 @@ How your installation is reached from outside (your network, a reverse proxy, a 
 Board Keeper expects a reverse proxy in front of it to handle https: the proxy holds the certificate and passes the requests on to Board Keeper's port. Any proxy will do (Caddy, nginx, Traefik, or the one built into a NAS). Board Keeper needs this from it:
 
 - Pass every path through, unchanged. The web app, the API (`/api/…`), the MCP server for AI agents (`/mcp`) and the health check (`/actuator/health`) all live at the same address.
-- Send the `X-Forwarded-Proto` header (and preferably `X-Forwarded-Host` and `X-Forwarded-For`), so Board Keeper knows the visitor came in over https. Most proxies do this by default.
+- Send the `X-Forwarded-Proto` header (and preferably `X-Forwarded-Host`), so Board Keeper knows the visitor came in over https. Most proxies do this by default.
+- Send the `X-Forwarded-For` header, with the visitor's address, for the [limits on sign-in attempts](#limits-on-sign-in-attempts). Most proxies do this by default too.
 - Pass the `Authorization` header through, for programs that use an API Key. Most proxies do this by default.
 - Allow requests as large as an Export, to import one. A few thousand Plays make a file of a few megabytes; nginx, for one, allows 1 MB unless `client_max_body_size` says otherwise.
-- Limit sign-in attempts if Board Keeper can be reached from the internet. Board Keeper doesn't limit them yet; passwords are checked at `POST /api/session`.
 - Nothing else is needed: no WebSockets, no sticky sessions.
 
 Set `BOARDKEEPER_URL` to the address the proxy answers at, exactly as people type it, and start Board Keeper again with `docker compose up -d`.
+
+### Limits on sign-in attempts
+
+After 10 wrong passwords for one username from one address, or 50 from that address over all usernames, Board Keeper checks no more passwords from there for 15 minutes. Other addresses, passkeys and people who are already signed in aren't affected. The log then has a line that starts with "Too many sign-in attempts from" and names the address. Restarting Board Keeper ends the wait.
+
+Board Keeper takes the visitor's address from `X-Forwarded-For`. If your proxy doesn't send it, every visitor seems to come from the proxy, and one person's wrong passwords can keep everyone waiting. Let visitors from outside reach Board Keeper only through the proxy, not its port directly: someone who reaches the port can make up that header, and so an address.
 
 ## Updating
 
@@ -227,6 +233,7 @@ Your copy calls itself a version, such as 1.2.3, only when it is built from a co
 
 - **The sign-in page offers no passkeys.** `BOARDKEEPER_URL` isn't set, or Board Keeper wasn't started again after setting it. If the application doesn't start at all and its log names `BOARDKEEPER_URL`, the address isn't an https one.
 - **Passkeys fail.** The address in the browser must be exactly the one in `BOARDKEEPER_URL`.
+- **Everyone is told there were too many wrong passwords.** The proxy isn't sending `X-Forwarded-For`, so all visitors count as one address. The address in the log's "Too many sign-in attempts from" line is then the proxy's.
 - **The app can't be installed on a phone.** Phones offer it only over https.
 - **The session cookie isn't marked secure, although the address is https.** The proxy isn't sending `X-Forwarded-Proto`.
 - **Board Keeper doesn't start, and the log mentions the database.** Check that the `db` container runs (`docker compose ps`) and that `POSTGRES_PASSWORD` hasn't changed since the database was first created: PostgreSQL keeps the password it was created with.

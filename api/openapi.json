@@ -4470,6 +4470,7 @@
         "tags" : [ "Session" ]
       },
       "post" : {
+        "description" : "Open to everyone. After too many wrong passwords from one address, it answers 429 with the code session.tooManyAttempts for 15 minutes, whether or not the password is right.",
         "operationId" : "signIn",
         "requestBody" : {
           "content" : {

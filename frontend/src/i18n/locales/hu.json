@@ -370,6 +370,7 @@
     "network": "A szerver nem érhető el. Ellenőrizd a kapcsolatot, és próbáld újra.",
     "session": {
       "badCredentials": "Hibás felhasználónév vagy jelszó.",
+      "tooManyAttempts": "Túl sok hibás jelszó. Várj 15 percet, aztán próbáld újra.",
       "accountDisabled": "Ezt a fiókot letiltották.",
       "passkeyNotAccepted": "Ezt a passkeyt nem fogadtuk el. Próbáld újra, vagy jelentkezz be a jelszavaddal."
     },

@@ -370,6 +370,7 @@
     "network": "De server is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
     "session": {
       "badCredentials": "Verkeerde gebruikersnaam of verkeerd wachtwoord.",
+      "tooManyAttempts": "Te vaak een verkeerd wachtwoord. Wacht 15 minuten en probeer het dan opnieuw.",
       "accountDisabled": "Dit account is uitgeschakeld.",
       "passkeyNotAccepted": "Deze passkey werd niet geaccepteerd. Probeer het nog eens, of log in met je wachtwoord."
     },
