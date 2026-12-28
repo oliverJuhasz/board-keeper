@@ -245,6 +245,26 @@ public class PlayRepository {
         insertResults(id, results);
     }
 
+    /** How many Plays a Player took part in. */
+    public int countOf(UUID playerId) {
+        return dsl.fetchCount(PLAY_RESULT, PLAY_RESULT.PLAYER_ID.eq(playerId));
+    }
+
+    /**
+     * Puts one Player in the place of another in every Play, as a Player and as its recorder.
+     * Nothing else about the Plays changes. The two must not have a Play in common.
+     *
+     * @return the ids of the Plays the replaced Player took part in
+     */
+    public List<UUID> replacePlayer(UUID playerId, UUID replacementId) {
+        dsl.update(PLAY).set(PLAY.RECORDED_BY, replacementId).where(PLAY.RECORDED_BY.eq(playerId)).execute();
+        return dsl.update(PLAY_RESULT)
+                .set(PLAY_RESULT.PLAYER_ID, replacementId)
+                .where(PLAY_RESULT.PLAYER_ID.eq(playerId))
+                .returningResult(PLAY_RESULT.PLAY_ID)
+                .fetch(row -> row.value1());
+    }
+
     /** Deletes a Play. Its Results go with it, through the foreign key's "on delete cascade". */
     public void delete(UUID id) {
         dsl.deleteFrom(PLAY).where(PLAY.ID.eq(id)).execute();

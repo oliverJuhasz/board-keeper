@@ -264,7 +264,7 @@ class PlayController {
     }
 
     private GameReference gameReference(Game game) {
-        return new GameReference(game.id(), game.name(), games.moduleKeyOf(game).filter(key -> games.hasOwnModule(game)).orElse(null));
+        return GameReference.to(game, games);
     }
 
     @Schema(
@@ -500,7 +500,13 @@ class PlayController {
             String name,
             @Schema(description = "For a Game with a Game Module of its own: the module's key. The Game is then shown"
                             + " under the name in the module's texts, \"<moduleKey>.name\".")
-                    String moduleKey) {}
+                    String moduleKey) {
+
+        static GameReference to(Game game, Games games) {
+            return new GameReference(
+                    game.id(), game.name(), games.moduleKeyOf(game).filter(key -> games.hasOwnModule(game)).orElse(null));
+        }
+    }
 
     @Schema(
             name = "NamedReference",

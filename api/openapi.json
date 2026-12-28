@@ -170,7 +170,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "CREATE_PLAYERS", "EDIT_PLAYERS", "REMOVE_PLAYERS", "CREATE_GAMES", "EDIT_GAMES", "REMOVE_GAMES", "CREATE_PLAYS", "CHANGE_PLAYS_RECORDED", "CHANGE_PLAYS_TAKEN_PART_IN", "CHANGE_ANY_PLAY", "USE_API_KEYS", "MANAGE_INVITES", "MANAGE_ACCOUNTS", "MANAGE_ROLES", "RECALCULATE_PLAYS", "EXPORT", "IMPORT" ],
+              "enum" : [ "CREATE_PLAYERS", "EDIT_PLAYERS", "REMOVE_PLAYERS", "CREATE_GAMES", "EDIT_GAMES", "REMOVE_GAMES", "CREATE_PLAYS", "CHANGE_PLAYS_RECORDED", "CHANGE_PLAYS_TAKEN_PART_IN", "CHANGE_ANY_PLAY", "USE_API_KEYS", "MANAGE_INVITES", "MANAGE_ACCOUNTS", "MANAGE_ROLES", "RECALCULATE_PLAYS", "MERGE_PLAYERS", "EXPORT", "IMPORT" ],
               "type" : "string"
             },
             "type" : "array",
@@ -1369,6 +1369,23 @@
         "required" : [ "gameModuleId", "players", "recordingMode", "setup" ],
         "type" : "object"
       },
+      "PlayedTogether" : {
+        "properties" : {
+          "game" : {
+            "$ref" : "#/components/schemas/GameReference"
+          },
+          "playId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "playedOn" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "game", "playId", "playedOn" ],
+        "type" : "object"
+      },
       "Player" : {
         "properties" : {
           "id" : {
@@ -1442,6 +1459,46 @@
           }
         },
         "required" : [ "gameId", "plays", "wins" ],
+        "type" : "object"
+      },
+      "PlayerMerge" : {
+        "properties" : {
+          "intoPlayerId" : {
+            "description" : "The Player who stays",
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "intoPlayerId" ],
+        "type" : "object"
+      },
+      "PlayerMergeResult" : {
+        "properties" : {
+          "plays" : {
+            "description" : "How many Plays moved",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "plays" ],
+        "type" : "object"
+      },
+      "PlayerMergeReview" : {
+        "properties" : {
+          "playedTogether" : {
+            "description" : "The Plays both took part in, the newest first and at most 100. The merge is refused while there are any.",
+            "items" : {
+              "$ref" : "#/components/schemas/PlayedTogether"
+            },
+            "type" : "array"
+          },
+          "plays" : {
+            "description" : "How many Plays the duplicate took part in",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "playedTogether", "plays" ],
         "type" : "object"
       },
       "PlayerRequest" : {
@@ -1795,7 +1852,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "CREATE_PLAYERS", "EDIT_PLAYERS", "REMOVE_PLAYERS", "CREATE_GAMES", "EDIT_GAMES", "REMOVE_GAMES", "CREATE_PLAYS", "CHANGE_PLAYS_RECORDED", "CHANGE_PLAYS_TAKEN_PART_IN", "CHANGE_ANY_PLAY", "USE_API_KEYS", "MANAGE_INVITES", "MANAGE_ACCOUNTS", "MANAGE_ROLES", "RECALCULATE_PLAYS", "EXPORT", "IMPORT" ],
+              "enum" : [ "CREATE_PLAYERS", "EDIT_PLAYERS", "REMOVE_PLAYERS", "CREATE_GAMES", "EDIT_GAMES", "REMOVE_GAMES", "CREATE_PLAYS", "CHANGE_PLAYS_RECORDED", "CHANGE_PLAYS_TAKEN_PART_IN", "CHANGE_ANY_PLAY", "USE_API_KEYS", "MANAGE_INVITES", "MANAGE_ACCOUNTS", "MANAGE_ROLES", "RECALCULATE_PLAYS", "MERGE_PLAYERS", "EXPORT", "IMPORT" ],
               "type" : "string"
             },
             "type" : "array",
@@ -1814,7 +1871,7 @@
           },
           "permissions" : {
             "items" : {
-              "enum" : [ "CREATE_PLAYERS", "EDIT_PLAYERS", "REMOVE_PLAYERS", "CREATE_GAMES", "EDIT_GAMES", "REMOVE_GAMES", "CREATE_PLAYS", "CHANGE_PLAYS_RECORDED", "CHANGE_PLAYS_TAKEN_PART_IN", "CHANGE_ANY_PLAY", "USE_API_KEYS", "MANAGE_INVITES", "MANAGE_ACCOUNTS", "MANAGE_ROLES", "RECALCULATE_PLAYS", "EXPORT", "IMPORT" ],
+              "enum" : [ "CREATE_PLAYERS", "EDIT_PLAYERS", "REMOVE_PLAYERS", "CREATE_GAMES", "EDIT_GAMES", "REMOVE_GAMES", "CREATE_PLAYS", "CHANGE_PLAYS_RECORDED", "CHANGE_PLAYS_TAKEN_PART_IN", "CHANGE_ANY_PLAY", "USE_API_KEYS", "MANAGE_INVITES", "MANAGE_ACCOUNTS", "MANAGE_ROLES", "RECALCULATE_PLAYS", "MERGE_PLAYERS", "EXPORT", "IMPORT" ],
               "type" : "string"
             },
             "type" : "array",
@@ -3820,6 +3877,106 @@
           }
         },
         "summary" : "Rename a Player",
+        "tags" : [ "Players" ]
+      }
+    },
+    "/api/players/{id}/merge" : {
+      "get" : {
+        "description" : "Says how many Plays would move, and which Plays stand in the way because both took part in them. Nothing is changed. For Admins only.",
+        "operationId" : "reviewPlayerMerge",
+        "parameters" : [ {
+          "description" : "The duplicate, who would be removed",
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "The Player who would stay",
+          "in" : "query",
+          "name" : "into",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlayerMergeReview"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request could not be carried out"
+          }
+        },
+        "summary" : "Review merging a Player into another",
+        "tags" : [ "Players" ]
+      },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
+      "post" : {
+        "description" : "Moves every Play of the duplicate to the Player who stays, Results unchanged, and removes the duplicate with any open Invite for them. It can't be undone. Refused with players.playedTogether when both took part in the same Play, and with players.duplicateHasAccount when the duplicate has an Account. For Admins only.",
+        "operationId" : "mergePlayer",
+        "parameters" : [ {
+          "description" : "The duplicate, who is removed",
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlayerMerge"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlayerMergeResult"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request could not be carried out"
+          }
+        },
+        "summary" : "Merge a Player into another",
         "tags" : [ "Players" ]
       }
     },

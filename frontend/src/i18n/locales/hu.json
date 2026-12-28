@@ -388,7 +388,10 @@
     "players": {
       "nameTaken": "Már van ilyen nevű játékos.",
       "notFound": "Ez a játékos már nem létezik.",
-      "inUse": "Ezt a játékost nem lehet eltávolítani: van fiókja, vagy részt vett partikban."
+      "inUse": "Ezt a játékost nem lehet eltávolítani: van fiókja, vagy részt vett partikban.",
+      "playedTogether": "Ezek a játékosok ugyanabban a partiban is részt vettek, ezért nem lehet őket összevonni. Előbb javítsd ki azt a partit.",
+      "duplicateHasAccount": "Ennek a játékosnak van fiókja, ezért neki kell megmaradnia.",
+      "mergedWithItself": "Válassz egy másik játékost az összevonáshoz."
     },
     "request": {
       "invalid": "Ellenőrizd a megadott adatokat, és próbáld újra.",
@@ -509,6 +512,7 @@
     "invite": "Meghívás",
     "inviteAgain": "Újbóli meghívás",
     "cancelInvite": "Meghívó visszavonása",
+    "merge": "Összevonás egy másik játékossal",
     "remove": "Eltávolítás",
     "addDialog": {
       "title": "Játékos hozzáadása",
@@ -523,6 +527,18 @@
       "title": "Eltávolítod: {{name}}?",
       "description": "Ezt nem lehet visszavonni.",
       "confirm": "Játékos eltávolítása"
+    },
+    "mergeDialog": {
+      "title": "{{name}} összevonása egy másik játékossal",
+      "description": "Arra az esetre, ha {{name}} kétszer szerepel a listán. A partijai átkerülnek a megmaradó játékoshoz, és {{name}} törlődik a listáról.",
+      "into": "A megmaradó játékos",
+      "choose": "Válassz játékost",
+      "checking": "Partik ellenőrzése",
+      "noPlays": "Nincsenek partijai, ezért {{name}} csak törlődik a listáról. Ezt nem lehet visszavonni.",
+      "plays_one": "{{count}} parti átkerül: {{name}} → {{into}}. Az eredménye változatlan marad. Ezt nem lehet visszavonni.",
+      "plays_other": "{{count}} parti átkerül: {{name}} → {{into}}. Az eredményük változatlan marad. Ezt nem lehet visszavonni.",
+      "playedTogether": "{{name}} és {{into}} ugyanazokban a partikban is részt vett, ezért még nem lehet őket összevonni. Előbb javítsd ki, kik játszottak ezekben:",
+      "confirm": "Játékosok összevonása"
     },
     "inviteDialog": {
       "title": "{{name}} meghívása",
@@ -779,6 +795,10 @@
     "RECALCULATE_PLAYS": {
       "name": "Egy játék összes partijának újraszámolása",
       "hint": "Egy játék összes partija eredményének újraszámolása, miután a játék pontozása megváltozott."
+    },
+    "MERGE_PLAYERS": {
+      "name": "Játékosok összevonása",
+      "hint": "Két játékosból, akik ugyanaz a személy, egyet csinálni. Ez áthelyezi a partikat, és eltávolítja a duplikátumot."
     },
     "EXPORT": {
       "name": "Exportálás",

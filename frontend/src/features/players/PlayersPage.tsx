@@ -24,6 +24,7 @@ import { LoadingRows } from "@/components/LoadingRows"
 import { QuietLink } from "@/components/QuietLink"
 import { useCan, useCurrentAccount } from "@/features/session/useSession"
 import { InviteDialog } from "./InviteDialog"
+import { MergePlayerDialog } from "./MergePlayerDialog"
 import { PlayerNameDialog } from "./PlayerNameDialog"
 import { RemovePlayerDialog } from "./RemovePlayerDialog"
 import { ResetLinkDialog } from "./ResetLinkDialog"
@@ -31,7 +32,7 @@ import { ResetLinkDialog } from "./ResetLinkDialog"
 /** Which dialog is open, and for which Player. */
 type OpenDialog =
   | { kind: "add" }
-  | { kind: "rename" | "invite" | "resetPassword" | "remove"; player: Player }
+  | { kind: "rename" | "invite" | "resetPassword" | "merge" | "remove"; player: Player }
   | undefined
 
 export function PlayersPage() {
@@ -135,6 +136,9 @@ export function PlayersPage() {
       {dialog?.kind === "resetPassword" && (
         <ResetLinkDialog player={dialog.player} onClose={close} />
       )}
+      {dialog?.kind === "merge" && players.data && (
+        <MergePlayerDialog player={dialog.player} players={players.data} onClose={close} />
+      )}
       {dialog?.kind === "remove" && <RemovePlayerDialog player={dialog.player} onClose={close} />}
     </div>
   )
@@ -179,7 +183,9 @@ function PlayerActions({
   const mayInvite = can("MANAGE_INVITES") && !hasAccount
   const mayResetPassword = can("MANAGE_INVITES") && hasAccount
   const mayRemove = can("REMOVE_PLAYERS") && !hasAccount
-  if (!can("EDIT_PLAYERS") && !mayInvite && !mayResetPassword && !mayRemove) {
+  // Whoever has an Account can only be the one who stays.
+  const mayMerge = can("MERGE_PLAYERS") && !hasAccount
+  if (!can("EDIT_PLAYERS") && !mayInvite && !mayResetPassword && !mayMerge && !mayRemove) {
     return null
   }
 
@@ -222,6 +228,14 @@ function PlayerActions({
             data-testid="create-reset-link"
           >
             {t("players.resetPassword")}
+          </DropdownMenuItem>
+        )}
+        {mayMerge && (
+          <DropdownMenuItem
+            onClick={() => onOpen({ kind: "merge", player })}
+            data-testid="merge-player"
+          >
+            {t("players.merge")}
           </DropdownMenuItem>
         )}
         {mayRemove && (

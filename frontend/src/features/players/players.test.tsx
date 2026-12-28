@@ -6,6 +6,7 @@ import {
   adminRole,
   anna,
   annaPlayer,
+  azul,
   bence,
   bencePlayer,
   doraPlayer,
@@ -152,7 +153,64 @@ test("removes a player only after asking", async () => {
   await expect.poll(() => page.queryByTestIdWith("player-row", "Dora")).not.toBeInTheDocument()
 })
 
-test("a player with an account can be renamed, but not invited or removed", async () => {
+test("merges a duplicate player into another one", async () => {
+  signedInAs(anna)
+  const state = playersAre(everyone, withAccounts)
+  let sent: unknown
+  server.use(
+    http.get("*/api/players/:id/merge", () => HttpResponse.json({ plays: 2, playedTogether: [] })),
+    http.post("*/api/players/:id/merge", async ({ request, params }) => {
+      sent = await request.json()
+      state.players = state.players.filter((player) => player.id !== params.id)
+      return HttpResponse.json({ plays: 2 })
+    }),
+  )
+  renderApp("/players")
+
+  await openActionsFor("Dora")
+  await userEvent.click(await page.findByTestId("merge-player"))
+  const into = await page.findByTestId("merge-into")
+  // Dora can't be merged into herself.
+  expect(into).not.toHaveTextContent("Dora")
+  expect(page.getByTestId("confirm-merge")).toBeDisabled()
+  await userEvent.selectOptions(into, bencePlayer.id)
+  expect(await page.findByTestId("merge-summary")).toHaveTextContent(
+    "2 plays move from Dora to Bence",
+  )
+  await userEvent.click(page.getByTestId("confirm-merge"))
+
+  await expect.poll(() => page.queryByTestIdWith("player-row", "Dora")).not.toBeInTheDocument()
+  expect(sent).toEqual({ intoPlayerId: bencePlayer.id })
+  expect(page.queryByTestId("merge-player-dialog")).not.toBeInTheDocument()
+})
+
+test("players of the same play can't be merged, and the dialog leads to that play", async () => {
+  signedInAs(anna)
+  playersAre(everyone, withAccounts)
+  const playId = "0193a000-0000-7000-8000-0000000000f1"
+  server.use(
+    http.get("*/api/players/:id/merge", () =>
+      HttpResponse.json({
+        plays: 2,
+        playedTogether: [
+          { playId, playedOn: "2026-03-14", game: { id: azul.id, name: azul.name } },
+        ],
+      }),
+    ),
+  )
+  renderApp("/players")
+
+  await openActionsFor("Dora")
+  await userEvent.click(await page.findByTestId("merge-player"))
+  await userEvent.selectOptions(await page.findByTestId("merge-into"), bencePlayer.id)
+
+  const link = inside(await page.findByTestId("played-together")).getByTestId("play-link")
+  expect(link).toHaveTextContent("14 March 2026, Azul")
+  expect(link).toHaveAttribute("href", `/plays/${playId}`)
+  expect(page.getByTestId("confirm-merge")).toBeDisabled()
+})
+
+test("a player with an account can be renamed, but not invited, merged away or removed", async () => {
   signedInAs(anna)
   playersAre(everyone, withAccounts)
   renderApp("/players")
@@ -161,6 +219,7 @@ test("a player with an account can be renamed, but not invited or removed", asyn
 
   expect(await page.findByTestId("rename-player")).toBeInTheDocument()
   expect(page.queryByTestId("invite")).not.toBeInTheDocument()
+  expect(page.queryByTestId("merge-player")).not.toBeInTheDocument()
   expect(page.queryByTestId("remove-player")).not.toBeInTheDocument()
 })
 

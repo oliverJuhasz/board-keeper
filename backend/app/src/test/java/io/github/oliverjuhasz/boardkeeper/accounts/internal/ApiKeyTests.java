@@ -109,6 +109,7 @@ class ApiKeyTests {
                         Permission.MANAGE_INVITES.name(),
                         Permission.MANAGE_ROLES.name(),
                         Permission.RECALCULATE_PLAYS.name(),
+                        Permission.MERGE_PLAYERS.name(),
                         Permission.EXPORT.name(),
                         Permission.IMPORT.name());
         assertDeniedToApiKey(withApiKey(apiKey, HttpMethod.GET, "/api/accounts", null));

@@ -388,7 +388,10 @@
     "players": {
       "nameTaken": "There is already a player with this name.",
       "notFound": "This player no longer exists.",
-      "inUse": "This player can't be removed: they have an account or have taken part in plays."
+      "inUse": "This player can't be removed: they have an account or have taken part in plays.",
+      "playedTogether": "These players took part in the same play, so they can't be merged. Correct that play first.",
+      "duplicateHasAccount": "This player has an account, so they have to be the one who stays.",
+      "mergedWithItself": "Choose another player to merge into."
     },
     "request": {
       "invalid": "Check what you entered and try again.",
@@ -509,6 +512,7 @@
     "invite": "Invite",
     "inviteAgain": "Invite again",
     "cancelInvite": "Cancel invite",
+    "merge": "Merge into another player",
     "remove": "Remove",
     "addDialog": {
       "title": "Add a player",
@@ -523,6 +527,18 @@
       "title": "Remove {{name}}?",
       "description": "This can't be undone.",
       "confirm": "Remove player"
+    },
+    "mergeDialog": {
+      "title": "Merge {{name}} into another player",
+      "description": "For when {{name}} is in the list twice. Their plays move to the player who stays, and {{name}} is removed.",
+      "into": "The player who stays",
+      "choose": "Choose a player",
+      "checking": "Checking their plays",
+      "noPlays": "{{name}} has no plays, so {{name}} is only removed. This can't be undone.",
+      "plays_one": "{{count}} play moves from {{name}} to {{into}}, with its results as they are. This can't be undone.",
+      "plays_other": "{{count}} plays move from {{name}} to {{into}}, with their results as they are. This can't be undone.",
+      "playedTogether": "{{name}} and {{into}} took part in the same plays, so they can't be merged yet. Correct who played in these first:",
+      "confirm": "Merge players"
     },
     "inviteDialog": {
       "title": "Invite {{name}}",
@@ -779,6 +795,10 @@
     "RECALCULATE_PLAYS": {
       "name": "Recalculate every play of a game",
       "hint": "Work out the results of every play of a game again, after the game's scoring changed."
+    },
+    "MERGE_PLAYERS": {
+      "name": "Merge players",
+      "hint": "Make one player of two who are the same person. This moves plays and removes the duplicate."
     },
     "EXPORT": {
       "name": "Export",

@@ -43,6 +43,8 @@ public enum Permission {
      * whoever may change it.
      */
     RECALCULATE_PLAYS(true),
+    /** Merge a duplicate Player into another one, which moves their Plays and removes them. */
+    MERGE_PLAYERS(true),
     /** Save the Installation's Games, Players and Plays as an Export (ADR 0020). */
     EXPORT(true),
     /**
