@@ -24,6 +24,16 @@ test("a Play recorded without a connection waits on the device, and is sent once
   await playerRow(page, ADMIN.player).getByTestId("score").fill("61")
   await playerRow(page, "Anna").getByTestId("score").fill("57")
 
+  await test.step("the device keeps who is signed in, the Games and the Players", async () => {
+    // The app saves what it loaded at most once a second, and this test is quicker than that:
+    // without waiting, the start page could be loaded again before anything was kept.
+    for (const kept of ["/api/session", "/api/games", "/api/players"]) {
+      await expect
+        .poll(() => page.evaluate(() => localStorage.getItem("boardkeeper.cache")))
+        .toContain(`"${kept}"`)
+    }
+  })
+
   await test.step("without a connection, the Play waits on the device", async () => {
     // Takes the whole browser off the network, as when a phone loses its signal.
     await context.setOffline(true)

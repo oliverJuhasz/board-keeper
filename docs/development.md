@@ -206,7 +206,7 @@ The tests in `e2e/` use Board Keeper as a person does: in Chromium, against the 
 
 **Finding elements** is the same as in the frontend's tests: see the next section.
 
-**Waiting.** Every `expect` on a locator, such as `toHaveText`, retries until it holds or five seconds pass, so a test never sleeps. Where the page itself must be loaded again, as for statistics, which catch up a moment after a Play is recorded, wrap the steps in `expect(async () => { … }).toPass()`.
+**Waiting.** Every `expect` on a locator, such as `toHaveText`, retries until it holds or five seconds pass, so a test never sleeps. Where the page itself must be loaded again, as for statistics, which catch up a moment after a Play is recorded, wrap the steps in `expect(async () => { … }).toPass()`. What the app keeps on the device is saved at most once a second, so a test that goes offline first waits, with `expect.poll`, until localStorage holds what it needs (`tests/offline.spec.ts`).
 
 **Chromium only.** The `desktop` and `phone` projects (a Pixel 7) both run Chromium. Passkeys use its built-in pretend authenticator, and a finger drag on the phone is sent through its DevTools protocol, the interface its developer tools use; both are Chromium features.
 
