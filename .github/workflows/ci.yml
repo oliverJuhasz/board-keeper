@@ -15,16 +15,23 @@ concurrency:
 # - a tag such as 1.2.3, which makes a release: the image, tagged "1.2.3" and "latest", and a
 #   GitHub Release;
 # - anything else: nothing. It is built and tested all the same.
+#
+# The jobs follow each other: "build" makes the jar, which runs on any processor; "image" packages
+# and tests it on each kind of processor; "publish" gives the images their tags; and "release"
+# makes the GitHub Release. If one fails, those after it don't run.
 jobs:
   build:
-    name: Build, test and publish
+    name: Build and test
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write # to publish the image to GitHub Container Registry
     outputs:
       # The release this run makes, such as 1.2.3; empty when it makes none.
       version: ${{ steps.release.outputs.version }}
+      # The image's name without a tag, and its tags and labels.
+      image: ${{ steps.name.outputs.image }}
+      tags: ${{ steps.image.outputs.tags }}
+      labels: ${{ steps.image.outputs.labels }}
     steps:
       # The whole history, with its tags, instead of only the newest commit: the build reads from
       # git which release it is, or how many changes it is past the newest one.
@@ -85,7 +92,7 @@ jobs:
         working-directory: frontend
         run: npm test
 
-      # The end-to-end tests are checked here, early; they run once the image is built.
+      # The end-to-end tests are checked here, early; they run in the next job, once the image is built.
       - name: "End-to-end tests: install"
         working-directory: e2e
         run: npm ci
@@ -128,17 +135,98 @@ jobs:
             exit 1
           fi
 
+      # In lower case, as registries require.
+      - name: Work out the image's name
+        id: name
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      # Works out the image's tags. Each line under "tags" is one tag, and "enable" says
+      # when it applies:
+      # - on main: "sha-<commit>", so that any change can be run again, and "snapshot";
+      # - for a release: its version, and "latest". The version is given, because the action promises
+      #   to read it from the git tag only when pushing that tag started this run. The action would
+      #   also decide by itself when to add "latest"; "latest=false" leaves that to the line here;
+      # - on other branches: the branch's name, though nothing is published from them.
+      # It also labels the image with where its source is, its commit and its licence; the licence
+      # is given here because GitHub reports it under an older name (ADR 0016).
+      - name: Work out image tags
+        id: image
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ steps.name.outputs.image }}
+          flavor: |
+            latest=false
+          tags: |
+            type=sha,enable=${{ github.ref == 'refs/heads/main' }}
+            type=raw,value=snapshot,enable=${{ github.ref == 'refs/heads/main' }}
+            type=semver,pattern={{version}},value=${{ steps.release.outputs.version }},enable=${{ steps.release.outputs.version != '' }}
+            type=raw,value=latest,enable=${{ steps.release.outputs.version != '' }}
+            type=ref,event=branch,enable=${{ github.ref != 'refs/heads/main' }}
+          labels: |
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
+
+      # Hands the jar to the next job, which runs on other machines.
+      - name: Keep the jar for the images
+        uses: actions/upload-artifact@v7
+        with:
+          name: jar
+          path: backend/app/target/board-keeper.jar
+          if-no-files-found: error
+          retention-days: 1
+
+  # Runs once for each processor, at the same time, on a machine that has it: amd64 is Intel and
+  # AMD, arm64 is 64-bit ARM, such as a Raspberry Pi. So each image is tested as it will run
+  # (ADR 0024), where building both on one machine would have to emulate the other processor.
+  image:
+    name: Image for ${{ matrix.architecture }}
+    needs: build
+    strategy:
+      # Lets the other one finish when one fails, to show whether the processor matters.
+      fail-fast: false
+      matrix:
+        include:
+          - architecture: amd64
+            runner: ubuntu-latest
+          - architecture: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write # to push the image to GitHub Container Registry
+    outputs:
+      # Each run of this job fills in only the one of its own processor.
+      digest-amd64: ${{ steps.digest.outputs.amd64 }}
+      digest-arm64: ${{ steps.digest.outputs.arm64 }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Fetch the jar
+        uses: actions/download-artifact@v8
+        with:
+          name: jar
+          path: backend/app/target
+
       - uses: docker/setup-buildx-action@v4
 
       # Built into the runner's own Docker ("load"), under the name the end-to-end tests start by
       # default, and published further down only once they pass. Building also proves that the
-      # Dockerfile works on every branch.
+      # Dockerfile works on every branch, and for each processor.
       - name: Build the image
         uses: docker/build-push-action@v7
         with:
           context: .
           load: true
           tags: board-keeper:local
+
+      - name: "End-to-end tests: install"
+        working-directory: e2e
+        run: npm ci
 
       # Only Chromium, which the tests use. Playwright advises downloading it each time rather
       # than caching it: restoring a cache takes about as long. "--with-deps" also installs the
@@ -160,58 +248,81 @@ jobs:
         if: failure() && steps.e2e.outcome == 'failure'
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.architecture }}
           path: e2e/playwright-report/
           retention-days: 14
 
       - name: Log in to GitHub Container Registry
-        if: github.ref == 'refs/heads/main' || steps.release.outputs.version != ''
+        if: github.ref == 'refs/heads/main' || needs.build.outputs.version != ''
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Works out the image's name (in lower case, as registries require) and its tags. Each line
-      # under "tags" is one tag, and "enable" says when it applies:
-      # - on main: "sha-<commit>", so that any change can be run again, and "snapshot";
-      # - for a release: its version, and "latest". The version is given, because the action promises
-      #   to read it from the git tag only when pushing that tag started this run. The action would
-      #   also decide by itself when to add "latest"; "latest=false" leaves that to the line here;
-      # - on other branches: the branch's name, though nothing is published from them.
-      # It also labels the image with where its source is, its commit and its licence; the licence
-      # is given here because GitHub reports it under an older name (ADR 0016).
-      - name: Work out image tags
-        id: image
-        uses: docker/metadata-action@v6
-        with:
-          images: ghcr.io/${{ github.repository }}
-          flavor: |
-            latest=false
-          tags: |
-            type=sha,enable=${{ github.ref == 'refs/heads/main' }}
-            type=raw,value=snapshot,enable=${{ github.ref == 'refs/heads/main' }}
-            type=semver,pattern={{version}},value=${{ steps.release.outputs.version }},enable=${{ steps.release.outputs.version != '' }}
-            type=raw,value=latest,enable=${{ steps.release.outputs.version != '' }}
-            type=ref,event=branch,enable=${{ github.ref != 'refs/heads/main' }}
-          labels: |
-            org.opencontainers.image.licenses=AGPL-3.0-or-later
-
-      # The image the tests passed with, from the build's cache, now with its tags and labels.
-      - name: Publish the image, from main and for a release
-        if: github.ref == 'refs/heads/main' || steps.release.outputs.version != ''
+      # The image the tests passed with, from the build's cache, now with its labels. It has no tag
+      # yet, so nobody gets it: it is known only by its digest, a checksum of what is in it, until
+      # the next job has the images for every processor.
+      - name: Push the image, from main and for a release
+        id: push
+        if: github.ref == 'refs/heads/main' || needs.build.outputs.version != ''
         uses: docker/build-push-action@v7
         with:
           context: .
-          push: true
-          tags: ${{ steps.image.outputs.tags }}
-          labels: ${{ steps.image.outputs.labels }}
+          outputs: type=image,name=${{ needs.build.outputs.image }},push-by-digest=true,name-canonical=true,push=true
+          labels: ${{ needs.build.outputs.labels }}
+
+      - name: Pass on the image's digest
+        id: digest
+        if: steps.push.outputs.digest != ''
+        env:
+          ARCHITECTURE: ${{ matrix.architecture }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: echo "$ARCHITECTURE=$DIGEST" >> "$GITHUB_OUTPUT"
+
+  # Puts the images under one name, once every one of them has passed its tests. A tag then stands
+  # for a list of images, and Docker picks the one for the machine it runs on.
+  publish:
+    name: Publish the image
+    needs: [build, image]
+    if: github.ref == 'refs/heads/main' || needs.build.outputs.version != ''
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write # to add the tags in GitHub Container Registry
+    steps:
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag the images as one
+        env:
+          IMAGE: ${{ needs.build.outputs.image }}
+          TAGS: ${{ needs.build.outputs.tags }}
+          AMD64: ${{ needs.image.outputs.digest-amd64 }}
+          ARM64: ${{ needs.image.outputs.digest-arm64 }}
+        run: |
+          # Without a digest, a tag would silently lack an image.
+          if [[ -z "$AMD64" || -z "$ARM64" ]]; then
+            echo "::error::The image for a processor is missing (amd64: '$AMD64', arm64: '$ARM64')."
+            exit 1
+          fi
+          # TAGS has one tag per line, each with the image's name in front.
+          options=()
+          while read -r tag; do
+            options+=(--tag "$tag")
+          done <<< "$TAGS"
+          docker buildx imagetools create "${options[@]}" "$IMAGE@$AMD64" "$IMAGE@$ARM64"
 
   # Publishes a release on GitHub, once its image is there. A job of its own, so that nothing but
   # this may write to the repository.
   release:
     name: Publish the GitHub Release
-    needs: build
+    needs: [build, publish]
     if: needs.build.outputs.version != ''
     runs-on: ubuntu-latest
     permissions:

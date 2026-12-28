@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Images for 64-bit ARM (`arm64`), such as a Raspberry Pi 4 or 5 with a 64-bit system, beside those for Intel and AMD. They have the same name and tags, and Docker picks the right one by itself.
+
 ### Security
 
 - Sign-in attempts are limited. After 10 wrong passwords for one username from one address, or 50 from that address over all usernames, Board Keeper checks no more passwords from there for 15 minutes. Passkeys keep working. If you run Board Keeper behind a reverse proxy, check that it sends `X-Forwarded-For`: without it, all visitors count as one address.
