@@ -7,14 +7,17 @@ import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.min;
 
+import io.github.oliverjuhasz.boardkeeper.jooq.tables.StatsResult;
 import io.github.oliverjuhasz.boardkeeper.plays.Play;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.jooq.AggregateFunction;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
+import org.jooq.Field;
 import org.jooq.JSONB;
 import org.springframework.stereotype.Repository;
 import tools.jackson.core.type.TypeReference;
@@ -254,9 +257,91 @@ class StatsRepository {
                                 null)));
     }
 
+    /** A Player's record against each other Player they played against. */
+    List<OpponentRecord> recordsAgainstOpponents(UUID playerId) {
+        StatsResult opponent = STATS_RESULT.as("opponent");
+        HeadToHeadCounts counts = headToHeadCounts(opponent);
+        return dsl.select(opponent.PLAYER_ID, counts.plays(), counts.ahead(), counts.behind(), counts.tied())
+                .from(STATS_RESULT)
+                .join(STATS_PLAY)
+                .on(STATS_PLAY.PLAY_ID.eq(STATS_RESULT.PLAY_ID))
+                // The table joined with itself: each Result of the Player beside every other
+                // Player's Result in the same Play.
+                .join(opponent)
+                .on(opponent.PLAY_ID.eq(STATS_RESULT.PLAY_ID), opponent.PLAYER_ID.ne(STATS_RESULT.PLAYER_ID))
+                // A Solo Play has no other Player, so the join leaves it out by itself.
+                .where(STATS_RESULT.PLAYER_ID.eq(playerId), STATS_PLAY.COOPERATIVE.isFalse())
+                .groupBy(opponent.PLAYER_ID)
+                .fetch(row -> new OpponentRecord(
+                        row.value1(), new HeadToHead(row.value2(), row.value3(), row.value4(), row.value5())));
+    }
+
+    /** A Player's record against one other Player in each Game, the Game they met in most first. */
+    List<GameRecord> recordsPerGame(UUID playerId, UUID opponentId) {
+        StatsResult opponent = STATS_RESULT.as("opponent");
+        HeadToHeadCounts counts = headToHeadCounts(opponent);
+        return dsl.select(
+                        STATS_PLAY.GAME_ID,
+                        max(STATS_PLAY.PLAYED_ON),
+                        counts.plays(),
+                        counts.ahead(),
+                        counts.behind(),
+                        counts.tied())
+                .from(STATS_RESULT)
+                .join(STATS_PLAY)
+                .on(STATS_PLAY.PLAY_ID.eq(STATS_RESULT.PLAY_ID))
+                .join(opponent)
+                .on(opponent.PLAY_ID.eq(STATS_RESULT.PLAY_ID), opponent.PLAYER_ID.ne(STATS_RESULT.PLAYER_ID))
+                .where(
+                        STATS_RESULT.PLAYER_ID.eq(playerId),
+                        opponent.PLAYER_ID.eq(opponentId),
+                        STATS_PLAY.COOPERATIVE.isFalse())
+                .groupBy(STATS_PLAY.GAME_ID)
+                .orderBy(count().desc(), max(STATS_PLAY.PLAYED_ON).desc(), STATS_PLAY.GAME_ID)
+                .fetch(row -> new GameRecord(
+                        row.value1(),
+                        row.value2(),
+                        new HeadToHead(row.value3(), row.value4(), row.value5(), row.value6())));
+    }
+
+    /**
+     * Who finished ahead: the Player with the better Placing. A Play recorded with only the winner
+     * has no Placings, so there the winner is ahead of whoever didn't win, and two winners are
+     * tied. Of two Players who both didn't win such a Play, nobody knows who was ahead: it counts
+     * in the Plays only.
+     */
+    private static HeadToHeadCounts headToHeadCounts(StatsResult opponent) {
+        // A comparison with null is neither true nor false in SQL, so a Play without Placings
+        // never meets the first half of these conditions.
+        Condition ahead = STATS_RESULT.PLACING.lt(opponent.PLACING)
+                .or(STATS_RESULT.PLACING.isNull().and(STATS_RESULT.WON.isTrue()).and(opponent.WON.isFalse()));
+        Condition behind = STATS_RESULT.PLACING.gt(opponent.PLACING)
+                .or(STATS_RESULT.PLACING.isNull().and(STATS_RESULT.WON.isFalse()).and(opponent.WON.isTrue()));
+        Condition tied = STATS_RESULT.PLACING.eq(opponent.PLACING)
+                .or(STATS_RESULT.PLACING.isNull().and(STATS_RESULT.WON.isTrue()).and(opponent.WON.isTrue()));
+        return new HeadToHeadCounts(
+                count(), count().filterWhere(ahead), count().filterWhere(behind), count().filterWhere(tied));
+    }
+
     private static Double toDouble(BigDecimal value) {
         return value == null ? null : value.doubleValue();
     }
+
+    /** The columns that count a head-to-head record. */
+    private record HeadToHeadCounts(
+            AggregateFunction<Integer> plays, Field<Integer> ahead, Field<Integer> behind, Field<Integer> tied) {}
+
+    /**
+     * How a Player did against another in the Plays in which they played against each other.
+     *
+     * @param plays all of those Plays: more than the other three together when it isn't known of
+     *     some who finished ahead
+     */
+    record HeadToHead(int plays, int ahead, int behind, int tied) {}
+
+    record OpponentRecord(UUID opponentId, HeadToHead record) {}
+
+    record GameRecord(UUID gameId, LocalDate lastPlayedOn, HeadToHead record) {}
 
     record PlayCount(int plays, LocalDate lastPlayedOn) {}
 

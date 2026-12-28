@@ -110,6 +110,23 @@ class StatsToolsTests {
     }
 
     @Test
+    void aHeadToHeadRecordNamesEachGame() {
+        try (TestAgent agent = TestAgent.connect(port, accounts.apiKey("recorder"))) {
+            JsonNode answer = eventually(() -> {
+                JsonNode found = agent.answer(
+                        "head_to_head_record", Map.of("playerId", anna.toString(), "opponentId", dora.toString()));
+                assertThat(found.get("record").get("plays").asInt()).isEqualTo(2);
+                return found;
+            });
+
+            assertThat(answer.get("record").get("ahead").asInt()).isEqualTo(1);
+            assertThat(answer.get("record").get("behind").asInt()).isEqualTo(1);
+            assertThat(answer.get("record").get("games")).hasSize(2);
+            assertThat(answer.get("names").get(azul.toString()).asString()).isEqualTo("Azul");
+        }
+    }
+
+    @Test
     void aPlayerThatDoesNotExistIsRefusedWithTheApisCode() {
         try (TestAgent agent = TestAgent.connect(port, accounts.apiKey("recorder"))) {
             JsonNode refusal = agent.refusal("player_statistics", Map.of("playerId", UUID.randomUUID().toString()));

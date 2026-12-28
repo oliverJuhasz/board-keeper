@@ -84,6 +84,10 @@ _Avoid_: Score, outcome
 A Player's position at the end of a competitive Play. Tied Players share a Placing, and everyone in first Placing has won.
 _Avoid_: Rank, position
 
+**Head-to-head Record**:
+How one Player did against another in the competitive Plays both took part in, whoever else played: how often they finished ahead, behind or tied. The better Placing is ahead. In a Play recorded with only the winner, the winner is ahead of the others, and of two Players who both didn't win it, it isn't known who was.
+_Avoid_: Rivalry, matchup, duel
+
 **Recalculation**:
 Running a Game Module's scoring again over the values recorded for past Plays, replacing their stored Results. It happens only on request.
 _Avoid_: Rescoring

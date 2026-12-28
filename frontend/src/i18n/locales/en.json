@@ -812,7 +812,10 @@
       "bestScore": "Best score",
       "averageScore": "Average score",
       "averagePlacing": "Average placing",
-      "victoryType": "Won by"
+      "victoryType": "Won by",
+      "ahead": "Ahead",
+      "behind": "Behind",
+      "tied": "Tied"
     },
     "game": {
       "played_one": "Played once",
@@ -849,6 +852,21 @@
       "winsAgainstOthers": "Wins against others",
       "winsTogether": "Wins together",
       "allPlays": "All plays of {{name}}"
+    },
+    "headToHead": {
+      "title": "Head-to-head",
+      "pageTitle": "{{name}} against {{opponent}}",
+      "hint": "Ahead means a better placing than the other, not always a win. Cooperative plays don't count.",
+      "perGame": "{{name}}, game by game",
+      "played_one": "Played against each other once",
+      "played_other": "Played against each other {{count}} times",
+      "neverPlayed": "Haven't played against each other yet",
+      "empty": "Their record starts with the first play against each other. Cooperative plays don't count.",
+      "finishedAhead": "{{name}} finished ahead",
+      "unknown_one": "In 1 play only the winner was recorded, and it was neither of them, so it isn't known who finished ahead.",
+      "unknown_other": "In {{count}} plays only the winner was recorded, and it was neither of them, so it isn't known who finished ahead.",
+      "playsWith": "All your plays with {{name}}",
+      "statisticsOf": "Statistics of {{name}}"
     }
   }
 }

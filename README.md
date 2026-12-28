@@ -44,6 +44,7 @@ A self-hosted web app for recording board game Plays and scores. It runs as a co
 - the play history, filterable by "my plays", Game, Player and date, with editing and deleting Plays according to Permissions
 - Recalculation: scoring a Play again with its Game Module as it is now, or, for an Admin, every Play of a Game at once
 - statistics per Game and per Player: wins and win rates, best and average scores, average Placings, averages per row of a score pad, and Cooperative and Solo Plays on their own
+- Head-to-head Records: how often one Player finished ahead of another, in all and for each Game
 - installing Board Keeper as an app on a phone's home screen, with a notice when a new version is ready
 - recording Plays without a connection: they wait on the device and are sent once Board Keeper can be reached
 - Roles made of fine-grained Permissions, with pages for managing Roles and Accounts

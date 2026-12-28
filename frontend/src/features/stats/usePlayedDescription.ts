@@ -6,9 +6,9 @@ import { formatRecentDay } from "@/lib/dates"
  * yesterday", or the text given for when nothing was played yet.
  *
  * @param page whose statistics they are. Hungarian says "played" differently of a Game, which
- *     the group played, and of a Player, who played.
+ *     the group played, and of a Player, who played; two Players played against each other.
  */
-export function usePlayedDescription(page: "game" | "player") {
+export function usePlayedDescription(page: "game" | "player" | "headToHead") {
   const { t } = useTranslation()
 
   return ({ plays, lastPlayedOn }: { plays: number; lastPlayedOn?: string }, notYet: string) =>

@@ -61,4 +61,17 @@ test("a competitive Play of a Generic Game is recorded, and shows in the history
     ).toContainText("0 of 1")
     await expectAccessible(page)
   })
+
+  await test.step("a Player's page leads to their Head-to-head Record against another", async () => {
+    await page.getByTestId("stats-link").filter({ hasText: ADMIN.player }).click()
+    await expect(page).toHaveURL(/\/players\/[\w-]+$/)
+    await expectAccessible(page)
+    // Dora came second: ahead of Bence, though neither of them won.
+    await page.getByTestId("head-to-head-link").filter({ hasText: "Bence" }).click()
+    await expect(page).toHaveURL(/\/against\/[\w-]+$/)
+    const record = page.getByTestId("stats-row").filter({ hasText: GENERIC_GAME })
+    await expect(record.getByTestId("ahead")).toHaveText("1")
+    await expect(record.getByTestId("behind")).toHaveText("0")
+    await expectAccessible(page)
+  })
 })

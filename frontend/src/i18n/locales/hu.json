@@ -812,7 +812,10 @@
       "bestScore": "Legjobb pontszám",
       "averageScore": "Átlagos pontszám",
       "averagePlacing": "Átlagos helyezés",
-      "victoryType": "Győzelem módja"
+      "victoryType": "Győzelem módja",
+      "ahead": "Előrébb",
+      "behind": "Hátrébb",
+      "tied": "Döntetlen"
     },
     "game": {
       "played_one": "Egyszer játszottátok",
@@ -849,6 +852,21 @@
       "winsAgainstOthers": "Győzelmek mások ellen",
       "winsTogether": "Közös győzelmek",
       "allPlays": "Összes parti: {{name}}"
+    },
+    "headToHead": {
+      "title": "Egymás elleni mérleg",
+      "pageTitle": "{{name}} és {{opponent}} egymás ellen",
+      "hint": "Az „előrébb” jobb helyezést jelent a másiknál, nem mindig győzelmet. A kooperatív partik nem számítanak.",
+      "perGame": "{{name}} mérlege játékonként",
+      "played_one": "Egyszer játszottak egymás ellen",
+      "played_other": "{{count}} alkalommal játszottak egymás ellen",
+      "neverPlayed": "Még nem játszottak egymás ellen",
+      "empty": "A mérleg az első egymás elleni partival indul. A kooperatív partik nem számítanak.",
+      "finishedAhead": "{{name}} végzett előrébb",
+      "unknown_one": "1 partiban csak a győztest rögzítették, és az egyikük sem volt, ezért nem tudni, ki végzett előrébb.",
+      "unknown_other": "{{count}} partiban csak a győztest rögzítették, és az egyikük sem volt, ezért nem tudni, ki végzett előrébb.",
+      "playsWith": "Összes partid vele: {{name}}",
+      "statisticsOf": "Statisztika: {{name}}"
     }
   }
 }

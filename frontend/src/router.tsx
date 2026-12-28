@@ -105,6 +105,12 @@ export function appRoutes(): RouteObject[] {
           },
         },
         {
+          path: "players/:id/against/:opponentId",
+          lazy: {
+            Component: async () => (await import("./features/stats/HeadToHeadPage")).HeadToHeadPage,
+          },
+        },
+        {
           path: "plays",
           lazy: { Component: async () => (await import("./features/plays/PlaysPage")).PlaysPage },
         },
