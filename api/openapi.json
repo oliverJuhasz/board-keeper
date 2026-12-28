@@ -1,5 +1,16 @@
 {
   "components" : {
+    "parameters" : {
+      "apiVersion" : {
+        "description" : "The version of the API the program was written for. Without it, version 1.",
+        "in" : "header",
+        "name" : "API-Version",
+        "schema" : {
+          "default" : "1",
+          "type" : "string"
+        }
+      }
+    },
     "schemas" : {
       "About" : {
         "properties" : {
@@ -2342,7 +2353,10 @@
         },
         "summary" : "About the running version",
         "tags" : [ "About" ]
-      }
+      },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ]
     },
     "/api/account/api-keys" : {
       "get" : {
@@ -2376,6 +2390,9 @@
         "summary" : "List your own API Keys",
         "tags" : [ "API Keys" ]
       },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "post" : {
         "description" : "Confirmed with either your password or one of your passkeys. The answer holds the API Key's secret, which is not stored and cannot be shown again.",
         "operationId" : "createApiKey",
@@ -2416,6 +2433,9 @@
       }
     },
     "/api/account/api-keys/passkey-options" : {
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "post" : {
         "description" : "Answers the options for navigator.credentials.get(), naming your own passkeys. Send what it returns as the passkey of POST /api/account/api-keys. The code passkeys.unavailable means this installation offers no passkeys.",
         "operationId" : "startConfirmingApiKey",
@@ -2475,9 +2495,15 @@
         },
         "summary" : "Delete one of your own API Keys",
         "tags" : [ "API Keys" ]
-      }
+      },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ]
     },
     "/api/account/language" : {
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "put" : {
         "operationId" : "setOwnLanguage",
         "requestBody" : {
@@ -2541,6 +2567,9 @@
         "summary" : "List your own passkeys",
         "tags" : [ "Passkeys" ]
       },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "post" : {
         "description" : "With the browser's answer to the options from POST /api/account/passkeys/options. The options are good for one try.",
         "operationId" : "addPasskey",
@@ -2581,6 +2610,9 @@
       }
     },
     "/api/account/passkeys/options" : {
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "post" : {
         "description" : "Answers the options for navigator.credentials.create(). Send what it returns to POST /api/account/passkeys. The code passkeys.unavailable means this installation offers no passkeys.",
         "operationId" : "startAddingPasskey",
@@ -2638,9 +2670,15 @@
         },
         "summary" : "Remove one of your own passkeys",
         "tags" : [ "Passkeys" ]
-      }
+      },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ]
     },
     "/api/account/password" : {
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "put" : {
         "description" : "Needs the current password. Signs the Account out on every other device.",
         "operationId" : "changeOwnPassword",
@@ -2703,9 +2741,15 @@
         },
         "summary" : "List the Accounts by username",
         "tags" : [ "Accounts" ]
-      }
+      },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ]
     },
     "/api/accounts/{id}/disabled" : {
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "put" : {
         "description" : "A disabled Account cannot sign in, is signed out everywhere, and loses its API Keys. Its Player and history stay.",
         "operationId" : "setAccountDisabled",
@@ -2748,6 +2792,9 @@
       }
     },
     "/api/accounts/{id}/roles" : {
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "put" : {
         "description" : "The last Admin who can sign in keeps the Admin Role.",
         "operationId" : "setAccountRoles",
@@ -2816,7 +2863,10 @@
         },
         "summary" : "Which Players have an Account",
         "tags" : [ "Claims" ]
-      }
+      },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ]
     },
     "/api/export" : {
       "get" : {
@@ -2846,7 +2896,10 @@
         },
         "summary" : "Make an Export",
         "tags" : [ "Export and import" ]
-      }
+      },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ]
     },
     "/api/game-modules" : {
       "get" : {
@@ -2878,7 +2931,10 @@
         },
         "summary" : "List the installed Game Modules",
         "tags" : [ "Game Modules" ]
-      }
+      },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ]
     },
     "/api/game-modules/texts/{language}" : {
       "get" : {
@@ -2920,7 +2976,10 @@
         },
         "summary" : "The texts of every installed Game Module in one language, by name",
         "tags" : [ "Game Modules" ]
-      }
+      },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ]
     },
     "/api/games" : {
       "get" : {
@@ -2953,6 +3012,9 @@
         "summary" : "List the Games in the catalogue by name",
         "tags" : [ "Games" ]
       },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "post" : {
         "description" : "A Game added this way is scored by the Generic Module.",
         "operationId" : "createGame",
@@ -3040,7 +3102,10 @@
         },
         "summary" : "Search a Game's Rulebooks for words",
         "tags" : [ "Rulebooks" ]
-      }
+      },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ]
     },
     "/api/games/{gameId}/rulebooks" : {
       "get" : {
@@ -3082,7 +3147,10 @@
         },
         "summary" : "List a Game's Rulebooks by title",
         "tags" : [ "Rulebooks" ]
-      }
+      },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ]
     },
     "/api/games/{gameId}/rulebooks/{rulebook}" : {
       "get" : {
@@ -3128,7 +3196,10 @@
         },
         "summary" : "A whole Rulebook, with its contents",
         "tags" : [ "Rulebooks" ]
-      }
+      },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ]
     },
     "/api/games/{gameId}/rulebooks/{rulebook}/sections/{section}" : {
       "get" : {
@@ -3182,7 +3253,10 @@
         },
         "summary" : "One section of a Rulebook, with every section under it",
         "tags" : [ "Rulebooks" ]
-      }
+      },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ]
     },
     "/api/games/{id}" : {
       "delete" : {
@@ -3215,6 +3289,9 @@
         "summary" : "Remove a Game",
         "tags" : [ "Games" ]
       },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "put" : {
         "description" : "Not for a Game with a Game Module of its own.",
         "operationId" : "updateGame",
@@ -3308,9 +3385,15 @@
         },
         "summary" : "A Game's Icon",
         "tags" : [ "Games" ]
-      }
+      },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ]
     },
     "/api/import" : {
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "post" : {
         "description" : "Adds the Plays of an Export that aren't here yet, as they were where they were recorded: with their ids, their Results, and who recorded them and when. Plays that are here already are left as they are, and Plays this Installation can't take are listed. Each of the file's Players becomes the Player here that was chosen for them, or a new one; each of its Games becomes the Game it was reviewed to match, or a new one. Either all of it happens, or, when something fails, nothing. For Admins only.",
         "operationId" : "importExport",
@@ -3351,6 +3434,9 @@
       }
     },
     "/api/import/review" : {
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "post" : {
         "description" : "What importing an Export would do, without changing anything: where the Plays of each of its Games would go, which Player here has the name of each of its Players, how many of its Plays are here already, and which ones this Installation can't take, and why. An Export this Board Keeper can't read is answered with imports.notAnExport, imports.formatTooNew or imports.fileBroken. For Admins only.",
         "operationId" : "reviewImport",
@@ -3421,6 +3507,9 @@
         "summary" : "List the open Invites",
         "tags" : [ "Invites" ]
       },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "post" : {
         "description" : "Replaces any earlier Invite for the same Player. The answer holds the link's token, which cannot be asked for again.",
         "operationId" : "createInvite",
@@ -3489,7 +3578,10 @@
         },
         "summary" : "Cancel an Invite",
         "tags" : [ "Invites" ]
-      }
+      },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ]
     },
     "/api/password-reset/{token}" : {
       "get" : {
@@ -3528,6 +3620,9 @@
         "summary" : "Whose password a Reset Link is for",
         "tags" : [ "Reset Links" ]
       },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "post" : {
         "description" : "Open to everyone. Uses the link up and signs the Account out everywhere else.",
         "operationId" : "resetPassword",
@@ -3606,6 +3701,9 @@
         "summary" : "List the Players by name",
         "tags" : [ "Players" ]
       },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "post" : {
         "operationId" : "createPlayer",
         "requestBody" : {
@@ -3675,6 +3773,9 @@
         "summary" : "Remove a Player",
         "tags" : [ "Players" ]
       },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "put" : {
         "operationId" : "renamePlayer",
         "parameters" : [ {
@@ -3810,6 +3911,9 @@
         "summary" : "List the Plays, newest first",
         "tags" : [ "Plays" ]
       },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "post" : {
         "description" : "The Game's Game Module works out the Results from what is entered. What it refuses is answered with the code plays.invalidEntry and the module's reason.",
         "operationId" : "recordPlay",
@@ -3880,9 +3984,15 @@
         },
         "summary" : "When each Game was last played",
         "tags" : [ "Plays" ]
-      }
+      },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ]
     },
     "/api/plays/preview" : {
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "post" : {
         "description" : "For a form that shows totals and Placings while it is filled in. \"tieForRecorder\" names the Players of a tie for first place that the scores cannot decide: ask the recorder who won it, and mark that Player as winner.",
         "operationId" : "previewPlay",
@@ -3923,6 +4033,9 @@
       }
     },
     "/api/plays/recalculation" : {
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "post" : {
         "description" : "Recalculates each Play of the Game as for a single Play. The Plays the module refuses now keep their Results, and are listed with the reason. For Admins only.",
         "operationId" : "recalculateGame",
@@ -4028,6 +4141,9 @@
         "summary" : "Show a Play with its Results",
         "tags" : [ "Plays" ]
       },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "put" : {
         "description" : "Replaces everything that was entered for the Play and works out its Results again. The Game has to stay the same. Who may do this depends on the Play: see \"canChange\".",
         "operationId" : "changePlay",
@@ -4077,6 +4193,9 @@
       }
     },
     "/api/plays/{id}/recalculation" : {
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "post" : {
         "description" : "Runs the Game Module that scored the Play over what was entered for it again, and keeps the new Results if they differ, for example after a fix to the module's scoring. A Play the module refuses now keeps its Results: plays.invalidEntry. Who may do this depends on the Play: see \"canChange\".",
         "operationId" : "recalculatePlay",
@@ -4151,6 +4270,9 @@
         "summary" : "Who an Invite's link is for",
         "tags" : [ "Registration" ]
       },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "post" : {
         "operationId" : "register",
         "parameters" : [ {
@@ -4198,6 +4320,9 @@
       }
     },
     "/api/reset-links" : {
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "post" : {
         "description" : "Replaces any earlier Reset Link for the same Account. The answer holds the link's token, which cannot be asked for again.",
         "operationId" : "createResetLink",
@@ -4269,6 +4394,9 @@
         "summary" : "List the Roles with their Permissions",
         "tags" : [ "Roles" ]
       },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "post" : {
         "description" : "It cannot hold the Permissions that are for Admins only.",
         "operationId" : "createRole",
@@ -4339,6 +4467,9 @@
         "summary" : "Delete a Role",
         "tags" : [ "Roles" ]
       },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "put" : {
         "description" : "The Admin Role cannot be changed. The Member Role keeps its name.",
         "operationId" : "updateRole",
@@ -4418,7 +4549,10 @@
         },
         "summary" : "List the Rulebooks of every Game that has any, by the Game's name",
         "tags" : [ "Rulebooks" ]
-      }
+      },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ]
     },
     "/api/session" : {
       "delete" : {
@@ -4469,6 +4603,9 @@
         "summary" : "Who is signed in",
         "tags" : [ "Session" ]
       },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "post" : {
         "description" : "Open to everyone. After too many wrong passwords from one address, it answers 429 with the code session.tooManyAttempts for 15 minutes, whether or not the password is right.",
         "operationId" : "signIn",
@@ -4509,6 +4646,9 @@
       }
     },
     "/api/session/passkey" : {
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "post" : {
         "description" : "Open to everyone. With the browser's answer to the options from POST /api/session/passkey/options.",
         "operationId" : "signInWithPasskey",
@@ -4549,6 +4689,9 @@
       }
     },
     "/api/session/passkey/options" : {
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "post" : {
         "description" : "Open to everyone. Answers the options for navigator.credentials.get(). Send what it returns to POST /api/session/passkey.",
         "operationId" : "startPasskeySignIn",
@@ -4606,6 +4749,9 @@
         "summary" : "Whether this installation still needs its first Admin",
         "tags" : [ "Setup" ]
       },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ],
       "post" : {
         "description" : "Works once, with the token from the link in the server's log.",
         "operationId" : "setUp",
@@ -4682,7 +4828,10 @@
         },
         "summary" : "Statistics of a Game",
         "tags" : [ "Statistics" ]
-      }
+      },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ]
     },
     "/api/stats/players/{playerId}" : {
       "get" : {
@@ -4721,7 +4870,10 @@
         },
         "summary" : "Statistics of a Player",
         "tags" : [ "Statistics" ]
-      }
+      },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ]
     }
   },
   "security" : [ {

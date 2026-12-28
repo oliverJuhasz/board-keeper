@@ -5,10 +5,14 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.info.License;
 import io.swagger.v3.oas.models.media.ObjectSchema;
+import io.swagger.v3.oas.models.media.StringSchema;
+import io.swagger.v3.oas.models.parameters.HeaderParameter;
+import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
 import java.util.List;
+import org.springdoc.core.customizers.GlobalOpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -16,6 +20,7 @@ import org.springframework.context.annotation.Configuration;
 class ApiDocumentationConfiguration {
 
     private static final String API_KEY = "apiKey";
+    private static final String API_VERSION = "apiVersion";
 
     /** The header of the OpenAPI description that springdoc builds from the controllers. */
     @Bean
@@ -40,10 +45,27 @@ class ApiDocumentationConfiguration {
                                         .type(SecurityScheme.Type.HTTP)
                                         .scheme("bearer")
                                         .description("An API Key, created on the settings page. It starts with bk_."))
+                        .addParameters(
+                                API_VERSION,
+                                new HeaderParameter()
+                                        .name("API-Version")
+                                        .description("The version of the API the program was written for. Without it, version 1.")
+                                        .schema(new StringSchema()._default("1")))
                         .addSchemas(
                                 "WebAuthnJson",
                                 new ObjectSchema()
                                         .additionalProperties(true)
                                         .description("WebAuthn options or a credential, in the JSON form of WebAuthn Level 3")));
+    }
+
+    /**
+     * Describes the {@code API-Version} header (ADR 0027) at every address. springdoc describes it
+     * by itself only for a controller method that names a version, and so far none does.
+     */
+    @Bean
+    GlobalOpenApiCustomizer apiVersionHeader() {
+        return openApi -> openApi.getPaths()
+                .values()
+                .forEach(path -> path.addParametersItem(new Parameter().$ref("#/components/parameters/" + API_VERSION)));
     }
 }

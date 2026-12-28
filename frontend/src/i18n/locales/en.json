@@ -391,7 +391,8 @@
       "inUse": "This player can't be removed: they have an account or have taken part in plays."
     },
     "request": {
-      "invalid": "Check what you entered and try again."
+      "invalid": "Check what you entered and try again.",
+      "unknownApiVersion": "This version of the API doesn't exist here."
     },
     "invites": {
       "notValid": "This invite link doesn't work any more. Ask for a new one.",

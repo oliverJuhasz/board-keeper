@@ -39,7 +39,6 @@ Changing Plays without a connection, teams, unfinished plays, game nights, impor
 - Merging duplicate Players. The model must not rule it out.
 - Head-to-head records, streaks and charts.
 - Signing in through an outside provider.
-- Versioning the API, before Board Keeper is published. Until then the API changes along with the frontend, so a script that uses it may need changing after an update.
 - Moving to Maven 4 once it is released. Its new pom format no longer needs each module to repeat its parent's version.
 - OAuth for the MCP server, for assistants that accept nothing else, such as ChatGPT's connectors. Each Installation switches it on, and it is off by default; API Keys keep working at `/mcp` (ADR 0025). It will need `BOARDKEEPER_URL`, and its ADR will supersede ADR 0017. Its details are settled when it starts: how clients register, the consent page, how long a sign-in lasts, what it may do, and how an Account sees and cuts off its connected agents.
 - An Export of part of the record, narrowed as the play history is: to a Game, a Player, a period or "my plays".
