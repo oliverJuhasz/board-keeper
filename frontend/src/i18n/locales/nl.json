@@ -391,7 +391,8 @@
       "inUse": "Deze speler kan niet worden verwijderd: hij of zij heeft een account of heeft aan partijen meegedaan."
     },
     "request": {
-      "invalid": "Controleer wat je hebt ingevuld en probeer het opnieuw."
+      "invalid": "Controleer wat je hebt ingevuld en probeer het opnieuw.",
+      "unknownApiVersion": "Deze versie van de API bestaat hier niet."
     },
     "invites": {
       "notValid": "Deze uitnodigingslink werkt niet meer. Vraag een nieuwe aan.",

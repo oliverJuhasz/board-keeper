@@ -134,6 +134,8 @@ It prints a one-time link such as `/reset-password/…`. Add it to your address 
 
 A script or an AI agent can use Board Keeper with an API Key, which someone creates on their settings page. It acts as their Account, but never does Admin work. Admins may use API Keys from the start; to let others, give the permission "Use API keys" to one of their Roles. Taking it away stops their API Keys at once, and disabling an Account deletes them. The API is described at `/swagger-ui.html` on your installation.
 
+A script should name the version of the API it was written for in a header, `API-Version: 1`, and ignore fields it doesn't know. When something an API Key can use changes in a way that would break scripts, it gets a new version, and the old one stays until a release with a new first number, such as 2.0.0, takes it away. Without the header, a script gets version 1.
+
 ### AI agents
 
 AI agents, such as Claude, use Board Keeper through its MCP server at `/mcp` on your installation, with an API Key like any other program: they can record Plays, look up the play history and statistics, and keep the Games and Players, as far as the Account may. They can also look a rule up, if you add [Rulebooks](#rulebooks). Each person finds the address, and how to send their API Key, under "Use with an AI agent" on their settings page.

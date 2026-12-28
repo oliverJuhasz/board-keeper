@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Images for 64-bit ARM (`arm64`), such as a Raspberry Pi 4 or 5 with a 64-bit system, beside those for Intel and AMD. They have the same name and tags, and Docker picks the right one by itself.
+- Versions of the API, so that a script keeps working when Board Keeper is updated. A script names the version it was written for in a header, `API-Version: 1`; without it, it gets version 1, so existing scripts need no change. What an API Key can use changes in a way that breaks scripts only in a new version, beside the old one.
 
 ### Security
 

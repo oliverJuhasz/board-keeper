@@ -7,6 +7,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.accept.InvalidApiVersionException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -24,6 +25,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 class ProblemHandler extends ResponseEntityExceptionHandler {
 
     static final String INVALID_REQUEST = "request.invalid";
+    static final String UNKNOWN_API_VERSION = "request.unknownApiVersion";
 
     @ExceptionHandler(Problem.class)
     ProblemDetail handle(Problem problem) {
@@ -32,6 +34,14 @@ class ProblemHandler extends ResponseEntityExceptionHandler {
         if (problem.reason() != null) {
             detail.setProperty("reason", problem.reason());
         }
+        return detail;
+    }
+
+    /** The {@code API-Version} header names a version this Board Keeper doesn't have (ADR 0027). */
+    @ExceptionHandler(InvalidApiVersionException.class)
+    ProblemDetail handle(InvalidApiVersionException exception) {
+        ProblemDetail detail = exception.getBody();
+        detail.setProperty("code", UNKNOWN_API_VERSION);
         return detail;
     }
 

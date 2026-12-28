@@ -391,7 +391,8 @@
       "inUse": "Ezt a játékost nem lehet eltávolítani: van fiókja, vagy részt vett partikban."
     },
     "request": {
-      "invalid": "Ellenőrizd a megadott adatokat, és próbáld újra."
+      "invalid": "Ellenőrizd a megadott adatokat, és próbáld újra.",
+      "unknownApiVersion": "Az API-nak ez a verziója itt nem létezik."
     },
     "invites": {
       "notValid": "Ez a meghívó hivatkozás már nem működik. Kérj egy újat.",

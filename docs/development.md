@@ -264,6 +264,33 @@ The tests import `backend/app/src/test/resources/exports/format-1.json`, the sam
 3. Commit the file along with your change.
 4. In `frontend/`, `npm run generate:api` regenerates `src/api/schema.d.ts`. It also runs by itself before `npm run dev` and `npm run build`. TypeScript then reports every place in the frontend that has to follow the change.
 
+### Versions of the API
+
+Programs that people wrote themselves must survive an update of Board Keeper, so the API has versions ([ADR 0027](adr/0027-programs-name-the-api-version-in-a-header.md)). A program names the one it was written for in a header, `API-Version: 1`; without the header it gets version 1. There is only version 1 so far. The frontend leaves the header out.
+
+This is Spring MVC's own API versioning, new in Spring Framework 7, and the `spring.mvc.apiversion` lines in `application.properties` are all it takes. A controller method without a version serves every version. A version that Board Keeper doesn't have is refused with "400 Bad Request" and the code `request.unknownApiVersion`.
+
+**Is the change breaking?** Ask it for everything an API Key can use:
+
+- Not breaking: a new address, a new optional field in a request, a new field in an answer, a new Game Module, or a new key, code or Permission. Just make the change.
+- Breaking: removing or renaming an address or a field, changing what one means, or requiring a field that was optional. Give the change a new version.
+
+What an API Key can't use, such as signing in and Admin work, has no such promise: change it as you like.
+
+**Adding a version.** Leave the method as it is, and put the new one beside it with a `version`:
+
+```java
+@GetMapping("/{id}")
+PlayResponse show(@PathVariable UUID id) { ... }
+
+@GetMapping(path = "/{id}", version = "2+")
+PlayResponseV2 showV2(@PathVariable UUID id) { ... }
+```
+
+The method that names a version wins over the one that doesn't, and the `+` makes it serve later versions as well. Requests for version 1, and those without the header, still reach the first method. All other addresses answer to version 2 by themselves. The API's description can hold each address and method only once, so how to describe both versions has to be settled then. Say in the changelog, under Deprecated, that the old version will go; Spring can also announce it in the answers' headers, with an `ApiVersionDeprecationHandler`. Taking it away needs a release with a new first number.
+
+**Tests.** `ApiVersionTests` has a made-up controller with two versions.
+
 ### Signing in, Permissions and errors
 
 **Sessions.** Signing in creates a session, stored in PostgreSQL by Spring Session ([ADR 0013](adr/0013-sessions-in-postgresql.md)), and the browser gets a `SESSION` cookie. The session holds only the Account's id. On every API request, `AccountRefreshFilter` loads the Account and its Permissions afresh, so a change of Roles or a disabled Account takes effect at once. `SecurityConfiguration` in the `accounts` module holds the rules: which addresses are open, and that everything else under `/api` needs a signed-in Account.
@@ -339,7 +366,7 @@ curl -H "Authorization: Bearer bk_..." http://localhost:8080/api/session
 curl -X POST -H "Authorization: Bearer bk_..." -H "Content-Type: application/json" -d '{"name": "Zsófi"}' http://localhost:8080/api/players
 ```
 
-`GET /api/session` tells a program which Account it acts as and what it may do. In Swagger UI, the **Authorize** button takes an API Key and sends it with every "Try it out"; `ApiDocumentationConfiguration` declares it. The API isn't versioned yet: it changes along with the frontend, so a program may need changing after an update.
+`GET /api/session` tells a program which Account it acts as and what it may do. In Swagger UI, the **Authorize** button takes an API Key and sends it with every "Try it out"; `ApiDocumentationConfiguration` declares it. A program should also name the version of the API it was written for, with `API-Version: 1`: see "Versions of the API".
 
 **Tests.** `ApiKeyTests` sends requests as a script would: only the header, without cookies or a CSRF token.
 
@@ -610,7 +637,7 @@ A guideline, not a promise:
 
 | Part | Goes up when |
 |---|---|
-| The first, as from 1.4.0 to 2.0.0 | Someone who runs Board Keeper, or a script that uses its API, has to do something when updating: a setting was renamed, or the API changed in a way that breaks scripts. |
+| The first, as from 1.4.0 to 2.0.0 | Someone who runs Board Keeper, or a script that uses its API, has to do something when updating: a setting was renamed, or a version of the API that scripts may still use was taken away. |
 | The second, as from 1.4.0 to 1.5.0 | There is something new, such as a feature or a Game Module. |
 | The third, as from 1.4.0 to 1.4.1 | It only fixes things. |
 
