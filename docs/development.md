@@ -666,7 +666,9 @@ git tag -d 1.2.3
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every push. It checks and tests the frontend, builds it, builds and tests the backend, builds the container image, and runs the end-to-end tests against that image; if they fail, it keeps their report. Only then does it publish the image to GitHub Container Registry as `ghcr.io/oliverjuhasz/board-keeper`: from `main` tagged `sha-<commit>` and `snapshot`, and for a release tagged with its version and `latest`. A second job then creates the GitHub Release; it is apart so that only that job may write to the repository.
+`.github/workflows/ci.yml` runs on every push. It checks, tests and builds the frontend, then builds and tests the backend. A second job then builds the container image and runs the end-to-end tests against that image; if they fail, it keeps their report. It runs twice at the same time, once for each processor the image supports: `amd64` (Intel and AMD) and `arm64` (64-bit ARM), each on a GitHub machine that has it. Both package the same jar, because Java code runs on any processor; the image differs in the Java and the Linux it brings along.
+
+Only when both have passed does a third job publish the image to GitHub Container Registry as `ghcr.io/oliverjuhasz/board-keeper`: from `main` tagged `sha-<commit>` and `snapshot`, and for a release tagged with its version and `latest`. It is published as one image: a tag stands for a list with an image for each processor, and Docker picks the one for the machine it runs on. A last job creates the GitHub Release; it is apart so that only that job may write to the repository.
 
 `.github/workflows/release.yml` runs only when someone presses its button, and makes a release: see [Making a release](#making-a-release).
 

@@ -6,7 +6,7 @@ How your installation is reached from outside (your network, a reverse proxy, a 
 
 ## What you need
 
-- A machine that runs Docker with Docker Compose (the `docker compose` command). Board Keeper and PostgreSQL together use about 400 MB of memory when idle; leave them 1 GB.
+- A machine that runs Docker with Docker Compose (the `docker compose` command). Board Keeper and PostgreSQL together use about 400 MB of memory when idle; leave them 1 GB. The machine's processor can be Intel or AMD (`amd64`), or 64-bit ARM (`arm64`), such as a Raspberry Pi 4 or 5 with a 64-bit system; Docker picks the right image by itself. Releases up to 1.5.0 are for Intel and AMD only.
 - An address that people reach Board Keeper at over **https**, such as `https://boardkeeper.example.com`. Board Keeper works over plain http too, but browsers allow passkeys and installing it as an app only over https (or on `localhost`), and the sign-in cookie is marked secure only then.
 
 ## Starting it
