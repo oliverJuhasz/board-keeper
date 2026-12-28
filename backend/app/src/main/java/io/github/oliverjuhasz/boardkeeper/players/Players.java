@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /** What the other modules can do with Players. */
@@ -41,6 +42,16 @@ public class Players {
     /** The Players with these ids, by id. An id that no Player has is simply missing from the answer. */
     public Map<UUID, Player> find(Collection<UUID> ids) {
         return repository.findAll(ids).stream().collect(Collectors.toMap(Player::id, Function.identity()));
+    }
+
+    /**
+     * The Players with these ids, by id, like {@link #find(Collection)}, but kept as they are until
+     * the caller's transaction ends: until then, nobody else can remove them, or record a Play that
+     * names them. Waits for whoever is doing so already.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Map<UUID, Player> lock(Collection<UUID> ids) {
+        return repository.lockAll(ids).stream().collect(Collectors.toMap(Player::id, Function.identity()));
     }
 
     /** The Player with this name, whatever its capitals. */

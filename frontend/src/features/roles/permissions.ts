@@ -20,6 +20,7 @@ const adminOnly: Record<Permission, boolean> = {
   MANAGE_ACCOUNTS: true,
   MANAGE_ROLES: true,
   RECALCULATE_PLAYS: true,
+  MERGE_PLAYERS: true,
   EXPORT: true,
   IMPORT: true,
 }

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Merging duplicate Players, for when one person is in the list twice. On the Players page, an Admin merges the duplicate into the Player who stays: all their Plays move, with their Results as they are, and the duplicate is removed. A Player with an Account can only be the one who stays, and two Players who took part in the same Play can't be merged until that Play is corrected. A merge can't be undone.
+
 ## [1.6.0] - 2026-12-28
 
 ### Added

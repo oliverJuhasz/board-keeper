@@ -41,6 +41,21 @@ public class PlayerRepository {
                 .fetch(row -> new Player(row.value1(), row.value2()));
     }
 
+    /**
+     * Like {@link #findAll}, and locks the rows until the transaction ends ("select ... for
+     * update"). A new row whose foreign key points at a locked Player has to wait as well. The rows
+     * are locked in the order of their ids, so that two merges at once can't each hold what the
+     * other waits for.
+     */
+    public List<Player> lockAll(Collection<UUID> ids) {
+        return dsl.select(PLAYER.ID, PLAYER.NAME)
+                .from(PLAYER)
+                .where(PLAYER.ID.in(ids))
+                .orderBy(PLAYER.ID)
+                .forUpdate()
+                .fetch(row -> new Player(row.value1(), row.value2()));
+    }
+
     /** The Player with this name, whatever its capitals. */
     public Optional<UUID> findIdByName(String name) {
         return dsl.select(PLAYER.ID)

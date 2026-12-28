@@ -388,7 +388,10 @@
     "players": {
       "nameTaken": "Er is al een speler met deze naam.",
       "notFound": "Deze speler bestaat niet meer.",
-      "inUse": "Deze speler kan niet worden verwijderd: hij of zij heeft een account of heeft aan partijen meegedaan."
+      "inUse": "Deze speler kan niet worden verwijderd: hij of zij heeft een account of heeft aan partijen meegedaan.",
+      "playedTogether": "Deze spelers hebben aan dezelfde partij meegedaan en kunnen daarom niet worden samengevoegd. Verbeter eerst die partij.",
+      "duplicateHasAccount": "Deze speler heeft een account en moet dus degene zijn die blijft.",
+      "mergedWithItself": "Kies een andere speler om mee samen te voegen."
     },
     "request": {
       "invalid": "Controleer wat je hebt ingevuld en probeer het opnieuw.",
@@ -509,6 +512,7 @@
     "invite": "Uitnodigen",
     "inviteAgain": "Opnieuw uitnodigen",
     "cancelInvite": "Uitnodiging intrekken",
+    "merge": "Met een andere speler samenvoegen",
     "remove": "Verwijderen",
     "addDialog": {
       "title": "Speler toevoegen",
@@ -523,6 +527,18 @@
       "title": "{{name}} verwijderen?",
       "description": "Dit kan niet ongedaan worden gemaakt.",
       "confirm": "Speler verwijderen"
+    },
+    "mergeDialog": {
+      "title": "{{name}} met een andere speler samenvoegen",
+      "description": "Voor als {{name}} dubbel in de lijst staat. De partijen gaan naar de speler die blijft, en {{name}} wordt verwijderd.",
+      "into": "De speler die blijft",
+      "choose": "Kies een speler",
+      "checking": "Partijen nakijken",
+      "noPlays": "{{name}} heeft geen partijen en wordt dus alleen verwijderd. Dit kan niet ongedaan worden gemaakt.",
+      "plays_one": "{{count}} partij gaat van {{name}} naar {{into}}, met dezelfde uitslag. Dit kan niet ongedaan worden gemaakt.",
+      "plays_other": "{{count}} partijen gaan van {{name}} naar {{into}}, met dezelfde uitslagen. Dit kan niet ongedaan worden gemaakt.",
+      "playedTogether": "{{name}} en {{into}} hebben aan dezelfde partijen meegedaan en kunnen daarom nog niet worden samengevoegd. Verbeter eerst wie er meededen aan:",
+      "confirm": "Spelers samenvoegen"
     },
     "inviteDialog": {
       "title": "{{name}} uitnodigen",
@@ -779,6 +795,10 @@
     "RECALCULATE_PLAYS": {
       "name": "Alle partijen van een spel opnieuw berekenen",
       "hint": "De uitslag van alle partijen van een spel opnieuw berekenen, nadat de puntentelling van het spel veranderd is."
+    },
+    "MERGE_PLAYERS": {
+      "name": "Spelers samenvoegen",
+      "hint": "Van twee spelers die dezelfde persoon zijn één speler maken. Dit verplaatst partijen en verwijdert de dubbele speler."
     },
     "EXPORT": {
       "name": "Exporteren",
