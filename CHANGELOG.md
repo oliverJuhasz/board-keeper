@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Security
 
-- Sign-in attempts are limited. After 10 wrong passwords for one username from one address, or 50 from that address over all usernames, Board Keeper checks no more passwords from there for 15 minutes. Passkeys keep working. If you run Board Keeper behind a reverse proxy, check that it sends `X-Forwarded-For`: without it, all visitors count as one address.
+- Sign-in attempts are limited. After 10 wrong passwords for one username from one address, or 50 from that address over all usernames, Board Keeper checks no more passwords from there for 15 minutes. Passkeys keep working. If you run Board Keeper behind a reverse proxy, check that it sends `X-Forwarded-For`: without it, all visitors count as one address. The same happens if the proxy isn't on the same machine or a private network, unless you add its address as the self-hosting guide now describes.
 
 ## [1.5.0] - 2026-12-26
 
