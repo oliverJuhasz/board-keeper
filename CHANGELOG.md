@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-28
+
 ### Added
 
 - Images for 64-bit ARM (`arm64`), such as a Raspberry Pi 4 or 5 with a 64-bit system, beside those for Intel and AMD. They have the same name and tags, and Docker picks the right one by itself.
@@ -13,7 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Security
 
-- Sign-in attempts are limited. After 10 wrong passwords for one username from one address, or 50 from that address over all usernames, Board Keeper checks no more passwords from there for 15 minutes. Passkeys keep working. If you run Board Keeper behind a reverse proxy, check that it sends `X-Forwarded-For`: without it, all visitors count as one address. The same happens if the proxy isn't on the same machine or a private network, unless you add its address as the self-hosting guide now describes.
+- Sign-in attempts are limited. After 10 wrong passwords for one username from one address, or 50 from that address over all usernames, Board Keeper checks no more passwords from there for 15 minutes. Passkeys keep working. If you run Board Keeper behind a reverse proxy, check that it sends `X-Forwarded-For`: without it, all visitors count as one address. The same happens if the proxy isn't on the same machine or a private network, unless you add its address as [the self-hosting guide](https://github.com/oliverJuhasz/board-keeper/blob/1.6.0/docs/self-hosting.md#a-proxy-that-isnt-on-a-private-network) now describes.
 
 ## [1.5.0] - 2026-12-26
 
@@ -101,7 +103,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An About page, opened from the account menu: the running version, where its source code is, and the licence.
 - A container image, an example Docker Compose file and a self-hosting guide. Images are tagged with their version, `latest` for the newest release, `snapshot` for the newest change, and `sha-…` for each change.
 
-[unreleased]: https://github.com/oliverJuhasz/board-keeper/compare/1.5.0...HEAD
+[unreleased]: https://github.com/oliverJuhasz/board-keeper/compare/1.6.0...HEAD
+[1.6.0]: https://github.com/oliverJuhasz/board-keeper/compare/1.5.0...1.6.0
 [1.5.0]: https://github.com/oliverJuhasz/board-keeper/compare/1.4.0...1.5.0
 [1.4.0]: https://github.com/oliverJuhasz/board-keeper/compare/1.3.0...1.4.0
 [1.3.0]: https://github.com/oliverJuhasz/board-keeper/compare/1.2.1...1.3.0
