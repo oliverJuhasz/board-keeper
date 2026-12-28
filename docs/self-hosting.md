@@ -45,6 +45,18 @@ Board Keeper expects a reverse proxy in front of it to handle https: the proxy h
 
 Set `BOARDKEEPER_URL` to the address the proxy answers at, exactly as people type it, and start Board Keeper again with `docker compose up -d`.
 
+### A proxy that isn't on a private network
+
+Board Keeper believes the `X-Forwarded-…` headers only from a proxy on the same machine or a private network (addresses such as 10.x, 172.16–31.x and 192.168.x). From anywhere else it ignores them: the sign-in cookie then isn't marked secure, and all visitors count as one address for the limits on sign-in attempts.
+
+If your proxy reaches Board Keeper from another address, such as a server elsewhere on the internet, add that address to the `app` service's `environment` in `compose.yaml`, and start Board Keeper again with `docker compose up -d`:
+
+```yaml
+      SERVER_TOMCAT_REMOTEIP_INTERNALPROXIES: 203.0.113.7/32
+```
+
+Write it as a range, with `/32` after a single IPv4 address. It replaces the private networks, so list any of those you still need too, separated by commas: `203.0.113.7/32,192.168.0.0/16`. List only addresses of your own proxies, because Board Keeper believes whatever they say about the visitor.
+
 ### Limits on sign-in attempts
 
 After 10 wrong passwords for one username from one address, or 50 from that address over all usernames, Board Keeper checks no more passwords from there for 15 minutes. Other addresses, passkeys and people who are already signed in aren't affected. The log then has a line that starts with "Too many sign-in attempts from" and names the address. Restarting Board Keeper ends the wait.
@@ -235,8 +247,8 @@ Your copy calls itself a version, such as 1.2.3, only when it is built from a co
 
 - **The sign-in page offers no passkeys.** `BOARDKEEPER_URL` isn't set, or Board Keeper wasn't started again after setting it. If the application doesn't start at all and its log names `BOARDKEEPER_URL`, the address isn't an https one.
 - **Passkeys fail.** The address in the browser must be exactly the one in `BOARDKEEPER_URL`.
-- **Everyone is told there were too many wrong passwords.** The proxy isn't sending `X-Forwarded-For`, so all visitors count as one address. The address in the log's "Too many sign-in attempts from" line is then the proxy's.
+- **Everyone is told there were too many wrong passwords.** The proxy isn't sending `X-Forwarded-For`, or Board Keeper doesn't believe it because the proxy [isn't on a private network](#a-proxy-that-isnt-on-a-private-network), so all visitors count as one address. The address in the log's "Too many sign-in attempts from" line is then the proxy's.
 - **The app can't be installed on a phone.** Phones offer it only over https.
-- **The session cookie isn't marked secure, although the address is https.** The proxy isn't sending `X-Forwarded-Proto`, or Board Keeper doesn't believe it: it takes the header only from a proxy on the same machine or a private network (addresses such as 10.x, 172.16–31.x and 192.168.x). For a proxy elsewhere, add `SERVER_TOMCAT_REMOTEIP_INTERNALPROXIES` to the `app` service's `environment` in `compose.yaml`, set to the proxy's address, such as `203.0.113.7/32`. It replaces the private networks, so list any of those you still need, separated by commas.
+- **The session cookie isn't marked secure, although the address is https.** The proxy isn't sending `X-Forwarded-Proto`, or Board Keeper doesn't believe it because the proxy [isn't on a private network](#a-proxy-that-isnt-on-a-private-network).
 - **Board Keeper doesn't start, and the log mentions the database.** Check that the `db` container runs (`docker compose ps`) and that `POSTGRES_PASSWORD` hasn't changed since the database was first created: PostgreSQL keeps the password it was created with.
 - **A Rulebook or an Icon is missing.** The log says why: `docker compose logs app | grep "left out"`. A folder's name must be exactly the key of a Game Module, a Rulebook must end in `.md` and be saved as UTF-8, an Icon must be a PNG picture named `icon.png`, and the user the container runs as (number 10001) must be allowed to read both: `chmod -R a+rX content` allows everyone on the machine to.
