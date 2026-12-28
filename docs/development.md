@@ -287,7 +287,15 @@ PlayResponse show(@PathVariable UUID id) { ... }
 PlayResponseV2 showV2(@PathVariable UUID id) { ... }
 ```
 
-The method that names a version wins over the one that doesn't, and the `+` makes it serve later versions as well. Requests for version 1, and those without the header, still reach the first method. All other addresses answer to version 2 by themselves. The API's description can hold each address and method only once, so how to describe both versions has to be settled then. Say in the changelog, under Deprecated, that the old version will go; Spring can also announce it in the answers' headers, with an `ApiVersionDeprecationHandler`. Taking it away needs a release with a new first number.
+The method that names a version wins over the one that doesn't, and the `+` makes it serve later versions as well. Requests for version 1, and those without the header, still reach the first method. All other addresses answer to version 2 by themselves. The API's description can hold each address and method only once, so how to describe both versions has to be settled then.
+
+**Deprecating the old version.** The same pull request that adds a version deprecates the one before it, in three places:
+
+- In the answers: a bean of Spring's `StandardApiVersionDeprecationHandler`, with the old version and the date in it, sends the `Deprecation` header (RFC 9745) with every answer to a request for that version. It can add a link to what changed.
+- In the API's description: `@Deprecated` on the old controller method, which Swagger UI then shows crossed out.
+- In the changelog, under Deprecated: what replaces it, and that a release with a new first number will take it away.
+
+A deprecated version keeps working as before until that release.
 
 **Tests.** `ApiVersionTests` has a made-up controller with two versions.
 
