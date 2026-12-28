@@ -39,7 +39,6 @@ Changing Plays without a connection, teams, unfinished plays, game nights, impor
 - Merging duplicate Players. The model must not rule it out.
 - Head-to-head records, streaks and charts.
 - Signing in through an outside provider.
-- Limits on the number of sign-in attempts.
 - Before publishing the repository: ARM images.
 - Versioning the API, before Board Keeper is published. Until then the API changes along with the frontend, so a script that uses it may need changing after an update.
 - Moving to Maven 4 once it is released. Its new pom format no longer needs each module to repeat its parent's version.
@@ -241,3 +240,9 @@ What was settled for them:
 ## Details to settle when a milestone starts
 
 - **M3 and M6:** each game's exact scoring and tie-break rules, taken from its official rulebook. Online summaries disagree, for example on the order of Calico's tie-breakers and on Spirit Island's score formula.
+
+## Settled for the limits on sign-in attempts
+
+- **Wrong passwords are counted by username and address.** Ten for one username from one address, or fifty from that address over all usernames, mean waiting 15 minutes before a password is checked again from there. A username is never blocked everywhere: then a stranger who knows it could keep its owner out. Passwords of at least 16 characters are what stops guessing from many addresses at once.
+- Signing in with a passkey, and everyone who is signed in already, is unaffected.
+- The counts are kept in memory, so restarting Board Keeper clears them. The numbers are not settings.

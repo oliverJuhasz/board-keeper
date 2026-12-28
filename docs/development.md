@@ -268,6 +268,8 @@ The tests import `backend/app/src/test/resources/exports/format-1.json`, the sam
 
 **Sessions.** Signing in creates a session, stored in PostgreSQL by Spring Session ([ADR 0013](adr/0013-sessions-in-postgresql.md)), and the browser gets a `SESSION` cookie. The session holds only the Account's id. On every API request, `AccountRefreshFilter` loads the Account and its Permissions afresh, so a change of Roles or a disabled Account takes effect at once. `SecurityConfiguration` in the `accounts` module holds the rules: which addresses are open, and that everything else under `/api` needs a signed-in Account.
 
+**Limits on sign-in attempts.** `SignInLimits` counts wrong passwords in memory, for each username at each address and for each address, and `SessionController` asks it before a password is checked. The address is `request.getRemoteAddr()`, which Tomcat takes from `X-Forwarded-For` (`server.forward-headers-strategy=native`). It trusts that header only from private addresses, such as a proxy's on the same network, and of the addresses in it takes the last one that isn't private. In the backend's tests all requests come from 127.0.0.1; `TestBrowser.at` gives a browser another address.
+
 **Forged requests (CSRF).** The server hands out a token in the `XSRF-TOKEN` cookie, and the frontend sends it back in the `X-XSRF-TOKEN` header on every request that changes something; `frontend/src/api/client.ts` does this for all API calls. Another website can make a browser send Board Keeper's cookies, but cannot read them to fill in the header.
 
 **Who is acting.** A controller method gets the signed-in Account by declaring a parameter:

@@ -54,6 +54,20 @@ test("says so when the username or password is wrong", async () => {
   expect(await page.findByTestId("problem")).toHaveTextContent("Wrong username or password.")
 })
 
+test("says to wait after too many wrong passwords", async () => {
+  signedOut()
+  server.use(http.post("*/api/session", () => problem(429, "session.tooManyAttempts")))
+  renderApp("/sign-in")
+
+  await userEvent.type(await page.findByTestId("username"), "anna")
+  await userEvent.type(page.getByTestId("password"), "not my password")
+  await userEvent.click(page.getByTestId("sign-in"))
+
+  expect(await page.findByTestId("problem")).toHaveTextContent(
+    "Too many wrong passwords. Wait 15 minutes, then try again.",
+  )
+})
+
 test("asks for a username and password before sending anything", async () => {
   signedOut()
   renderApp("/sign-in")

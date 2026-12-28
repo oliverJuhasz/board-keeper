@@ -41,11 +41,17 @@ import org.springframework.web.bind.annotation.RestController;
 class SessionController {
 
     private final AuthenticationManager authenticationManager;
+    private final SignInLimits limits;
     private final SignInSessions sessions;
     private final SessionResponses responses;
 
-    SessionController(AuthenticationManager authenticationManager, SignInSessions sessions, SessionResponses responses) {
+    SessionController(
+            AuthenticationManager authenticationManager,
+            SignInLimits limits,
+            SignInSessions sessions,
+            SessionResponses responses) {
         this.authenticationManager = authenticationManager;
+        this.limits = limits;
         this.sessions = sessions;
         this.responses = responses;
     }
@@ -65,19 +71,31 @@ class SessionController {
     }
 
     @PostMapping
-    @Operation(summary = "Sign in", operationId = "signIn")
+    @Operation(
+            summary = "Sign in",
+            description = "Open to everyone. After too many wrong passwords from one address, it answers"
+                    + " 429 with the code session.tooManyAttempts for 15 minutes, whether or not the password is right.",
+            operationId = "signIn")
     SessionResponse signIn(
             @Valid @RequestBody SignInRequest body, HttpServletRequest request, HttpServletResponse response) {
+        String username = body.username().strip();
+        // The visitor's own address, not the reverse proxy's: Tomcat takes it from X-Forwarded-For
+        // (server.forward-headers-strategy).
+        String address = request.getRemoteAddr();
+        limits.beforeChecking(username, address);
         Authentication checked;
         try {
             checked = authenticationManager.authenticate(
-                    UsernamePasswordAuthenticationToken.unauthenticated(body.username().strip(), body.password()));
+                    UsernamePasswordAuthenticationToken.unauthenticated(username, body.password()));
         } catch (DisabledException e) {
+            // Thrown only after the password was found to be right (see SecurityConfiguration).
+            limits.passwordWasRight(username, address);
             throw new Problem(HttpStatus.UNAUTHORIZED, "session.accountDisabled");
         } catch (AuthenticationException e) {
             // Deliberately the same answer for an unknown username and a wrong password.
             throw new Problem(HttpStatus.UNAUTHORIZED, "session.badCredentials");
         }
+        limits.passwordWasRight(username, address);
         UUID accountId = UUID.fromString(checked.getName());
         sessions.start(accountId, body.staySignedIn(), request, response);
         return responses.of(accountId);
