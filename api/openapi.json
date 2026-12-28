@@ -568,6 +568,37 @@
         "required" : [ "changed", "plays", "refused" ],
         "type" : "object"
       },
+      "GameRecord" : {
+        "description" : "A Player's Head-to-head Record against another in one Game",
+        "properties" : {
+          "ahead" : {
+            "description" : "The Plays in which the Player finished ahead of the opponent",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "behind" : {
+            "description" : "The Plays in which the opponent finished ahead of the Player",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "gameId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "plays" : {
+            "description" : "The Plays in which the two played against each other",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tied" : {
+            "description" : "The Plays in which they shared a Placing, or won together",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "ahead", "behind", "gameId", "plays", "tied" ],
+        "type" : "object"
+      },
       "GameReference" : {
         "description" : "The Game of a Play, with the name to show for it",
         "properties" : {
@@ -744,6 +775,59 @@
           }
         },
         "required" : [ "plays", "wins" ],
+        "type" : "object"
+      },
+      "HeadToHead" : {
+        "description" : "A Player's Head-to-head Record against another, in all and for each Game. \"ahead\", \"behind\" and \"tied\" can add up to less than \"plays\": of a Play recorded with only the winner that neither of them won, it isn't known who finished ahead.",
+        "properties" : {
+          "ahead" : {
+            "description" : "The Plays in which the Player finished ahead of the opponent",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "behind" : {
+            "description" : "The Plays in which the opponent finished ahead of the Player",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "games" : {
+            "description" : "One for each Game they played against each other, the most played first",
+            "items" : {
+              "$ref" : "#/components/schemas/GameRecord"
+            },
+            "type" : "array"
+          },
+          "lastPlayedOn" : {
+            "description" : "The day of their latest Play against each other. Absent when there is none.",
+            "format" : "date",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "opponentId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "opponentName" : {
+            "type" : "string"
+          },
+          "playerId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "plays" : {
+            "description" : "The Plays in which the two played against each other",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tied" : {
+            "description" : "The Plays in which they shared a Placing, or won together",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "ahead", "behind", "games", "name", "opponentId", "opponentName", "playerId", "plays", "tied" ],
         "type" : "object"
       },
       "ImportPlayerChoice" : {
@@ -1158,6 +1242,41 @@
           }
         },
         "required" : [ "key", "value" ],
+        "type" : "object"
+      },
+      "OpponentRecord" : {
+        "description" : "A Player's Head-to-head Record against one other Player. \"ahead\", \"behind\" and \"tied\" can add up to less than \"plays\": of a Play recorded with only the winner that neither of them won, it isn't known who finished ahead.",
+        "properties" : {
+          "ahead" : {
+            "description" : "The Plays in which the Player finished ahead of the opponent",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "behind" : {
+            "description" : "The Plays in which the opponent finished ahead of the Player",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "playerId" : {
+            "description" : "The opponent",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "plays" : {
+            "description" : "The Plays in which the two played against each other",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tied" : {
+            "description" : "The Plays in which they shared a Placing, or won together",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "ahead", "behind", "name", "playerId", "plays", "tied" ],
         "type" : "object"
       },
       "Passkey" : {
@@ -1580,6 +1699,13 @@
           "name" : {
             "type" : "string"
           },
+          "opponents" : {
+            "description" : "The Head-to-head Record against each Player they played against, the one met most first",
+            "items" : {
+              "$ref" : "#/components/schemas/OpponentRecord"
+            },
+            "type" : "array"
+          },
           "playerId" : {
             "format" : "uuid",
             "type" : "string"
@@ -1605,7 +1731,7 @@
             "description" : "The Cooperative Plays. Absent when there are none."
           }
         },
-        "required" : [ "games", "name", "playerId", "plays", "solo", "soloPlays" ],
+        "required" : [ "games", "name", "opponents", "playerId", "plays", "solo", "soloPlays" ],
         "type" : "object"
       },
       "PreviewResult" : {
@@ -4869,6 +4995,56 @@
           }
         },
         "summary" : "Statistics of a Player",
+        "tags" : [ "Statistics" ]
+      },
+      "parameters" : [ {
+        "$ref" : "#/components/parameters/apiVersion"
+      } ]
+    },
+    "/api/stats/players/{playerId}/against/{opponentId}" : {
+      "get" : {
+        "description" : "How a Player did against another in the Plays in which they played against each other, whoever else took part, in all and for each Game. The one with the better Placing finished ahead. In a Play recorded with only the winner, the winner finished ahead of the others; when neither of the two won it, it counts in \"plays\" only. Cooperative Plays don't count. Like the other statistics, it catches up with a Play a moment after it is recorded, changed or deleted.",
+        "operationId" : "getHeadToHeadRecord",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "playerId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "opponentId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeadToHead"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request could not be carried out"
+          }
+        },
+        "summary" : "Head-to-head Record of two Players",
         "tags" : [ "Statistics" ]
       },
       "parameters" : [ {

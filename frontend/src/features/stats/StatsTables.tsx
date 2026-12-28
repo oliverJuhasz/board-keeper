@@ -12,7 +12,8 @@ import {
 import { formatAverage, formatShare } from "@/lib/numbers"
 
 // The tables the statistics pages share. A Game's page has a row for each Player, and a
-// Player's page a row for each Game; the columns are the same.
+// Player's page a row for each Game; the columns are the same. Head-to-head Records are on a
+// Player's page, against each Player, and on the page of two Players, for each Game.
 
 /** What a table shows where there is no number, such as a best score when none was recorded. */
 const NONE = "–"
@@ -148,6 +149,63 @@ export function SoloTable({ labelHeading, rows }: { labelHeading: string; rows: 
               )}
               {scored && <NumberCell value={row.bestScore} testId="best-score" />}
               {scored && <NumberCell value={row.averageScore} testId="average-score" />}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </section>
+  )
+}
+
+/** A Head-to-head Record, as one row of a table: against one Player, or in one Game. */
+export type HeadToHeadRow = {
+  key: string
+  label: ReactNode
+  plays: number
+  ahead: number
+  behind: number
+  tied: number
+}
+
+/** How often a Player finished ahead of another, behind them, or tied with them. */
+export function HeadToHeadTable({
+  title,
+  labelHeading,
+  rows,
+}: {
+  title: string
+  labelHeading: string
+  rows: HeadToHeadRow[]
+}) {
+  const { t } = useTranslation()
+
+  return (
+    <section className="space-y-2">
+      <h2 className="text-sm font-medium">{title}</h2>
+      <p className="text-sm text-muted-foreground">{t("stats.headToHead.hint")}</p>
+      <Table aria-label={title} data-testid="head-to-head-table">
+        <TableHeader>
+          <TableRow>
+            <TableHead className={cn(LABEL_COLUMN, "text-xs sm:text-sm")}>{labelHeading}</TableHead>
+            <NumberHead>{t("stats.columns.plays")}</NumberHead>
+            <NumberHead>{t("stats.columns.ahead")}</NumberHead>
+            <NumberHead>{t("stats.columns.behind")}</NumberHead>
+            <NumberHead>{t("stats.columns.tied")}</NumberHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row) => (
+            <TableRow key={row.key} data-testid="stats-row">
+              <TableCell
+                className={cn(LABEL_COLUMN, "font-medium whitespace-normal")}
+                data-testid="stats-label"
+              >
+                {row.label}
+              </TableCell>
+              <NumberCell value={row.plays} testId="plays" />
+              <NumberCell value={row.ahead} testId="ahead" />
+              <NumberCell value={row.behind} testId="behind" />
+              <NumberCell value={row.tied} testId="tied" />
             </TableRow>
           ))}
         </TableBody>

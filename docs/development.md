@@ -185,7 +185,7 @@ So a listener can see an event twice, and two listeners can run at once. Copying
 
 **Testing.** Because the listeners run on other threads, a test that records a Play and then reads statistics waits for them with Awaitility, which retries an assertion until it holds: see `StatsApiTests`.
 
-**The pages.** `GET /api/stats/games/{id}` and `GET /api/stats/players/{id}` feed the pages at `/games/<id>` and `/players/<id>` in `frontend/src/features/stats/`. The tables they share are in `StatsTables.tsx`: a Game's page has a row for each Player, a Player's page a row for each Game. On a phone too narrow for every column the table scrolls sideways, with the first column held in place.
+**The pages.** `GET /api/stats/games/{id}` and `GET /api/stats/players/{id}` feed the pages at `/games/<id>` and `/players/<id>` in `frontend/src/features/stats/`. The tables they share are in `StatsTables.tsx`: a Game's page has a row for each Player, a Player's page a row for each Game. `GET /api/stats/players/{id}/against/{opponentId}` feeds the Head-to-head Record of two Players, at `/players/<id>/against/<opponent's id>`; it is worked out by joining `stats_result` with itself, so that each Result of the Player stands beside the opponent's in the same Play. On a phone too narrow for every column the table scrolls sideways, with the first column held in place.
 
 ### End-to-end tests
 

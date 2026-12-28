@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Head-to-head Records. A Player's page shows, for each Player they played against, how often they finished ahead, behind or tied, and each name leads to a page with the two Players' record in every Game. Finishing ahead means the better Placing, not always a win. Cooperative Plays don't count. The API has them at `/api/stats/players/{playerId}/against/{opponentId}` and in a Player's statistics, and AI agents get them with the new tool `head_to_head_record`.
+
 ## [1.6.0] - 2026-12-28
 
 ### Added

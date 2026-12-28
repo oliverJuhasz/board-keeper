@@ -812,7 +812,10 @@
       "bestScore": "Beste score",
       "averageScore": "Gemiddelde score",
       "averagePlacing": "Gemiddelde plaats",
-      "victoryType": "Gewonnen door"
+      "victoryType": "Gewonnen door",
+      "ahead": "Hoger",
+      "behind": "Lager",
+      "tied": "Gelijk"
     },
     "game": {
       "played_one": "Eén keer gespeeld",
@@ -849,6 +852,21 @@
       "winsAgainstOthers": "Gewonnen tegen anderen",
       "winsTogether": "Samen gewonnen",
       "allPlays": "Alle partijen van {{name}}"
+    },
+    "headToHead": {
+      "title": "Onderling",
+      "pageTitle": "{{name}} tegen {{opponent}}",
+      "hint": "Hoger is een betere plaats dan de ander, niet altijd winst. Coöperatieve partijen tellen niet mee.",
+      "perGame": "{{name}}, per spel",
+      "played_one": "Eén keer tegen elkaar gespeeld",
+      "played_other": "{{count}} keer tegen elkaar gespeeld",
+      "neverPlayed": "Nog niet tegen elkaar gespeeld",
+      "empty": "De onderlinge stand begint bij de eerste partij tegen elkaar. Coöperatieve partijen tellen niet mee.",
+      "finishedAhead": "{{name}} eindigde hoger",
+      "unknown_one": "Bij 1 partij is alleen de winnaar vastgelegd, en dat was geen van beiden. Wie hoger eindigde, is dus niet bekend.",
+      "unknown_other": "Bij {{count}} partijen is alleen de winnaar vastgelegd, en dat was geen van beiden. Wie hoger eindigde, is dus niet bekend.",
+      "playsWith": "Al je partijen met {{name}}",
+      "statisticsOf": "Statistieken van {{name}}"
     }
   }
 }

@@ -9,7 +9,7 @@ import { QuietLink } from "@/components/QuietLink"
 import { useGameName } from "@/features/games/useGameModules"
 import { useGameModuleTextsQuery } from "@/features/games/useGameModuleTexts"
 import { formatAverage } from "@/lib/numbers"
-import { ResultsTable, SoloTable } from "./StatsTables"
+import { HeadToHeadTable, ResultsTable, SoloTable } from "./StatsTables"
 import { usePlayedDescription } from "./usePlayedDescription"
 import { useWinsOf } from "./useWinsOf"
 
@@ -117,6 +117,24 @@ function PlayerStatsDetails({ stats, games }: { stats: PlayerSummary; games: Gam
               title={t("stats.player.games")}
               labelHeading={t("stats.columns.game")}
               rows={rowsFor(stats.games)}
+            />
+          )}
+          {stats.opponents.length > 0 && (
+            <HeadToHeadTable
+              title={t("stats.headToHead.title")}
+              labelHeading={t("stats.columns.player")}
+              rows={stats.opponents.map((opponent) => ({
+                ...opponent,
+                key: opponent.playerId,
+                label: (
+                  <QuietLink
+                    to={`/players/${stats.playerId}/against/${opponent.playerId}`}
+                    data-testid="head-to-head-link"
+                  >
+                    {opponent.name}
+                  </QuietLink>
+                ),
+              }))}
             />
           )}
           {stats.solo.length > 0 && (

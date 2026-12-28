@@ -28,7 +28,7 @@ function statsAre(stats: PlayerSummary) {
 
 /** Statistics of a Player who hasn't played yet, for a test to fill in. */
 function noStats(playerId: string, name: string): PlayerSummary {
-  return { playerId, name, plays: 0, soloPlays: 0, games: [], solo: [] }
+  return { playerId, name, plays: 0, soloPlays: 0, games: [], solo: [], opponents: [] }
 }
 
 /** The cells of a statistics table that the tests read, each with an id of its own. */
@@ -137,6 +137,33 @@ test("each game's name leads to its statistics", async () => {
   expect(await page.findByTestIdWith("page-title", "Azul")).toBeInTheDocument()
   await userEvent.click(page.getByTestIdWith("stats-link", "Dora"))
   expect(await page.findByTestIdWith("page-title", "Dora")).toBeInTheDocument()
+})
+
+test("shows the head-to-head record against each player", async () => {
+  signedInAs(bence)
+  gamesAre([azul])
+  statsAre({
+    ...noStats(doraPlayer.id, "Dora"),
+    plays: 4,
+    lastPlayedOn: "2026-03-15",
+    againstOthers: { plays: 4, wins: 2 },
+    opponents: [
+      { playerId: annaPlayer.id, name: "Anna", plays: 4, ahead: 2, behind: 1, tied: 1 },
+      { playerId: bencePlayer.id, name: "Bence", plays: 1, ahead: 0, behind: 1, tied: 0 },
+    ],
+  })
+
+  renderApp(`/players/${doraPlayer.id}`)
+
+  const table = inside(await page.findByTestId("head-to-head-table"))
+  expect(table.getAllByTestId("stats-row").map((row) => row.textContent)).toEqual([
+    "Anna4211",
+    "Bence1010",
+  ])
+  expect(table.getByTestIdWith("head-to-head-link", "Anna")).toHaveAttribute(
+    "href",
+    `/players/${doraPlayer.id}/against/${annaPlayer.id}`,
+  )
 })
 
 test("says when a player hasn't played yet", async () => {

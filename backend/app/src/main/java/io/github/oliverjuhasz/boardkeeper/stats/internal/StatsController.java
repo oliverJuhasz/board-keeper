@@ -5,7 +5,9 @@ import io.github.oliverjuhasz.boardkeeper.games.Games;
 import io.github.oliverjuhasz.boardkeeper.players.Player;
 import io.github.oliverjuhasz.boardkeeper.players.Players;
 import io.github.oliverjuhasz.boardkeeper.problems.Problem;
+import io.github.oliverjuhasz.boardkeeper.stats.internal.StatsRepository.GameRecord;
 import io.github.oliverjuhasz.boardkeeper.stats.internal.StatsRepository.GroupTally;
+import io.github.oliverjuhasz.boardkeeper.stats.internal.StatsRepository.OpponentRecord;
 import io.github.oliverjuhasz.boardkeeper.stats.internal.StatsRepository.PlayCount;
 import io.github.oliverjuhasz.boardkeeper.stats.internal.StatsRepository.PlayerTally;
 import io.swagger.v3.oas.annotations.Operation;
@@ -170,7 +172,62 @@ class StatsController {
                         : new TogetherResponse(totals.playsTogether(), totals.winsTogether()),
                 totals.soloPlays(),
                 perGame,
-                perGameSolo);
+                perGameSolo,
+                opponentsOf(playerId));
+    }
+
+    @GetMapping("/players/{playerId}/against/{opponentId}")
+    @Operation(
+            summary = "Head-to-head Record of two Players",
+            description = "How a Player did against another in the Plays in which they played against each other,"
+                    + " whoever else took part, in all and for each Game. The one with the better Placing finished"
+                    + " ahead. In a Play recorded with only the winner, the winner finished ahead of the others;"
+                    + " when neither of the two won it, it counts in \"plays\" only. Cooperative Plays don't"
+                    + " count. Like the other statistics, it catches up with a Play a moment after it is"
+                    + " recorded, changed or deleted.",
+            operationId = "getHeadToHeadRecord")
+    HeadToHeadResponse headToHead(@PathVariable UUID playerId, @PathVariable UUID opponentId) {
+        Player player = players.find(playerId).orElseThrow(() -> Problem.notFound("players.notFound"));
+        Player opponent = players.find(opponentId).orElseThrow(() -> Problem.notFound("players.notFound"));
+        List<GameRecord> records = repository.recordsPerGame(playerId, opponentId);
+        return new HeadToHeadResponse(
+                playerId,
+                player.name(),
+                opponentId,
+                opponent.name(),
+                records.stream().map(GameRecord::lastPlayedOn).max(Comparator.naturalOrder()).orElse(null),
+                records.stream().mapToInt(game -> game.record().plays()).sum(),
+                records.stream().mapToInt(game -> game.record().ahead()).sum(),
+                records.stream().mapToInt(game -> game.record().behind()).sum(),
+                records.stream().mapToInt(game -> game.record().tied()).sum(),
+                records.stream()
+                        .map(game -> new GameRecordResponse(
+                                game.gameId(),
+                                game.record().plays(),
+                                game.record().ahead(),
+                                game.record().behind(),
+                                game.record().tied()))
+                        .toList());
+    }
+
+    /** The Player's record against each other Player, the one they met most first. */
+    private List<OpponentRecordResponse> opponentsOf(UUID playerId) {
+        List<OpponentRecord> records = repository.recordsAgainstOpponents(playerId);
+        Map<UUID, Player> named =
+                players.find(records.stream().map(OpponentRecord::opponentId).toList());
+        return records.stream()
+                .filter(opponent -> named.containsKey(opponent.opponentId()))
+                .map(opponent -> new OpponentRecordResponse(
+                        opponent.opponentId(),
+                        named.get(opponent.opponentId()).name(),
+                        opponent.record().plays(),
+                        opponent.record().ahead(),
+                        opponent.record().behind(),
+                        opponent.record().tied()))
+                .sorted(Comparator.comparingInt(OpponentRecordResponse::plays)
+                        .reversed()
+                        .thenComparing(OpponentRecordResponse::name, String.CASE_INSENSITIVE_ORDER))
+                .toList();
     }
 
     /** The best total: the highest, or the lowest in a Game where the lowest score wins. */
@@ -252,7 +309,7 @@ class StatsController {
     @Schema(
             name = "PlayerSummary",
             description = "How a Player did in all the Games they played",
-            requiredProperties = {"playerId", "name", "plays", "soloPlays", "games", "solo"})
+            requiredProperties = {"playerId", "name", "plays", "soloPlays", "games", "solo", "opponents"})
     record PlayerSummaryResponse(
             UUID playerId,
             String name,
@@ -265,7 +322,57 @@ class StatsController {
             @Schema(description = "One for each Game the Player played with others, the most played first")
                     List<PlayerGameStatsResponse> games,
             @Schema(description = "One for each Game the Player played on their own, the most played first")
-                    List<PlayerSoloStatsResponse> solo) {}
+                    List<PlayerSoloStatsResponse> solo,
+            @Schema(description = "The Head-to-head Record against each Player they played against, the one met"
+                            + " most first")
+                    List<OpponentRecordResponse> opponents) {}
+
+    @Schema(
+            name = "OpponentRecord",
+            description = "A Player's Head-to-head Record against one other Player. \"ahead\", \"behind\" and"
+                    + " \"tied\" can add up to less than \"plays\": of a Play recorded with only the winner that"
+                    + " neither of them won, it isn't known who finished ahead.",
+            requiredProperties = {"playerId", "name", "plays", "ahead", "behind", "tied"})
+    record OpponentRecordResponse(
+            @Schema(description = "The opponent") UUID playerId,
+            String name,
+            @Schema(description = "The Plays in which the two played against each other") int plays,
+            @Schema(description = "The Plays in which the Player finished ahead of the opponent") int ahead,
+            @Schema(description = "The Plays in which the opponent finished ahead of the Player") int behind,
+            @Schema(description = "The Plays in which they shared a Placing, or won together") int tied) {}
+
+    @Schema(
+            name = "HeadToHead",
+            description = "A Player's Head-to-head Record against another, in all and for each Game. \"ahead\","
+                    + " \"behind\" and \"tied\" can add up to less than \"plays\": of a Play recorded with only the"
+                    + " winner that neither of them won, it isn't known who finished ahead.",
+            requiredProperties = {
+                "playerId", "name", "opponentId", "opponentName", "plays", "ahead", "behind", "tied", "games"
+            })
+    record HeadToHeadResponse(
+            UUID playerId,
+            String name,
+            UUID opponentId,
+            String opponentName,
+            @Schema(description = "The day of their latest Play against each other. Absent when there is none.")
+                    LocalDate lastPlayedOn,
+            @Schema(description = "The Plays in which the two played against each other") int plays,
+            @Schema(description = "The Plays in which the Player finished ahead of the opponent") int ahead,
+            @Schema(description = "The Plays in which the opponent finished ahead of the Player") int behind,
+            @Schema(description = "The Plays in which they shared a Placing, or won together") int tied,
+            @Schema(description = "One for each Game they played against each other, the most played first")
+                    List<GameRecordResponse> games) {}
+
+    @Schema(
+            name = "GameRecord",
+            description = "A Player's Head-to-head Record against another in one Game",
+            requiredProperties = {"gameId", "plays", "ahead", "behind", "tied"})
+    record GameRecordResponse(
+            UUID gameId,
+            @Schema(description = "The Plays in which the two played against each other") int plays,
+            @Schema(description = "The Plays in which the Player finished ahead of the opponent") int ahead,
+            @Schema(description = "The Plays in which the opponent finished ahead of the Player") int behind,
+            @Schema(description = "The Plays in which they shared a Placing, or won together") int tied) {}
 
     @Schema(name = "AgainstOthers", requiredProperties = {"plays", "wins"})
     record AgainstOthersResponse(

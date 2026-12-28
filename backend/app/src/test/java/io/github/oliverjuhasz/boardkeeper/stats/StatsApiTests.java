@@ -20,7 +20,10 @@ import io.github.oliverjuhasz.boardkeeper.games.Game.RecordingDefaults;
 import io.github.oliverjuhasz.boardkeeper.games.Games;
 import io.github.oliverjuhasz.boardkeeper.players.Players;
 import java.time.Duration;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.awaitility.core.ThrowingRunnable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -274,6 +277,83 @@ class StatsApiTests {
     }
 
     @Test
+    void aHeadToHeadRecordCountsWhoFinishedAhead() {
+        UUID azul = generic("Azul", false);
+        UUID golf = generic("Golf", true);
+        // Second is ahead of third, though neither won.
+        member.post("/api/plays", pointsPlay(azul, "2026-03-01", scored(dora, 60), scored(anna, 50), scored(bence, 40)));
+        member.post("/api/plays", pointsPlay(azul, "2026-03-02", scored(anna, 30), scored(bence, 45)));
+        // Tied for second.
+        member.post("/api/plays", pointsPlay(azul, "2026-03-03", scored(dora, 60), scored(anna, 40), scored(bence, 40)));
+        member.post("/api/plays", play(golf, "POINTS", "{\"lowestScoreWins\": \"true\"}", "2026-03-04", scored(anna, 34), scored(bence, 38)));
+
+        eventually(() -> assertThat(member.get(record(anna, bence)))
+                .hasStatusOk()
+                .bodyJson()
+                .isLenientlyEqualTo("""
+                        {"playerId": "%s", "name": "Anna", "opponentId": "%s", "opponentName": "Bence",
+                         "lastPlayedOn": "2026-03-04", "plays": 4, "ahead": 2, "behind": 1, "tied": 1,
+                         "games": [{"gameId": "%s", "plays": 3, "ahead": 1, "behind": 1, "tied": 1},
+                                   {"gameId": "%s", "plays": 1, "ahead": 1, "behind": 0, "tied": 0}]}
+                        """.formatted(anna, bence, azul, golf)));
+        // The same Plays from the other side.
+        assertThat(member.get(record(bence, anna)))
+                .bodyJson()
+                .isLenientlyEqualTo("{\"plays\": 4, \"ahead\": 1, \"behind\": 2, \"tied\": 1}");
+        // And on the Player's own statistics, against everyone they met, the most met first.
+        assertThat(member.get("/api/stats/players/" + anna))
+                .bodyJson()
+                .extractingPath("$.opponents")
+                .convertTo(InstanceOfAssertFactories.list(Map.class))
+                .containsExactly(
+                        Map.of("playerId", bence.toString(), "name", "Bence", "plays", 4, "ahead", 2, "behind", 1, "tied", 1),
+                        Map.of("playerId", dora.toString(), "name", "Dora", "plays", 2, "ahead", 0, "behind", 2, "tied", 0));
+    }
+
+    @Test
+    void withOnlyTheWinnerRecordedTheWinnerFinishedAhead() {
+        UUID azul = generic("Azul", false);
+        member.post("/api/plays", play(azul, "WINNER_ONLY", "{}", "2026-03-01", winner(anna), notScored(bence)));
+        member.post("/api/plays", play(azul, "WINNER_ONLY", "{}", "2026-03-02", notScored(anna), winner(bence)));
+        member.post("/api/plays", play(azul, "WINNER_ONLY", "{}", "2026-03-03", winner(anna), winner(bence), notScored(dora)));
+        // Neither of them won, so nobody knows who was ahead.
+        member.post("/api/plays", play(azul, "WINNER_ONLY", "{}", "2026-03-04", notScored(anna), notScored(bence), winner(dora)));
+
+        eventually(() -> assertThat(member.get(record(anna, bence)))
+                .bodyJson()
+                .isLenientlyEqualTo("{\"plays\": 4, \"ahead\": 1, \"behind\": 1, \"tied\": 1}"));
+    }
+
+    @Test
+    void cooperativeAndSoloPlaysAreInNoHeadToHeadRecord() {
+        UUID pandemic = games.create("Pandemic", new RecordingDefaults(true, RecordingMode.POINTS, false)).id();
+        member.post("/api/plays", """
+                {"gameId": "%s", "playedOn": "2026-03-04", "recordingMode": "WINNER_ONLY", "setup": %s,
+                 "players": [%s, %s], "group": {"won": true, "scores": {}}}
+                """.formatted(pandemic, COOPERATIVE, notScored(anna), notScored(dora)));
+        member.post("/api/plays", pointsPlay(gameOfModule("calico"), "2026-03-05", calicoPad(anna, 28, 23, 21)));
+
+        eventually(() -> assertThat(member.get("/api/stats/players/" + anna))
+                .bodyJson()
+                .isLenientlyEqualTo("{\"plays\": 2, \"opponents\": []}"));
+        assertThat(member.get(record(anna, dora)))
+                .hasStatusOk()
+                .bodyJson()
+                .isLenientlyEqualTo("{\"plays\": 0, \"ahead\": 0, \"behind\": 0, \"tied\": 0, \"games\": []}");
+        assertThat(member.get(record(anna, dora))).bodyJson().doesNotHavePath("$.lastPlayedOn");
+    }
+
+    @Test
+    void aHeadToHeadRecordNeedsTwoKnownPlayers() {
+        for (String address : List.of(record(anna, UUID.randomUUID()), record(UUID.randomUUID(), anna))) {
+            assertThat(member.get(address))
+                    .hasStatus(404)
+                    .bodyJson()
+                    .isLenientlyEqualTo("{\"code\": \"players.notFound\"}");
+        }
+    }
+
+    @Test
     void anUnknownPlayerIsNotFound() {
         assertThat(member.get("/api/stats/players/" + UUID.randomUUID()))
                 .hasStatus(404)
@@ -286,6 +366,10 @@ class StatsApiTests {
         UUID azul = generic("Azul", false);
 
         assertThat(TestBrowser.open(mvc).get(statsOf(azul))).hasStatus(401);
+    }
+
+    private static String record(UUID player, UUID opponent) {
+        return "/api/stats/players/" + player + "/against/" + opponent;
     }
 
     private static String statsOf(UUID game) {
